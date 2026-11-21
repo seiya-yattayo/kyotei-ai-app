@@ -1,0 +1,48 @@
+name: Kyotei AI Auto Verify
+
+on:
+  schedule:
+    # 日本時間 8:24, 8:36, 8:48（モーニング序盤）
+    - cron: '24,36,48 23 * * *'
+    # 日本時間 9:00〜20:48 のあいだ12分おき
+    - cron: '*/12 0-11 * * *'
+    # 日本時間 21:15（20:45最終レースの採点用）
+    - cron: '15 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run auto verify
+        run: |
+          python auto_verify.py
+
+      - name: Commit updated verification log
+        run: |
+          git config user.name "kyotei-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add logs/sniper_log.csv
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto update sniper verification log"
+            git pull --rebase
+            git push
+          else
+            echo "No changes to commit"
+          fi
