@@ -8,9 +8,18 @@ from datetime import datetime, timedelta, timezone
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
-import requests
 from bs4 import BeautifulSoup
 
+try:
+    from curl_cffi import requests as http_requests
+    USE_CURL_CFFI = True
+except ImportError:
+    import requests as http_requests
+    USE_CURL_CFFI = False
+
+# ==============================================================================
+# 自動検証の設定（v3.5 SNIPER基準）
+# ==============================================================================
 JST = timezone(timedelta(hours=9))
 BUNDLE_PATH = "kyotei_v35_bundle.json.gz"
 LOG_DIR = "logs"
@@ -25,7 +34,7 @@ MAX_RANK = 15
 MIN_PROB_PCT = 0.5
 EXCLUDE_WIND5 = True
 SCAN_MIN_REMAIN = 1
-SCAN_MAX_REMAIN = 30  # 12分おき巡回で取りこぼさない範囲
+SCAN_MAX_REMAIN = 35
 
 JCD_NAMES = {
     1: "桐生", 2: "戸田", 3: "江戸川", 4: "平和島", 5: "多摩川", 6: "浜名湖",
@@ -44,10 +53,10 @@ DEFAULT_PROF = [
 ]
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    )
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
+    "Referer": "https://www.boatrace.jp/",
+    "Upgrade-Insecure-Requests": "1",
 }
 
 LOG_COLUMNS = [
@@ -88,8 +97,16 @@ def load_v35_bundle():
     }
 
 
-def _get_soup(url: str, timeout: int = 12):
-    r = requests.get(url, headers=HEADERS, timeout=timeout)
+def _get_soup(url: str, timeout: int = 15):
+    if USE_CURL_CFFI:
+        r = http_requests.get(url, headers=HEADERS, impersonate="chrome", timeout=timeout)
+    else:
+        hdrs = dict(HEADERS)
+        hdrs["User-Agent"] = (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        )
+        r = http_requests.get(url, headers=hdrs, timeout=timeout)
     r.raise_for_status()
     return BeautifulSoup(r.content, "lxml")
 
@@ -717,6 +734,8 @@ def scan_upcoming_races(eng, df_log: pd.DataFrame, now_jst: datetime):
         print(f"開催場取得エラー: {e}")
         return df_log, 0
 
+    print(f"開催場取得成功: {len(venues)}場 ({', '.join(JCD_NAMES.get(j, str(j)) for j in venues)})")
+
     targets = []
     for jcd in venues:
         try:
@@ -732,7 +751,7 @@ def scan_upcoming_races(eng, df_log: pd.DataFrame, now_jst: datetime):
             except Exception:
                 continue
 
-    print(f"スキャン対象: {len(targets)}レース（開催場 {len(venues)}場）")
+    print(f"スキャン対象: {len(targets)}レース")
     if not targets:
         return df_log, 0
 
@@ -807,7 +826,7 @@ def scan_upcoming_races(eng, df_log: pd.DataFrame, now_jst: datetime):
             return None
 
     recorded = 0
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=2) as ex:
         futs = [ex.submit(_job, t) for t in targets]
         for fut in as_completed(futs):
             rec = fut.result()
@@ -831,7 +850,8 @@ def scan_upcoming_races(eng, df_log: pd.DataFrame, now_jst: datetime):
 
 def main():
     now_jst = datetime.now(JST)
-    print(f"=== 自動検証ロボット起動 ({now_jst.strftime('%Y-%m-%d %H:%M JST')}) ===")
+    mode_str = "Chrome偽装(curl_cffi)" if USE_CURL_CFFI else "通常(requests)"
+    print(f"=== 自動検証ロボット起動 ({now_jst.strftime('%Y-%m-%d %H:%M JST')} / 通信:{mode_str}) ===")
     eng = load_v35_bundle()
     df_log = load_log()
 
