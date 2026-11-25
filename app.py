@@ -2,32 +2,32 @@ import gzip
 import json
 import os
 import re
+import warnings
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
-import requests
 import streamlit as st
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
+
+warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
+
+try:
+    from curl_cffi import requests as http_requests
+    USE_CURL_CFFI = True
+except ImportError:
+    import requests as http_requests
+    USE_CURL_CFFI = False
 
 # ==============================================================================
-# 基本設定・定数
+# 基本設定
 # ==============================================================================
-st.set_page_config(
-    page_title="競艇AI 期待値スキャナー v3.5 SNIPER",
-    page_icon="🎯",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
+st.set_page_config(page_title="競艇AI v4.0 3連単スナイパー", page_icon="🚤", layout="wide")
 
 JST = timezone(timedelta(hours=9))
-BUNDLE_CANDIDATES = [
-    "kyotei_v35_bundle.json.gz",
-    "models/kyotei_v35_bundle.json.gz",
-    "deploy/kyotei_v35_bundle.json.gz",
-]
+BUNDLE_PATH = "kyotei_v40_bundle.json.gz"
 
 JCD_NAMES = {
     1: "桐生", 2: "戸田", 3: "江戸川", 4: "平和島", 5: "多摩川", 6: "浜名湖",
@@ -35,9 +35,6 @@ JCD_NAMES = {
     13: "尼崎", 14: "鳴門", 15: "丸亀", 16: "児島", 17: "宮島", 18: "徳山",
     19: "下関", 20: "若松", 21: "芦屋", 22: "福岡", 23: "唐津", 24: "大村",
 }
-
-STRONG_JCDS = {24, 7, 19, 18, 13, 14}  # 大村・蒲郡・下関・徳山・尼崎・鳴門
-CAUTION_JCDS = {3, 4}                  # 江戸川・平和島（難水面）
 
 GRADE_MAP = {"A1": 4.0, "A2": 3.0, "B1": 2.0, "B2": 1.0}
 PRIOR_W1 = {1: 0.55, 2: 0.14, 3: 0.12, 4: 0.10, 5: 0.06, 6: 0.02}
@@ -47,44 +44,44 @@ DEFAULT_PROF = [
     0.0, 0.0, 0.0, 0.0, 0.167, 0.500,
     0.17, 0.045, 0.0, 0.08, 0.05, 0.025, 0.0,
 ]
+DEFAULT_V4_RACER = [0.55, 0.20, 0.14, 0.22, 0.55, 0.14, 0.06, 0.06, 0.25]
+DEFAULT_V4_JCD = [0.55, 0.03, 0.18]
 
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    )
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
+    "Referer": "https://www.boatrace.jp/",
+    "Upgrade-Insecure-Requests": "1",
 }
 
 
 # ==============================================================================
-# モデル＆プロフィール読み込み（キャッシュ）
+# モデル読み込み（初回のみキャッシュ）
 # ==============================================================================
-@st.cache_resource(show_spinner="v3.5 AIエンジンを読み込み中...")
-def load_v35_bundle():
-    path = next((p for p in BUNDLE_CANDIDATES if os.path.exists(p)), None)
-    if path is None:
+@st.cache_resource(show_spinner="v4.0 AIモデルを読み込み中...")
+def load_v40_bundle():
+    if not os.path.exists(BUNDLE_PATH):
         return None
-    with gzip.open(path, "rt", encoding="utf-8") as f:
+    with gzip.open(BUNDLE_PATH, "rt", encoding="utf-8") as f:
         bundle = json.load(f)
-
-    m1 = lgb.Booster(model_str=bundle["models"]["m1"])
-    m2 = lgb.Booster(model_str=bundle["models"]["m2"])
-    m3 = lgb.Booster(model_str=bundle["models"]["m3"])
 
     combos_120 = bundle["combos_120"]
     combos_tuples = [(int(c[0]) - 1, int(c[2]) - 1, int(c[4]) - 1) for c in combos_120]
     pairs_30 = [(i, j) for i in range(6) for j in range(6) if i != j]
     pair_to_row = {p: idx for idx, p in enumerate(pairs_30)}
+    cal = bundle.get("calibration", {"t1": 1.0, "t2": 1.0, "t3": 1.0})
 
     return {
-        "path": path,
-        "version": bundle.get("version", "v3.5"),
+        "version": bundle.get("version", "v4.0"),
         "train_races": bundle.get("train_races", 0),
         "date_min": bundle.get("date_min", ""),
         "date_max": bundle.get("date_max", ""),
-        "m1": m1,
-        "m2": m2,
-        "m3": m3,
+        "m1": lgb.Booster(model_str=bundle["models"]["m1"]),
+        "m2": lgb.Booster(model_str=bundle["models"]["m2"]),
+        "m3": lgb.Booster(model_str=bundle["models"]["m3"]),
+        "t1": float(cal.get("t1", 1.0)),
+        "t2": float(cal.get("t2", 1.0)),
+        "t3": float(cal.get("t3", 1.0)),
         "cols_1st": bundle["feature_cols_1st"],
         "cols_2nd": bundle["feature_cols_2nd"],
         "cols_3rd": bundle["feature_cols_3rd"],
@@ -98,26 +95,35 @@ def load_v35_bundle():
         "prof_racer": bundle["profiles"]["racer"],
         "prof_course": bundle["profiles"]["course"],
         "prof_jcd": bundle["profiles"]["jcd"],
+        "prof_racer_v4": bundle["profiles"]["racer_v4"],
+        "prof_jcd_v4": bundle["profiles"]["jcd_v4"],
     }
 
 
 # ==============================================================================
-# boatrace.jp リアルタイム取得（開催場・出走表・直前情報・3連単オッズ）
+# 公式データ取得
 # ==============================================================================
 def _get_soup(url: str, timeout: int = 12):
-    r = requests.get(url, headers=HEADERS, timeout=timeout)
+    if USE_CURL_CFFI:
+        r = http_requests.get(url, headers=HEADERS, impersonate="chrome", timeout=timeout)
+    else:
+        hdrs = dict(HEADERS)
+        hdrs["User-Agent"] = (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        )
+        r = http_requests.get(url, headers=hdrs, timeout=timeout)
     r.raise_for_status()
     return BeautifulSoup(r.content, "lxml")
 
 
-def _to_float(s: str, default=np.nan):
+def _to_float(s, default=np.nan):
     if s is None:
         return default
     m = re.search(r"-?\d+(?:\.\d+)?", str(s))
     return float(m.group()) if m else default
 
 
-@st.cache_data(ttl=180, show_spinner=False)
 def fetch_today_venues(hd: str):
     url = f"https://www.boatrace.jp/owpc/pc/race/index?hd={hd}"
     soup = _get_soup(url)
@@ -131,7 +137,6 @@ def fetch_today_venues(hd: str):
     return sorted(jcds)
 
 
-@st.cache_data(ttl=180, show_spinner=False)
 def fetch_venue_deadlines(hd: str, jcd: int):
     url = f"https://www.boatrace.jp/owpc/pc/race/raceindex?jcd={jcd:02d}&hd={hd}"
     soup = _get_soup(url)
@@ -152,8 +157,7 @@ def fetch_racelist(hd: str, jcd: int, rno: int):
 
     deadline = ""
     for table in soup.find_all("table"):
-        txt = table.get_text(" ", strip=True)
-        if "締切予定時刻" in txt:
+        if "締切予定時刻" in table.get_text(" ", strip=True):
             rows = table.find_all("tr")
             if len(rows) >= 2:
                 times = re.findall(r"\d{1,2}:\d{2}", rows[1].get_text(" ", strip=True))
@@ -163,16 +167,19 @@ def fetch_racelist(hd: str, jcd: int, rno: int):
 
     tbodies = soup.select("tbody.is-fs12")
     if len(tbodies) < 6:
-        raise ValueError("出走表データを取得できませんでした（中止または未確定）")
+        raise ValueError("出走表が取得できませんでした")
 
     boats = []
     for idx, tb in enumerate(tbodies[:6], 1):
         tr0 = tb.find("tr")
         tds = tr0.find_all("td") if tr0 else []
         if len(tds) < 8:
-            raise ValueError(f"{idx}号艇の出走表解析に失敗しました")
+            raise ValueError("出走表の解析に失敗しました")
 
         info_td = tds[2]
+        name_el = info_td.select_one("div.is-fs18 a")
+        racer_name = name_el.get_text(strip=True) if name_el else f"{idx}号艇"
+
         fs11 = info_td.select("div.is-fs11")
         id_grade_txt = fs11[0].get_text(" ", strip=True) if len(fs11) >= 1 else ""
         m_id = re.search(r"(\d{4})", id_grade_txt)
@@ -180,14 +187,9 @@ def fetch_racelist(hd: str, jcd: int, rno: int):
         racer_id = int(m_id.group(1)) if m_id else -1
         grade_str = m_gr.group(1) if m_gr else "B1"
 
-        name_div = info_td.select_one("div.is-fs18")
-        name = re.sub(r"\s+", " ", name_div.get_text(strip=True)) if name_div else f"{idx}号艇"
-
         age_w_txt = fs11[1].get_text(" ", strip=True) if len(fs11) >= 2 else ""
         m_age = re.search(r"(\d{2})歳", age_w_txt)
         m_wgt = re.search(r"(\d{2}\.\d)kg", age_w_txt)
-        age = float(m_age.group(1)) if m_age else 35.0
-        weight = float(m_wgt.group(1)) if m_wgt else 52.0
 
         def nums_in(td):
             return [float(x) for x in re.findall(r"\d+\.\d+", td.get_text(" ", strip=True))]
@@ -199,12 +201,12 @@ def fetch_racelist(hd: str, jcd: int, rno: int):
 
         boats.append({
             "boat_no": idx,
+            "name": racer_name,
             "racer_id": racer_id,
-            "name": name,
             "grade_str": grade_str,
             "grade": GRADE_MAP.get(grade_str, 2.0),
-            "age": age,
-            "weight": weight,
+            "age": float(m_age.group(1)) if m_age else 35.0,
+            "weight": float(m_wgt.group(1)) if m_wgt else 52.0,
             "nat_win": nat[0] if len(nat) >= 1 else 4.5,
             "nat_2ren": nat[1] if len(nat) >= 2 else 30.0,
             "loc_win": loc[0] if len(loc) >= 1 else (nat[0] if len(nat) >= 1 else 4.5),
@@ -224,19 +226,11 @@ def fetch_beforeinfo(hd: str, jcd: int, rno: int):
         "bf_ok": False,
         "wind_speed": 2.0,
         "wave_height": 2.0,
-        "weather_text": "",
         "boats": {
             b: {
-                "exhibit": np.nan,
-                "tilt": -0.5,
-                "parts": 0.0,
-                "parts_ring": 0.0,
-                "parts_cnt": 0.0,
-                "parts_text": "",
-                "ex_course": float(b),
-                "ex_st": np.nan,
-                "ex_f": 0.0,
-                "ex_l": 0.0,
+                "exhibit": np.nan, "tilt": -0.5, "parts": 0.0, "parts_ring": 0.0,
+                "parts_cnt": 0.0, "ex_course": float(b), "ex_st": np.nan,
+                "ex_f": 0.0, "ex_l": 0.0,
             }
             for b in range(1, 7)
         },
@@ -265,7 +259,6 @@ def fetch_beforeinfo(hd: str, jcd: int, rno: int):
                 bf["boats"][idx]["parts"] = 1.0
                 bf["boats"][idx]["parts_cnt"] = float(len(items))
                 bf["boats"][idx]["parts_ring"] = 1.0 if ("リング" in p_txt or "ﾘﾝｸﾞ" in p_txt) else 0.0
-                bf["boats"][idx]["parts_text"] = p_txt
 
     st_divs = soup.select("div.table1_boatImage1")
     course_cnt = 0
@@ -285,8 +278,7 @@ def fetch_beforeinfo(hd: str, jcd: int, rno: int):
             t_txt = tim_el.get_text(strip=True).upper()
             if "F" in t_txt:
                 bf["boats"][bno]["ex_f"] = 1.0
-                val = _to_float(t_txt, 0.02)
-                bf["boats"][bno]["ex_st"] = -abs(val)
+                bf["boats"][bno]["ex_st"] = -abs(_to_float(t_txt, 0.02))
             elif "L" in t_txt:
                 bf["boats"][bno]["ex_l"] = 1.0
                 bf["boats"][bno]["ex_st"] = 1.0
@@ -304,7 +296,6 @@ def fetch_beforeinfo(hd: str, jcd: int, rno: int):
             bf["wind_speed"] = float(m_wind.group(1))
         if m_wave:
             bf["wave_height"] = float(m_wave.group(1))
-        bf["weather_text"] = f"風速{bf['wind_speed']:.0f}m / 波高{bf['wave_height']:.0f}cm"
 
     bf["bf_ok"] = (ex_valid_cnt >= 5 and course_cnt >= 5)
     return bf
@@ -360,9 +351,9 @@ def fetch_odds3t(hd: str, jcd: int, rno: int):
 
 
 # ==============================================================================
-# v3.5 特徴量生成＆条件付き120通り厳密推論（学習時と100%同一）
+# v4.0 推論エンジン（決まり手・2コースの壁・場特性＋温度補正）
 # ==============================================================================
-def build_v35_features_and_predict(eng, jcd: int, rno: int, rl: dict, bf: dict):
+def predict_v40(eng, jcd: int, rno: int, rl: dict, bf: dict):
     feat = {
         "jcd": int(jcd),
         "rno": float(rno),
@@ -370,17 +361,12 @@ def build_v35_features_and_predict(eng, jcd: int, rno: int, rl: dict, bf: dict):
         "wave_height": float(bf["wave_height"]),
     }
 
-    racer_cols = eng["racer_cols"]
-    prof_racer = eng["prof_racer"]
-    prof_course = eng["prof_course"]
-    prof_jcd = eng["prof_jcd"]
-
-    boats_summary = []
+    rids = []
     for b_info in rl["boats"]:
         b = b_info["boat_no"]
         rid = b_info["racer_id"]
+        rids.append(rid)
         b_bf = bf["boats"][b]
-
         ex_crs = b_bf["ex_course"] if not np.isnan(b_bf["ex_course"]) else float(b)
         pc = int(np.clip(round(ex_crs), 1, 6))
 
@@ -405,11 +391,11 @@ def build_v35_features_and_predict(eng, jcd: int, rno: int, rl: dict, bf: dict):
         feat[f"b{b}_parts_ring"] = float(b_bf["parts_ring"])
         feat[f"b{b}_parts_cnt"] = float(b_bf["parts_cnt"])
 
-        p_vals = prof_racer.get(str(rid), DEFAULT_PROF)
-        for col_name, val in zip(racer_cols, p_vals):
+        p_vals = eng["prof_racer"].get(str(rid), DEFAULT_PROF)
+        for col_name, val in zip(eng["racer_cols"], p_vals):
             feat[f"b{b}_{col_name}"] = float(val)
 
-        cn, cw1, cw2, cw3, cst, cst_cnt = prof_course.get(f"{rid}_{pc}", [0, 0, 0, 0, 0.0, 0])
+        cn, cw1, cw2, cw3, cst, cst_cnt = eng["prof_course"].get(f"{rid}_{pc}", [0, 0, 0, 0, 0.0, 0])
         m_crs = 8.0
         feat[f"b{b}_p_crs_n"] = float(cn)
         feat[f"b{b}_p_crs_win1"] = (cw1 + m_crs * PRIOR_W1[pc]) / (cn + m_crs)
@@ -417,25 +403,8 @@ def build_v35_features_and_predict(eng, jcd: int, rno: int, rl: dict, bf: dict):
         feat[f"b{b}_p_crs_win3"] = (cw3 + m_crs * PRIOR_W3[pc]) / (cn + m_crs)
         feat[f"b{b}_p_crs_st"] = (cst + 4.0 * 0.17) / (cst_cnt + 4.0)
 
-        jn, jw3 = prof_jcd.get(f"{rid}_{jcd}", [0, 0])
+        jn, jw3 = eng["prof_jcd"].get(f"{rid}_{jcd}", [0, 0])
         feat[f"b{b}_p_jcd_3ren"] = (jw3 + 10.0 * 0.50) / (jn + 10.0)
-
-        boats_summary.append({
-            "枠": b,
-            "選手": f"{b_info['name']} ({b_info['grade_str']})",
-            "展示コース": pc,
-            "展示": None if np.isnan(b_bf["exhibit"]) else round(b_bf["exhibit"], 2),
-            "展示ST": (
-                f"F{abs(b_bf['ex_st']):.2f}" if b_bf["ex_f"] >= 1 else
-                ("L" if b_bf["ex_l"] >= 1 else ("" if np.isnan(b_bf["ex_st"]) else f".{int(round(b_bf['ex_st']*100)):02d}"))
-            ),
-            "チルト": b_bf["tilt"],
-            "部品": b_bf["parts_text"],
-            "勝率": b_info["nat_win"],
-            "ﾓｰﾀｰ": b_info["motor_2ren"],
-            "90日F": int(feat[f"b{b}_p_f_90d"]),
-            "裏切率": f"{feat[f'b{b}_p_betray_rate']*100:.0f}%",
-        })
 
     ex_arr = np.array([feat[f"b{b}_exhibit"] for b in range(1, 7)], dtype=np.float64)
     win_arr = np.array([feat[f"b{b}_nat_win"] for b in range(1, 7)], dtype=np.float64)
@@ -453,8 +422,7 @@ def build_v35_features_and_predict(eng, jcd: int, rno: int, rl: dict, bf: dict):
         feat[f"b{b}_mot_diff_avg"] = mot_arr[i] - mot_mean
         feat[f"b{b}_est_diff_avg"] = est_arr[i] - est_mean if not np.isnan(est_arr[i]) and not np.isnan(est_mean) else np.nan
 
-    cdiffs = [abs(feat[f"b{b}_ex_cdiff"]) for b in range(1, 7)]
-    has_move = 1.0 if sum(cdiffs) > 0 else 0.0
+    has_move = 1.0 if sum(abs(feat[f"b{b}_ex_cdiff"]) for b in range(1, 7)) > 0 else 0.0
     feat["race_ex_has_move"] = has_move
     feat["race_max_tilt"] = max(feat[f"b{b}_tilt"] for b in range(1, 7))
     feat["race_sum_parts"] = sum(feat[f"b{b}_parts"] for b in range(1, 7))
@@ -477,14 +445,8 @@ def build_v35_features_and_predict(eng, jcd: int, rno: int, rl: dict, bf: dict):
 
     course_order = np.argsort(ex_crs_v + np.arange(6, dtype=np.float64) * 0.01)
     boat_pos = np.argsort(course_order)
-
-    c_win = win_v[course_order]
-    c_ex = ex_v[course_order]
-    c_st = st_v[course_order]
-    c_est = est_v[course_order]
-    c_f90 = f90_v[course_order]
-    c_cw1 = cw1_v[course_order]
-    c_tilt = tilt_v[course_order]
+    c_win, c_ex, c_st, c_est = win_v[course_order], ex_v[course_order], st_v[course_order], est_v[course_order]
+    c_f90, c_cw1, c_tilt = f90_v[course_order], cw1_v[course_order], tilt_v[course_order]
 
     feat["c1_boat_idx"] = float(course_order[0])
     feat["c1_is_b1"] = 1.0 if course_order[0] == 0 else 0.0
@@ -537,6 +499,44 @@ def build_v35_features_and_predict(eng, jcd: int, rno: int, rl: dict, bf: dict):
         feat[f"b{b}_mot_rank"] = float(mot_rank[b_i])
         feat[f"b{b}_st_rank"] = float(st_rank[b_i])
 
+    # --- v4.0 追加特徴量（決まり手・2コースの壁・場特性） ---
+    jv = eng["prof_jcd_v4"].get(str(jcd), DEFAULT_V4_JCD)
+    r_vecs = [eng["prof_racer_v4"].get(str(rid), DEFAULT_V4_RACER) for rid in rids]
+    c1_v = r_vecs[int(course_order[0])]
+    c2_v = r_vecs[int(course_order[1])]
+    c3_v = r_vecs[int(course_order[2])]
+    c4_v = r_vecs[int(course_order[3])]
+    c5_v = r_vecs[int(course_order[4])]
+    c6_v = r_vecs[int(course_order[5])]
+
+    ws = float(bf["wind_speed"])
+    feat["v4_jcd_in_rate"] = float(jv[0])
+    feat["v4_jcd_wind_drop"] = float(jv[1])
+    feat["v4_jcd_man_rate"] = float(jv[2])
+    feat["v4_jcd_wind_risk"] = float(jv[1] * max(ws - 3.0, 0.0))
+    feat["v4_c1_nige"] = float(c1_v[0])
+    feat["v4_c1_2nd"] = float(c1_v[1])
+    feat["v4_c1_sashirare"] = float(c1_v[2])
+    feat["v4_c1_makurare"] = float(c1_v[3])
+    feat["v4_c2_nigashi"] = float(c2_v[4])
+    feat["v4_c2_sashi"] = float(c2_v[5])
+    feat["v4_c3_makuri"] = float(c3_v[6])
+    feat["v4_c3_msashi"] = float(c3_v[7])
+    feat["v4_c4_makuri"] = float(c4_v[6])
+    feat["v4_c4_msashi"] = float(c4_v[7])
+    feat["v4_c5_out_ren"] = float(c5_v[8])
+    feat["v4_c6_out_ren"] = float(c6_v[8])
+    feat["v4_in_wall_score"] = float(c1_v[0] * c2_v[4])
+    feat["v4_sashi_threat"] = float(c2_v[5] * c1_v[2])
+    feat["v4_makuri_threat_c3"] = float(c3_v[6] * (1.0 - c2_v[4]) * c1_v[3])
+    feat["v4_makuri_threat_c4"] = float(c4_v[6] * c1_v[3])
+    feat["v4_c1_remain_prob"] = float(c1_v[0] + c1_v[1])
+    feat["v4_dash_attack_sum"] = float(c3_v[6] + c3_v[7] + c4_v[6] + c4_v[7])
+
+    boat_nige = np.array([rv[0] for rv in r_vecs], dtype=np.float32)
+    boat_makuri = np.array([rv[6] for rv in r_vecs], dtype=np.float32)
+    boat_msashi = np.array([rv[7] for rv in r_vecs], dtype=np.float32)
+
     ref_crs = ex_crs_v.astype(np.float32)
     ref_win = win_v.astype(np.float32)
     ref_st = st_v.astype(np.float32)
@@ -544,27 +544,31 @@ def build_v35_features_and_predict(eng, jcd: int, rno: int, rl: dict, bf: dict):
         [0.0 if np.isnan(feat[f"b{b}_ex_diff_min"]) else feat[f"b{b}_ex_diff_min"] for b in range(1, 7)],
         dtype=np.float32,
     )
-
     eps = 1e-12
+    t1, t2, t3 = eng["t1"], eng["t2"], eng["t3"]
 
+    # 1着予測 + 温度補正
     X1 = pd.DataFrame([{c: feat.get(c, np.nan) for c in eng["cols_1st"]}])
     for c in eng["cols_1st"]:
         X1[c] = X1[c].astype(np.int32 if c == "jcd" else np.float32)
     p1 = np.clip(eng["m1"].predict(X1)[0], eps, 1.0)
+    p1 = np.power(p1, t1)
     p1 /= p1.sum()
 
+    # 2着予測 + 温度補正
     base2 = {c: feat.get(c, np.nan) for c in eng["base_cols_2"]}
     rows2 = []
     for w1 in range(6):
         r = dict(base2)
         c1 = float(ref_crs[w1])
-        r["cond_w1"] = w1
-        r["cond_w1_course"] = c1
-        r["cond_w1_win"] = float(ref_win[w1])
-        r["cond_w1_st"] = float(ref_st[w1])
-        r["cond_w1_ex"] = float(ref_ex[w1])
-        r["cond_w1_is_in"] = 1 if c1 <= 1.5 else 0
-        r["cond_w1_kado"] = 1 if c1 >= 3.5 else 0
+        r.update({
+            "cond_w1": w1, "cond_w1_course": c1, "cond_w1_win": float(ref_win[w1]),
+            "cond_w1_st": float(ref_st[w1]), "cond_w1_ex": float(ref_ex[w1]),
+            "cond_w1_is_in": 1.0 if c1 <= 1.5 else 0.0, "cond_w1_kado": 1.0 if c1 >= 3.5 else 0.0,
+            "cond_w1_nige": float(boat_nige[w1]),
+            "cond_w1_makuri": float(boat_makuri[w1]),
+            "cond_w1_msashi": float(boat_msashi[w1]),
+        })
         rows2.append(r)
     X2 = pd.DataFrame(rows2)[eng["cols_2nd"]]
     for c in eng["cols_2nd"]:
@@ -574,25 +578,25 @@ def build_v35_features_and_predict(eng, jcd: int, rno: int, rl: dict, bf: dict):
     for w1 in range(6):
         row = p2_raw[w1].copy()
         row[w1] = 0.0
+        row = np.where(row > 0, np.power(row, t2), 0.0)
         p2_cond[w1] = row / max(row.sum(), eps)
 
+    # 3着予測 + 温度補正
     base3 = {c: feat.get(c, np.nan) for c in eng["base_cols_3"]}
     rows3 = []
     for w1, w2 in eng["pairs_30"]:
         r = dict(base3)
         c1, c2 = float(ref_crs[w1]), float(ref_crs[w2])
-        r["cond_w1"] = w1
-        r["cond_w1_course"] = c1
-        r["cond_w1_win"] = float(ref_win[w1])
-        r["cond_w1_st"] = float(ref_st[w1])
-        r["cond_w1_ex"] = float(ref_ex[w1])
-        r["cond_w1_is_in"] = 1 if c1 <= 1.5 else 0
-        r["cond_w1_kado"] = 1 if c1 >= 3.5 else 0
-        r["cond_w2"] = w2
-        r["cond_pair12"] = w1 * 6 + w2
-        r["cond_w2_course"] = c2
-        r["cond_w2_win"] = float(ref_win[w2])
-        r["cond_c12_diff"] = c2 - c1
+        r.update({
+            "cond_w1": w1, "cond_w1_course": c1, "cond_w1_win": float(ref_win[w1]),
+            "cond_w1_st": float(ref_st[w1]), "cond_w1_ex": float(ref_ex[w1]),
+            "cond_w1_is_in": 1.0 if c1 <= 1.5 else 0.0, "cond_w1_kado": 1.0 if c1 >= 3.5 else 0.0,
+            "cond_w1_nige": float(boat_nige[w1]),
+            "cond_w1_makuri": float(boat_makuri[w1]),
+            "cond_w1_msashi": float(boat_msashi[w1]),
+            "cond_w2": w2, "cond_pair12": w1 * 6 + w2, "cond_w2_course": c2,
+            "cond_w2_win": float(ref_win[w2]), "cond_c12_diff": c2 - c1,
+        })
         rows3.append(r)
     X3 = pd.DataFrame(rows3)[eng["cols_3rd"]]
     for c in eng["cols_3rd"]:
@@ -600,502 +604,355 @@ def build_v35_features_and_predict(eng, jcd: int, rno: int, rl: dict, bf: dict):
     p3_raw = np.clip(eng["m3"].predict(X3), eps, 1.0)
 
     p120 = np.zeros(120, dtype=np.float64)
-    pair_to_row = eng["pair_to_row"]
     for c_i, (i, j, k) in enumerate(eng["combos_tuples"]):
-        row3 = p3_raw[pair_to_row[(i, j)]].copy()
+        row3 = p3_raw[eng["pair_to_row"][(i, j)]].copy()
         row3[i] = 0.0
         row3[j] = 0.0
-        p3_val = row3[k] / max(row3.sum(), eps)
-        p120[c_i] = p1[i] * p2_cond[i, j] * p3_val
+        row3 = np.where(row3 > 0, np.power(row3, t3), 0.0)
+        p120[c_i] = p1[i] * p2_cond[i, j] * (row3[k] / max(row3.sum(), eps))
     p120 = np.clip(p120, eps, 1.0)
     p120 /= p120.sum()
 
-    return {
-        "p1": p1,
-        "p120": p120,
-        "has_move": bool(has_move > 0.5),
-        "wind_speed": float(bf["wind_speed"]),
-        "wave_height": float(bf["wave_height"]),
-        "b1_grade": rl["boats"][0]["grade_str"],
-        "boats_df": pd.DataFrame(boats_summary),
+    tactics = {
+        "has_move": int(has_move > 0.5),
+        "c1_boat": int(course_order[0]) + 1,
+        "c1_nige": round(c1_v[0] * 100, 1),
+        "c2_nigashi": round(c2_v[4] * 100, 1),
+        "c34_attack": round((c3_v[6] + c3_v[7] + c4_v[6] + c4_v[7]) * 100, 1),
+        "jcd_in_rate": round(jv[0] * 100, 1),
+        "max_tilt": round(feat["race_max_tilt"], 1),
     }
+    return p1, p120, tactics
 
 
-def analyze_single_race(eng, hd: str, jcd: int, rno: int, require_bf: bool = False):
-    rl = fetch_racelist(hd, jcd, rno)
-    bf = fetch_beforeinfo(hd, jcd, rno)
-    if require_bf and not bf["bf_ok"]:
-        return None
-    odds = fetch_odds3t(hd, jcd, rno)
-    pred = build_v35_features_and_predict(eng, jcd, rno, rl, bf)
-
-    order = np.argsort(-pred["p120"])
+# ==============================================================================
+# 3連単 実戦買い目選定（市場オッズブレンド ＋ 大穴地雷カット）
+# ==============================================================================
+def build_odds_table(eng, p120, odds: dict, ai_weight: float):
     rows = []
-    for rank, idx in enumerate(order, 1):
-        combo = eng["combos_120"][idx]
-        prob = float(pred["p120"][idx])
+    for idx, combo in enumerate(eng["combos_120"]):
         od = odds.get(combo, np.nan)
-        ev = prob * od if not np.isnan(od) else np.nan
-        rows.append({
-            "AI順位": rank,
-            "買い目": combo,
-            "AI確率(%)": round(prob * 100, 2),
-            "実オッズ": None if np.isnan(od) else round(od, 1),
-            "期待値": None if np.isnan(ev) else round(ev, 2),
-            "適正オッズ": round(1.0 / max(prob, 1e-6), 1),
-            "_prob": prob,
-            "_odds": od,
-            "_ev": ev,
-        })
+        rows.append({"combo": combo, "prob_ai": float(p120[idx]), "odds": od})
+    tbl = pd.DataFrame(rows)
 
-    return {
-        "jcd": jcd,
-        "venue": JCD_NAMES.get(jcd, str(jcd)),
-        "rno": rno,
-        "deadline": rl["deadline"],
-        "bf_ok": bf["bf_ok"],
-        "has_move": pred["has_move"],
-        "wind_speed": pred["wind_speed"],
-        "wave_height": pred["wave_height"],
-        "p_b1": float(pred["p1"][0]),
-        "b1_grade": pred["b1_grade"],
-        "boats_df": pred["boats_df"],
-        "table": pd.DataFrame(rows),
-        "p1": pred["p1"],
-    }
+    valid = tbl["odds"].notna() & (tbl["odds"] > 0)
+    if valid.sum() >= 30:
+        inv = np.where(valid, 1.0 / tbl["odds"].values, 0.0)
+        inv_sum = inv.sum()
+        p_mkt = np.where(valid, inv / max(inv_sum, 1e-9), tbl["prob_ai"].values)
+        p_mkt /= p_mkt.sum()
+    else:
+        p_mkt = tbl["prob_ai"].values
+
+    tbl["prob_mkt"] = p_mkt
+    tbl["prob_blend"] = ai_weight * tbl["prob_ai"] + (1.0 - ai_weight) * tbl["prob_mkt"]
+    tbl["prob_blend"] /= tbl["prob_blend"].sum()
+    tbl["ev_ai"] = tbl["prob_ai"] * tbl["odds"]
+    tbl["ev_blend"] = tbl["prob_blend"] * tbl["odds"]
+    tbl = tbl.sort_values("prob_blend", ascending=False).reset_index(drop=True)
+    tbl["rank"] = np.arange(1, len(tbl) + 1)
+    return tbl
 
 
-# ==============================================================================
-# 🎯 スナイパー判定（レース単位の最適買い目セット自動探索）＆資金配分
-# ==============================================================================
-def evaluate_sniper_race(
-    tbl: pd.DataFrame,
-    max_rank: int,
-    min_prob_pct: float,
-    min_single_ev: float,
-    max_pts: int,
-    min_hit_pct: float,
-    min_synth_ev: float,
-):
+def evaluate_and_allocate_v40(tbl: pd.DataFrame, cfg: dict):
     cand = tbl[
-        (tbl["AI順位"] <= max_rank)
-        & (tbl["_prob"] >= min_prob_pct / 100.0)
-        & (tbl["_odds"].notna())
-        & (tbl["_ev"] >= min_single_ev)
+        (tbl["rank"] <= cfg["max_rank"])
+        & (tbl["odds"].notna())
+        & (tbl["odds"] >= 1.5)
+        & (tbl["odds"] <= cfg["max_odds"])
+        & (tbl["prob_blend"] >= 0.01)
+        & (tbl["ev_blend"] >= cfg["min_single_ev"])
+        & (tbl["ev_blend"] <= cfg["max_single_ev"])
     ].copy()
-
     if cand.empty:
         return None
 
-    cand["_balance"] = cand["_prob"] * np.maximum(cand["_ev"] - 1.0, 0.01)
-
+    cand["bal"] = cand["prob_blend"] * np.maximum(cand["ev_blend"] - 0.90, 0.01)
     orderings = [
-        cand.sort_values("_ev", ascending=False),
-        cand.sort_values("_prob", ascending=False),
-        cand.sort_values("_balance", ascending=False),
+        cand.sort_values("prob_blend", ascending=False),
+        cand.sort_values("bal", ascending=False),
+        cand.sort_values("ev_blend", ascending=False),
     ]
 
-    qualified = []
-    near_list = []
+    min_hit = cfg["min_hit_pct"] / 100.0
+    min_ev = cfg["min_synth_ev"] / 100.0
+    qualified, near_list = [], []
 
     for ordered in orderings:
-        lim = min(len(ordered), max_pts)
-        for k in range(1, lim + 1):
+        for k in range(1, min(len(ordered), cfg["max_pts"]) + 1):
             sub = ordered.iloc[:k]
-            probs = sub["_prob"].values
-            odds = sub["_odds"].values
-            hit_prob = float(probs.sum())
-            inv_sum = float(np.sum(1.0 / np.maximum(odds, 1.0)))
-            synth_odds = 1.0 / max(inv_sum, 1e-9)
+            hit_prob = float(sub["prob_blend"].sum())
+            hit_prob_ai = float(sub["prob_ai"].sum())
+            synth_odds = 1.0 / max(float(np.sum(1.0 / np.maximum(sub["odds"].values, 1.0))), 1e-9)
+            if synth_odds < 1.25:
+                continue
             synth_ev = hit_prob * synth_odds
-
             item = {
-                "picks": sub.sort_values("AI順位").reset_index(drop=True),
+                "picks": sub.sort_values("rank").reset_index(drop=True),
                 "n_pts": k,
                 "hit_prob": hit_prob,
+                "hit_prob_ai": hit_prob_ai,
                 "synth_odds": synth_odds,
                 "synth_ev": synth_ev,
             }
-            if hit_prob >= (min_hit_pct / 100.0) and synth_ev >= min_synth_ev:
+            if hit_prob >= min_hit and synth_ev >= min_ev:
                 qualified.append(item)
-            else:
+            elif hit_prob >= min_hit * 0.84 and synth_ev >= 1.05:
                 near_list.append(item)
 
     if qualified:
-        best = max(qualified, key=lambda x: (round(x["synth_ev"], 4), x["hit_prob"]))
+        # 合格候補からは「合成期待値と当てやすさのバランス」が最良の組を採用
+        best = max(qualified, key=lambda x: (round(x["synth_ev"], 3), x["hit_prob"]))
         best["status"] = "SNIPER"
-        return best
-
-    if near_list:
-        min_h = min_hit_pct / 100.0
-        best = max(
-            near_list,
-            key=lambda x: (1 if x["hit_prob"] >= min_h * 0.7 else 0, x["synth_ev"], x["hit_prob"]),
-        )
-        best["status"] = "NEAR" if (best["synth_ev"] >= 1.20 and best["hit_prob"] >= min_h * 0.7) else "PASS"
-        return best
-
-    return None
-
-
-def allocate_budget(df_picks: pd.DataFrame, budget: int, mode: str = "均等払戻(合成オッズ型)"):
-    if df_picks.empty or budget < 100:
-        return df_picks.assign(配分額=0, 想定払戻=0)
-
-    work = df_picks.copy().reset_index(drop=True)
-    max_affordable = max(1, budget // 100)
-    if len(work) > max_affordable:
-        work = work.sort_values("_ev", ascending=False).head(max_affordable).reset_index(drop=True)
-
-    odds = work["_odds"].values
-    evs = work["_ev"].values
-
-    if mode.startswith("均等払戻"):
-        weights = 1.0 / np.maximum(odds, 1.0)
+    elif near_list:
+        best = max(near_list, key=lambda x: (round(x["synth_ev"], 3), x["hit_prob"]))
+        best["status"] = "NEAR"
     else:
-        edge = np.maximum(evs - 1.0, 0.01)
-        weights = edge / np.maximum(odds - 1.0, 0.5)
-    weights /= weights.sum()
+        return None
 
-    raw = np.floor((budget * weights) / 100.0) * 100.0
-    raw = np.maximum(raw, 100.0)
+    # 均等払戻配分（100円単位）
+    budget = int(cfg["budget"])
+    work = best["picks"].copy()
+    odds = work["odds"].values
+    w = 1.0 / np.maximum(odds, 1.0)
+    w /= w.sum()
+    raw = np.maximum(np.floor((budget * w) / 100.0) * 100.0, 100.0)
     while raw.sum() > budget and (raw > 100.0).any():
-        idx_max = int(np.argmax(raw))
-        raw[idx_max] -= 100.0
-
+        raw[int(np.argmax(raw))] -= 100.0
     rem = int(budget - raw.sum())
-    while rem >= 100 and len(raw) > 0:
-        if mode.startswith("均等払戻"):
-            idx_add = int(np.argmin(raw * odds))
-        else:
-            idx_add = int(np.argmax(evs))
-        raw[idx_add] += 100.0
+    while rem >= 100:
+        raw[int(np.argmin(raw * odds))] += 100.0
         rem -= 100
+    work["bet"] = raw.astype(int)
+    work["exp_return"] = (work["bet"] * work["odds"]).round(0).astype(int)
+    best["picks"] = work
+    best["invest"] = int(raw.sum())
+    return best
 
-    work["配分額"] = raw.astype(int)
-    work["想定払戻"] = (raw * odds).round(0).astype(int)
-    return work
+
+def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl: str = ""):
+    rl = fetch_racelist(hd, jcd, rno)
+    bf = fetch_beforeinfo(hd, jcd, rno)
+    if not bf["bf_ok"]:
+        return {"error": "展示情報がまだ公開されていません"}
+    if cfg["exclude_wind5"] and bf["wind_speed"] >= 5.0:
+        return {"error": f"強風スキップ（風速 {bf['wind_speed']}m）"}
+    odds = fetch_odds3t(hd, jcd, rno)
+    if not odds:
+        return {"error": "3連単オッズを取得できませんでした"}
+
+    p1, p120, tactics = predict_v40(eng, jcd, rno, rl, bf)
+    tbl = build_odds_table(eng, p120, odds, cfg["ai_weight"])
+    sp = evaluate_and_allocate_v40(tbl, cfg)
+
+    return {
+        "error": None,
+        "jcd": jcd,
+        "venue": JCD_NAMES.get(jcd, str(jcd)),
+        "rno": rno,
+        "deadline": rl["deadline"] or fallback_dl,
+        "wind_speed": bf["wind_speed"],
+        "wave_height": bf["wave_height"],
+        "p1": p1,
+        "tactics": tactics,
+        "rl": rl,
+        "bf": bf,
+        "tbl": tbl,
+        "sp": sp,
+    }
 
 
-def race_badges(info: dict):
-    badges = []
-    if info["has_move"]:
-        badges.append("🔥枠崩れ")
-    if info["p_b1"] >= 0.70:
-        badges.append("🛡️イン鉄板")
-    if info["wind_speed"] >= 5.0:
-        badges.append(f"⚠️強風{info['wind_speed']:.0f}m")
-    if info["jcd"] in STRONG_JCDS:
-        badges.append("⭐得意場")
-    if info["jcd"] in CAUTION_JCDS:
-        badges.append("⚡難水面")
-    if not info["bf_ok"]:
-        badges.append("⏳展示前")
-    return " ".join(badges)
+def render_race_card(res: dict):
+    sp = res["sp"]
+    tac = res["tactics"]
+    badge = "🎯 SNIPER合格" if sp["status"] == "SNIPER" else "⚡ 準スナイパー（堅実候補）"
+    move_tag = " 🔥枠崩れ" if tac["has_move"] else ""
+    tilt_tag = f" ⚠️チルト{tac['max_tilt']:+.1f}" if tac["max_tilt"] >= 0.5 else ""
+
+    header = (
+        f"{badge} | **{res['venue']} {res['rno']}R**（締切 {res['deadline']}）"
+        f"{move_tag}{tilt_tag}"
+    )
+    with st.container(border=True):
+        st.markdown(f"### {header}")
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("合算的中率（補正後）", f"{sp['hit_prob']*100:.1f}%", f"AI単体 {sp['hit_prob_ai']*100:.1f}%")
+        c2.metric("合成期待値", f"{sp['synth_ev']*100:.1f}%")
+        c3.metric("合成オッズ / 点数", f"{sp['synth_odds']:.2f}倍 / {sp['n_pts']}点")
+        c4.metric("投資合計", f"{sp['invest']:,}円")
+
+        st.caption(
+            f"📊 展開指標：1着AI勝率(1号艇) {res['p1'][0]*100:.1f}% ｜ "
+            f"1コース逃げ率 {tac['c1_nige']}% ｜ 2コース壁(逃がし) {tac['c2_nigashi']}% ｜ "
+            f"3・4コース攻め度 {tac['c34_attack']}% ｜ 風速 {res['wind_speed']}m"
+        )
+
+        disp = sp["picks"][["rank", "combo", "odds", "prob_blend", "ev_blend", "bet", "exp_return"]].copy()
+        disp["prob_blend"] = (disp["prob_blend"] * 100).round(1).astype(str) + "%"
+        disp["ev_blend"] = (disp["ev_blend"] * 100).round(0).astype(int).astype(str) + "%"
+        disp["odds"] = disp["odds"].round(1).astype(str) + "倍"
+        disp["bet"] = disp["bet"].map(lambda x: f"{x:,}円")
+        disp["exp_return"] = disp["exp_return"].map(lambda x: f"{x:,}円")
+        disp.columns = ["順位", "買い目", "オッズ", "補正確率", "補正期待値", "賭け金", "的中払戻"]
+        st.dataframe(disp, hide_index=True, use_container_width=True)
 
 
 # ==============================================================================
-# UI メイン
+# メイン画面
 # ==============================================================================
-eng = load_v35_bundle()
+eng = load_v40_bundle()
 if eng is None:
-    st.error("モデルファイル `kyotei_v35_bundle.json.gz` が見つかりません。")
+    st.error(
+        f"モデルファイル `{BUNDLE_PATH}` が見つかりません。"
+        "GitHubに `kyotei_v40_bundle.json.gz` をアップロードしてから再読み込みしてください。"
+    )
     st.stop()
 
 now_jst = datetime.now(JST)
 hd_today = now_jst.strftime("%Y%m%d")
 
-st.title("🎯 競艇AI 期待値スキャナー v3.5 SNIPER")
+st.title("🚤 競艇AI v4.0 3連単スナイパー")
 st.caption(
-    f"学習データ: 全{eng['train_races']:,}R ({eng['date_min']}〜{eng['date_max']}) ／ "
-    f"条件付き3連単AI ＋ スナイパー自動判定搭載"
+    f"モデル: {eng['version']}（学習 {eng['train_races']:,}R / 決まり手・2コース壁・温度補正搭載）"
+    f" ｜ 通信: {'高速ブラウザ偽装' if USE_CURL_CFFI else '通常'} ｜ {now_jst.strftime('%Y-%m-%d %H:%M JST')}"
 )
 
 with st.sidebar:
-    st.header("🎯 スナイパー判定基準")
-    sniper_min_ev_pct = st.slider("レース合成期待値（下限 %）", 110, 250, 150, 5)
-    sniper_min_hit_pct = st.slider("合算AI的中率（下限 %）", 20, 70, 45, 5)
-    sniper_max_pts = st.slider("最大買い目点数（点）", 3, 15, 10, 1)
+    st.header("⚙️ 3連単スナイパー設定")
+    budget = st.number_input("1レース予算（円）", min_value=1000, max_value=100000, value=9000, step=1000)
+    max_pts = st.slider("買い目点数上限", 4, 12, 8)
+    ai_weight_pct = st.slider(
+        "AI確率の比率（残りはオッズ市場確率）",
+        min_value=40, max_value=90, value=65, step=5,
+        help="下げるほどオッズ（プロの目）を重視して堅実になり、地雷を避けやすくなります",
+    )
+    max_odds = st.slider("単体オッズ上限（大穴地雷カット）", 20.0, 80.0, 45.0, step=5.0)
+    min_hit_pct = st.slider("SNIPER 最低合算的中率 (%)", 35.0, 65.0, 50.0, step=1.0)
+    min_synth_ev = st.slider("SNIPER 最低合成期待値 (%)", 105.0, 140.0, 115.0, step=5.0)
+    min_single_ev = st.slider("単体 最低期待値（補正後）", 0.90, 1.20, 1.00, step=0.05)
+    max_single_ev = st.slider("単体 期待値上限（偽お宝カット）", 1.30, 2.20, 1.65, step=0.05)
+    exclude_wind5 = st.checkbox("強風（5m以上）を自動除外", value=True)
+    scan_max_min = st.slider("スキャン範囲（締切○分前まで）", 10, 45, 30, step=5)
 
-    st.divider()
-    st.header("⚙️ 買い目・水面フィルター")
-    ev_min = st.slider("買い目単体の期待値（EV）下限", 0.90, 2.00, 1.10, 0.05)
-    max_rank = st.slider("AI予測順位の上限（推奨15位）", 1, 30, 15, 1)
-    min_prob_pct = st.slider("買い目単体のAI確率下限 (%)", 0.2, 5.0, 0.5, 0.1)
-    exclude_wind5 = st.checkbox("強風（5m以上）レースを除外", value=True)
-    only_bf_ok = st.checkbox("展示確定（直前情報あり）のみ対象", value=True)
-    only_move = st.checkbox("🔥 枠崩れレースのみに絞る", value=False)
+cfg = {
+    "budget": budget,
+    "max_pts": max_pts,
+    "ai_weight": ai_weight_pct / 100.0,
+    "max_odds": max_odds,
+    "max_rank": 25,
+    "min_hit_pct": min_hit_pct,
+    "min_synth_ev": min_synth_ev,
+    "min_single_ev": min_single_ev,
+    "max_single_ev": max_single_ev,
+    "exclude_wind5": exclude_wind5,
+}
 
-    st.divider()
-    st.header("💰 資金配分設定")
-    budget = st.number_input("1レース投資予算（円）", min_value=500, max_value=200000, value=9000, step=500)
-    alloc_mode = st.radio("資金配分方式", ["均等払戻(合成オッズ型)", "期待値傾斜(ケリー風)"])
-    scan_window_min = st.slider("全場スキャン対象（締切まで何分以内）", 5, 120, 45, 5)
-
-sniper_min_ev = sniper_min_ev_pct / 100.0
-
-tab_scan, tab_single = st.tabs(["🎯 全場スナイパースキャン", "🔍 個別レース徹底分析"])
+tab_scan, tab_single = st.tabs(["🚀 全場スナイパースキャン", "🔍 レース指定で個別分析"])
 
 with tab_scan:
-    st.markdown(
-        f"**SNIPER合格基準**：`{sniper_max_pts}`点以内 ／ 合算AI的中率 **`{sniper_min_hit_pct}%`** 以上 ／ "
-        f"レース合成期待値 **`{sniper_min_ev_pct}%`** 以上 ／ 予算 **`{int(budget):,}円`**"
-        + (" ／ 強風5m+除外" if exclude_wind5 else "")
-    )
-
+    st.write("いま締切が近い全レースを巡回し、**大穴地雷を弾いた「本当に当たる3連単6〜8点」**だけを抽出します。")
     if st.button("🚀 いま締切が近い全レースをスナイパースキャン", type="primary", use_container_width=True):
-        with st.spinner("本日の開催場と締切時刻を確認中..."):
-            venues = fetch_today_venues(hd_today)
-            if not venues:
-                st.warning("本日の開催場を取得できませんでした。")
-            else:
-                targets = []
-                now_hm = now_jst.hour * 60 + now_jst.minute
-                for jcd in venues:
+        now_jst = datetime.now(JST)
+        hd = now_jst.strftime("%Y%m%d")
+        now_hm = now_jst.hour * 60 + now_jst.minute
+
+        with st.spinner("本日の開催場と締切時刻を取得中..."):
+            try:
+                venues = fetch_today_venues(hd)
+            except Exception as e:
+                st.error(f"開催場の取得に失敗しました: {e}")
+                venues = []
+
+        if not venues:
+            st.warning("現在開催中のレース場が見つかりませんでした。")
+        else:
+            targets = []
+            with ThreadPoolExecutor(max_workers=4) as ex:
+                futs = {ex.submit(fetch_venue_deadlines, hd, jcd): jcd for jcd in venues}
+                for fut in as_completed(futs):
+                    jcd = futs[fut]
                     try:
-                        dls = fetch_venue_deadlines(hd_today, jcd)
-                    except Exception:
-                        continue
-                    for rno, hm in dls.items():
-                        try:
+                        dls = fut.result()
+                        for rno, hm in dls.items():
                             hh, mm = map(int, hm.split(":"))
                             diff = (hh * 60 + mm) - now_hm
-                            if 1 <= diff <= scan_window_min:
-                                targets.append((jcd, rno, hm, diff))
-                        except Exception:
-                            continue
+                            if 1 <= diff <= scan_max_min:
+                                targets.append((diff, jcd, rno, hm))
+                    except Exception:
+                        continue
 
-                if not targets:
-                    st.info(
-                        f"現在から {scan_window_min} 分以内に締切のレースはありません。"
-                        "左上のメニュー（>）から対象時間を広げるか、「個別レース徹底分析」をお使いください。"
+            targets.sort()
+            st.info(f"本日開催 {len(venues)}場 ／ 締切{scan_max_min}分以内の対象レース: {len(targets)}件")
+
+            if targets:
+                found = []
+                skipped_cnt = 0
+                prog = st.progress(0.0, text="v4.0で全レースを解析中...")
+                with ThreadPoolExecutor(max_workers=3) as ex:
+                    futs = {
+                        ex.submit(analyze_single_race, eng, hd, jcd, rno, cfg, hm): (jcd, rno)
+                        for _, jcd, rno, hm in targets
+                    }
+                    done = 0
+                    for fut in as_completed(futs):
+                        done += 1
+                        prog.progress(done / len(targets), text=f"解析中... ({done}/{len(targets)}件)")
+                        try:
+                            r = fut.result()
+                            if r.get("error"):
+                                skipped_cnt += 1
+                            elif r["sp"] is not None:
+                                found.append(r)
+                        except Exception:
+                            skipped_cnt += 1
+                prog.empty()
+
+                if not found:
+                    st.warning(
+                        f"対象{len(targets)}レースを解析しましたが、条件に合う買い目はありませんでした"
+                        f"（展示未公開・強風等でスキップ: {skipped_cnt}件）。見送り推奨です。"
                     )
                 else:
-                    prog = st.progress(0.0, text=f"{len(targets)} レースを並列スキャン中...")
-                    sniper_races = []
-                    near_races = []
-                    all_single_hits = []
-                    scanned_cnt = 0
-                    done_cnt = 0
-
-                    def _job(item):
-                        jcd_, rno_, hm_, diff_ = item
-                        try:
-                            res = analyze_single_race(eng, hd_today, jcd_, rno_, require_bf=only_bf_ok)
-                            if res:
-                                res["remain_min"] = diff_
-                            return res
-                        except Exception:
-                            return None
-
-                    with ThreadPoolExecutor(max_workers=6) as ex:
-                        futs = [ex.submit(_job, t) for t in targets]
-                        for fut in as_completed(futs):
-                            done_cnt += 1
-                            prog.progress(done_cnt / len(targets), text=f"スキャン中 ({done_cnt}/{len(targets)}R)...")
-                            res = fut.result()
-                            if res is None:
-                                continue
-                            if exclude_wind5 and res["wind_speed"] >= 5.0:
-                                continue
-                            if only_move and not res["has_move"]:
-                                continue
-                            scanned_cnt += 1
-
-                            ev_pack = evaluate_sniper_race(
-                                res["table"],
-                                max_rank=max_rank,
-                                min_prob_pct=min_prob_pct,
-                                min_single_ev=ev_min,
-                                max_pts=sniper_max_pts,
-                                min_hit_pct=sniper_min_hit_pct,
-                                min_synth_ev=sniper_min_ev,
-                            )
-                            if ev_pack is not None:
-                                res["sniper"] = ev_pack
-                                if ev_pack["status"] == "SNIPER":
-                                    sniper_races.append(res)
-                                elif ev_pack["status"] == "NEAR":
-                                    near_races.append(res)
-
-                            tbl = res["table"]
-                            filt = tbl[
-                                (tbl["AI順位"] <= max_rank)
-                                & (tbl["_prob"] >= min_prob_pct / 100.0)
-                                & (tbl["_ev"] >= ev_min)
-                            ]
-                            for _, row in filt.iterrows():
-                                all_single_hits.append({
-                                    "場・R": f"{res['venue']} {res['rno']}R",
-                                    "締切": f"{res['deadline']} (残{res['remain_min']}分)",
-                                    "特徴": race_badges(res),
-                                    "買い目": row["買い目"],
-                                    "AI順位": int(row["AI順位"]),
-                                    "AI確率(%)": row["AI確率(%)"],
-                                    "実オッズ": row["実オッズ"],
-                                    "期待値": row["期待値"],
-                                })
-                    prog.empty()
-
-                    st.subheader(f"🎯 SNIPER 狙い撃ちレース（{len(sniper_races)}R / 解析{scanned_cnt}R）")
-                    if not sniper_races:
-                        st.info(
-                            f"現在、SNIPER基準（{sniper_max_pts}点以内・合算的中{sniper_min_hit_pct}%+・"
-                            f"合成期待値{sniper_min_ev_pct}%+）を満たすレースはありません（見送り推奨）。"
-                        )
-                    else:
-                        sniper_races.sort(key=lambda x: (-x["sniper"]["synth_ev"], x["remain_min"]))
-                        for res in sniper_races:
-                            sp = res["sniper"]
-                            alloc = allocate_budget(sp["picks"], int(budget), alloc_mode)
-                            invest = int(alloc["配分額"].sum())
-                            min_ret = int(alloc["想定払戻"].min())
-                            max_ret = int(alloc["想定払戻"].max())
-                            avg_ret = int(round(alloc["想定払戻"].mean()))
-                            exp_profit = int(round(invest * (sp["synth_ev"] - 1.0)))
-
-                            st.success(
-                                f"🎯 **SNIPER判定：{res['venue']} {res['rno']}R**（締切 {res['deadline']} / 残{res['remain_min']}分） "
-                                f"{race_badges(res)}"
-                            )
-                            k1, k2, k3, k4 = st.columns(4)
-                            k1.metric("レース合成期待値", f"{sp['synth_ev']*100:.1f}%")
-                            k2.metric("合算AI的中率", f"{sp['hit_prob']*100:.1f}% ({sp['n_pts']}点)")
-                            k3.metric("合成オッズ", f"{sp['synth_odds']:.2f}倍")
-                            k4.metric(
-                                f"想定払戻（投資{invest:,}円）",
-                                f"{avg_ret:,}円",
-                                delta=f"期待収支 +{exp_profit:,}円 (幅 {min_ret:,}〜{max_ret:,}円)",
-                            )
-                            st.dataframe(
-                                alloc[["AI順位", "買い目", "AI確率(%)", "実オッズ", "期待値", "配分額", "想定払戻"]],
-                                use_container_width=True,
-                                hide_index=True,
-                            )
-                            st.divider()
-
-                    if near_races:
-                        near_races.sort(key=lambda x: (-x["sniper"]["synth_ev"], x["remain_min"]))
-                        st.subheader(f"🟡 準スナイパー候補（合成期待値120%以上・{len(near_races)}R）")
-                        for res in near_races:
-                            sp = res["sniper"]
-                            alloc = allocate_budget(sp["picks"], int(budget), alloc_mode)
-                            avg_ret = int(round(alloc["想定払戻"].mean()))
-                            with st.expander(
-                                f"{res['venue']} {res['rno']}R（残{res['remain_min']}分） {race_badges(res)} ｜ "
-                                f"合成EV {sp['synth_ev']*100:.0f}%・合算的中 {sp['hit_prob']*100:.1f}%・"
-                                f"{sp['n_pts']}点・想定払戻 {avg_ret:,}円",
-                                expanded=False,
-                            ):
-                                st.dataframe(
-                                    alloc[["AI順位", "買い目", "AI確率(%)", "実オッズ", "期待値", "配分額", "想定払戻"]],
-                                    use_container_width=True,
-                                    hide_index=True,
-                                )
-
-                    if all_single_hits:
-                        with st.expander(f"📋 全レース単体EV {ev_min:.2f}+ 買い目一覧（{len(all_single_hits)}点）", expanded=False):
-                            df_hits = pd.DataFrame(all_single_hits).sort_values("期待値", ascending=False).reset_index(drop=True)
-                            st.dataframe(df_hits, use_container_width=True, hide_index=True)
+                    found.sort(
+                        key=lambda x: (0 if x["sp"]["status"] == "SNIPER" else 1, -x["sp"]["synth_ev"])
+                    )
+                    n_sniper = sum(1 for x in found if x["sp"]["status"] == "SNIPER")
+                    st.success(f"抽出完了：🎯 SNIPER合格 {n_sniper}件 ／ ⚡ 準スナイパー {len(found) - n_sniper}件")
+                    for res in found:
+                        render_race_card(res)
 
 with tab_single:
-    try:
-        venues_today = fetch_today_venues(hd_today)
-    except Exception:
-        venues_today = list(range(1, 25))
-    if not venues_today:
-        venues_today = list(range(1, 25))
+    col_a, col_b = st.columns(2)
+    venue_opts = [f"{k:02d}: {v}" for k, v in JCD_NAMES.items()]
+    sel_v = col_a.selectbox("競艇場", venue_opts, index=20)
+    sel_jcd = int(sel_v.split(":")[0])
+    sel_rno = col_b.selectbox("レース番号", list(range(1, 13)), index=0)
 
-    c1, c2 = st.columns([2, 1])
-    with c1:
-        sel_jcd = st.selectbox(
-            "競艇場を選択",
-            venues_today,
-            format_func=lambda x: (
-                f"{x:02d} {JCD_NAMES.get(x, '')}"
-                + (" ⭐得意" if x in STRONG_JCDS else (" ⚡難水面" if x in CAUTION_JCDS else ""))
-            ),
-        )
-    with c2:
-        sel_rno = st.selectbox("レース番号", list(range(1, 13)), format_func=lambda x: f"{x}R")
-
-    if st.button("🔍 このレースをv3.5 AIでスナイパー判定する", type="primary", use_container_width=True):
-        with st.spinner(f"{JCD_NAMES[sel_jcd]} {sel_rno}R の出走表・直前情報・オッズを取得中..."):
-            try:
-                info = analyze_single_race(eng, hd_today, sel_jcd, sel_rno, require_bf=False)
-            except Exception as e:
-                st.error(f"データ取得エラー: {e}")
-                info = None
-
-        if info:
-            st.subheader(f"{info['venue']} {info['rno']}R（締切 {info['deadline'] or '--:--'}）")
-            badges = race_badges(info)
-            if badges:
-                st.markdown(f"**判定タグ**：{badges}")
-
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("AI予測 1号艇勝率", f"{info['p_b1']*100:.1f}%")
-            m2.metric("風速 / 波高", f"{info['wind_speed']:.0f}m / {info['wave_height']:.0f}cm")
-            m3.metric("展示進入", "🔥 枠崩れあり" if info["has_move"] else "枠なり")
-            m4.metric("直前情報", "✅ 確定" if info["bf_ok"] else "⏳ 展示前(参考)")
-
-            if info["wind_speed"] >= 5.0:
-                st.warning("⚠️ 風速5m以上の強風水面です（検証データでは回収率が大きく低下する見送り推奨ゾーンです）。")
-            if info["has_move"]:
-                st.info("🔥 展示で進入の動きを検出！v3.5が最も強い稼ぎ場（検証Top1回収93.0%）です。")
-
-            sp = evaluate_sniper_race(
-                info["table"],
-                max_rank=max_rank,
-                min_prob_pct=min_prob_pct,
-                min_single_ev=ev_min,
-                max_pts=sniper_max_pts,
-                min_hit_pct=sniper_min_hit_pct,
-                min_synth_ev=sniper_min_ev,
-            )
-
-            st.markdown("#### 🎯 スナイパー判定 ＆ 最適買い目セット")
-            if sp is None:
-                st.info("条件を満たす高期待値の買い目がありません（見送り推奨）。")
+    if st.button("🔍 このレースをv4.0で詳しく分析", type="primary", use_container_width=True):
+        with st.spinner("出走表・展示・オッズを取得してv4.0で解析中..."):
+            res = analyze_single_race(eng, hd_today, sel_jcd, sel_rno, cfg)
+        if res.get("error"):
+            st.warning(res["error"])
+        else:
+            if res["sp"] is not None:
+                render_race_card(res)
             else:
-                alloc = allocate_budget(sp["picks"], int(budget), alloc_mode)
-                invest = int(alloc["配分額"].sum())
-                avg_ret = int(round(alloc["想定払戻"].mean()))
-                exp_profit = int(round(invest * (sp["synth_ev"] - 1.0)))
+                st.info("スナイパー基準（的中率・期待値）には届きませんでした（見送り推奨）。")
 
-                if sp["status"] == "SNIPER" and not (exclude_wind5 and info["wind_speed"] >= 5.0):
-                    st.success(
-                        f"🎯 **SNIPER合格！** ｜ {sp['n_pts']}点・合算AI的中率 **{sp['hit_prob']*100:.1f}%** ・"
-                        f"合成オッズ **{sp['synth_odds']:.2f}倍** ・レース合成期待値 **{sp['synth_ev']*100:.1f}%**"
-                    )
-                elif sp["status"] == "NEAR":
-                    st.warning(
-                        f"🟡 **準スナイパー（基準にあと一歩）** ｜ {sp['n_pts']}点・合算AI的中率 **{sp['hit_prob']*100:.1f}%** ・"
-                        f"合成オッズ **{sp['synth_odds']:.2f}倍** ・レース合成期待値 **{sp['synth_ev']*100:.1f}%**"
-                    )
-                else:
-                    st.info(
-                        f"⬜ **見送り判定（基準未満）** ｜ 最良セット: {sp['n_pts']}点・合算的中 {sp['hit_prob']*100:.1f}% ・"
-                        f"合成期待値 {sp['synth_ev']*100:.1f}%"
-                    )
+            st.subheader("1着AI予測 & 3連単 上位12点（補正確率順）")
+            p1_df = pd.DataFrame({
+                "艇番": [f"{b['boat_no']}号艇 ({b['name']} / {b['grade_str']})" for b in res["rl"]["boats"]],
+                "進入": [int(round(res["bf"]["boats"][b["boat_no"]]["ex_course"])) for b in res["rl"]["boats"]],
+                "展示": [res["bf"]["boats"][b["boat_no"]]["exhibit"] for b in res["rl"]["boats"]],
+                "1着AI勝率": [f"{p*100:.1f}%" for p in res["p1"]],
+            })
+            st.dataframe(p1_df, hide_index=True, use_container_width=True)
 
-                s1, s2, s3 = st.columns(3)
-                s1.metric("投資合計", f"{invest:,}円")
-                s2.metric("想定払戻（均等目安）", f"{avg_ret:,}円")
-                s3.metric("期待収支", f"{exp_profit:+,}円")
-
-                st.dataframe(
-                    alloc[["AI順位", "買い目", "AI確率(%)", "実オッズ", "期待値", "配分額", "想定払戻"]],
-                    use_container_width=True,
-                    hide_index=True,
-                )
-
-            st.markdown("#### 🚤 出走表・直前情報・選手プロフィール")
-            st.dataframe(info["boats_df"], use_container_width=True, hide_index=True)
-
-            st.markdown("#### 📊 AI予測 TOP15（オッズ・期待値一覧）")
-            st.dataframe(
-                info["table"].head(15)[["AI順位", "買い目", "AI確率(%)", "実オッズ", "期待値", "適正オッズ"]],
-                use_container_width=True,
-                hide_index=True,
-            )
+            top12 = res["tbl"].head(12)[["rank", "combo", "odds", "prob_ai", "prob_mkt", "prob_blend", "ev_blend"]].copy()
+            top12["prob_ai"] = (top12["prob_ai"] * 100).round(1).astype(str) + "%"
+            top12["prob_mkt"] = (top12["prob_mkt"] * 100).round(1).astype(str) + "%"
+            top12["prob_blend"] = (top12["prob_blend"] * 100).round(1).astype(str) + "%"
+            top12["ev_blend"] = (top12["ev_blend"] * 100).round(0).fillna(0).astype(int).astype(str) + "%"
+            top12["odds"] = top12["odds"].round(1).astype(str) + "倍"
+            top12.columns = ["順位", "買い目", "オッズ", "AI確率", "市場確率", "補正確率", "補正期待値"]
+            st.dataframe(top12, hide_index=True, use_container_width=True)
