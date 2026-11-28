@@ -23,9 +23,29 @@ except ImportError:
     USE_CURL_CFFI = False
 
 # ==============================================================================
-# 基本設定
+# 基本設定＆スマホ操作最適化CSS
 # ==============================================================================
 st.set_page_config(page_title="競艇AI v5.0 3連単スナイパー", page_icon="🚤", layout="wide")
+
+st.markdown(
+    """
+    <style>
+    /* スマホで上下のバーとボタンが被らないよう余白を確保 */
+    div.block-container {
+        padding-top: 2.2rem !important;
+        padding-bottom: 6.0rem !important;
+    }
+    /* チェックボックスとボタンを親指で押しやすいサイズに */
+    div[data-testid="stCheckbox"] label {
+        padding: 4px 0px;
+    }
+    div.stButton > button {
+        min-height: 2.7rem;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 JST = timezone(timedelta(hours=9))
 BUNDLE_PATH = "kyotei_v50_bundle.json.gz"
@@ -58,6 +78,46 @@ HEADERS = {
     "Referer": "https://www.boatrace.jp/",
     "Upgrade-Insecure-Requests": "1",
 }
+
+
+# ==============================================================================
+# ノーキーパッド選択ヘルパー（スマホでキーボードが出ないUI）
+# ==============================================================================
+def touch_single_select(label: str, options: list, default_val, key: str):
+    if not options:
+        return None
+    if default_val not in options:
+        default_val = options[0]
+    last_key = f"_last_{key}"
+    if last_key not in st.session_state or st.session_state[last_key] not in options:
+        st.session_state[last_key] = default_val
+
+    if hasattr(st, "pills"):
+        val = st.pills(label, options, default=st.session_state[last_key], selection_mode="single", key=key)
+        if val is None:
+            val = st.session_state[last_key]
+        else:
+            st.session_state[last_key] = val
+        return val
+    idx = options.index(st.session_state[last_key])
+    val = st.radio(label, options, index=idx, horizontal=True, key=key)
+    st.session_state[last_key] = val
+    return val
+
+
+def touch_multi_select(label: str, options: list, key: str):
+    if not options:
+        return []
+    if hasattr(st, "pills"):
+        val = st.pills(label, options, selection_mode="multi", key=key)
+        return list(val) if val else []
+    st.caption(label)
+    selected = []
+    cols = st.columns(2)
+    for i, opt in enumerate(options):
+        if cols[i % 2].checkbox(opt, key=f"{key}_{i}"):
+            selected.append(opt)
+    return selected
 
 
 # ==============================================================================
@@ -174,13 +234,11 @@ def fetch_racelist(hd: str, jcd: int, rno: int):
     url = f"https://www.boatrace.jp/owpc/pc/race/racelist?rno={rno}&jcd={jcd:02d}&hd={hd}"
     soup = _get_soup(url)
 
-    # レース名・種別
     r_title_el = soup.select_one("h3.title16_titleDetail__add2020")
     raw_title = r_title_el.get_text(" ", strip=True) if r_title_el else ""
     race_name = re.sub(r"\s*\d{3,4}m\s*", "", raw_title).strip() or "一般"
     race_class = classify_race_name(race_name)
 
-    # 何日目（節日程）
     day_in_series = 3
     day_label = ""
     tabs = soup.select("ul.tab2_tabs li")
@@ -246,7 +304,6 @@ def fetch_racelist(hd: str, jcd: int, rno: int):
         mot = nums_in(tds[6])
         boa = nums_in(tds[7])
 
-        # 今節着順（4行目 tr[3]）
         cur_ranks = []
         if len(trs) >= 4:
             for td in trs[3].find_all("td"):
@@ -513,7 +570,6 @@ def predict_v50(eng, jcd: int, rno: int, rl: dict, bf: dict):
         jn, jw3 = eng["prof_jcd"].get(f"{rid}_{jcd}", [0, 0])
         feat[f"b{b}_p_jcd_3ren"] = (jw3 + 10.0 * 0.50) / (jn + 10.0)
 
-        # v5.0 今節成績・得点率・勝負駆け（学習時と完全一致）
         ranks = b_info.get("cur_ranks", [])
         runs = len(ranks)
         if runs > 0:
@@ -711,7 +767,6 @@ def predict_v50(eng, jcd: int, rno: int, rl: dict, bf: dict):
     eps = 1e-12
     t1, t2, t3 = eng["t1"], eng["t2"], eng["t3"]
 
-    # 1着モデル
     X1 = pd.DataFrame([{c: feat.get(c, np.nan) for c in eng["cols_1st"]}])
     for c in eng["cols_1st"]:
         X1[c] = X1[c].astype(np.int32 if c in CAT_BASE else np.float32)
@@ -719,7 +774,6 @@ def predict_v50(eng, jcd: int, rno: int, rl: dict, bf: dict):
     p1 = np.power(p1, t1)
     p1 /= p1.sum()
 
-    # 2着モデル
     base2 = {c: feat.get(c, np.nan) for c in eng["base_cols_2"]}
     rows2 = []
     for w1 in range(6):
@@ -746,7 +800,6 @@ def predict_v50(eng, jcd: int, rno: int, rl: dict, bf: dict):
         row = np.where(row > 0, np.power(row, t2), 0.0)
         p2_cond[w1] = row / max(row.sum(), eps)
 
-    # 3着モデル
     base3 = {c: feat.get(c, np.nan) for c in eng["base_cols_3"]}
     rows3 = []
     for w1, w2 in eng["pairs_30"]:
@@ -781,10 +834,12 @@ def predict_v50(eng, jcd: int, rno: int, rl: dict, bf: dict):
     p120 = np.clip(p120, eps, 1.0)
     p120 /= p120.sum()
 
+    order_str = "".join(str(int(b_i) + 1) for b_i in course_order)
     info = {
         "wind_dir_label": wind_dir_label,
         "wind_tail_spd": round(wtail_spd, 1),
         "has_move": int(has_move > 0.5),
+        "order_str": order_str,
         "max_tilt": round(feat["race_max_tilt"], 1),
         "dash_st": float(feat["dash_vs_slow_st"]),
         "c1_nige": round(c1_v[0] * 100, 1),
@@ -843,7 +898,6 @@ def build_v50_picks(eng, p120, odds: dict, n_pts: int, min_item_ev: float, budge
     if len(valid) == 0:
         return tbl, None
 
-    # AI上位16点の中から、単体期待値しきい値以上の目を優先して最大 n_pts 点を採用
     pool = valid.head(max(n_pts * 2, 16)).copy()
     if min_item_ev > 0:
         filtered = pool[pool["ev_ai"] * 100.0 >= min_item_ev]
@@ -915,7 +969,7 @@ def render_race_card(res: dict):
     inf = res["info"]
     cls_tag = RACE_CLASS_LABELS.get(res["race_class"], "一般")
     wind_tag = f"{inf['wind_dir_label']} {res['wind_speed']:.0f}m"
-    move_tag = " 🔥枠崩れ" if inf["has_move"] else ""
+    move_tag = f" 🔥枠崩れ({inf['order_str']})" if inf["has_move"] else ""
     tilt_tag = f" ⚠️チルト{inf['max_tilt']:+.1f}" if inf["max_tilt"] >= 0.5 else ""
     ev_pct = sp["synth_ev"] * 100.0
     head_icon = "🏆" if ev_pct >= 115 else ("🎯" if ev_pct >= 100 else "🔎")
@@ -936,7 +990,7 @@ def render_race_card(res: dict):
 
         dash_txt = "ダッシュST速め" if inf["dash_st"] > 0.01 else "スローST優位"
         st.caption(
-            f"🌬️ {wind_tag}（波 {res['wave_height']:.0f}cm） ｜ 格: {cls_tag} ｜ {dash_txt} ｜ "
+            f"🌬️ {wind_tag}（波 {res['wave_height']:.0f}cm） ｜ 格: {cls_tag} ｜ 展示並び: {inf['order_str']} ｜ {dash_txt} ｜ "
             f"1号艇AI勝率 **{res['p1'][0]*100:.1f}%**（逃げ率 {inf['c1_nige']}% / 2コース壁 {inf['c2_nigashi']}%）"
         )
         st.dataframe(format_picks_df(sp["picks"]), hide_index=True, use_container_width=True)
@@ -963,22 +1017,23 @@ except Exception:
 
 st.title("🚤 競艇AI v5.0 3連単スナイパー")
 st.caption(
-    f"モデル: {eng['version']}（風向き・レース格・今節得点率＆勝負駆け搭載）"
-    f" ｜ 通信: {'高速ブラウザ偽装' if USE_CURL_CFFI else '通常'} ｜ {now_jst.strftime('%Y-%m-%d %H:%M JST')}"
+    f"モデル: {eng['version']}（風向き・レース格・今節得点率＆勝負駆け / スマホ最適化UI）"
+    f" ｜ {now_jst.strftime('%Y-%m-%d %H:%M JST')}"
 )
 
+# すべてスライダー・タップボタン構成（キーパッドが出ない）
 with st.sidebar:
     st.header("⚙️ 設定")
-    budget = st.number_input("1レース予算（円）", min_value=1000, max_value=100000, value=9000, step=1000)
+    budget = st.slider("1レース予算（円）", min_value=1000, max_value=50000, value=9000, step=1000)
     n_pts = st.slider("最大買い目点数", 3, 12, 8)
     min_item_ev = st.slider("売れすぎ買い目カット（単体期待値 % 未満を除外）", 0, 120, 75, step=5)
     min_synth_ev = st.slider("スキャン抽出：最低 合成期待値 (%)", 80, 140, 100, step=5)
 
-    venue_labels_today = [f"{j:02d}: {JCD_NAMES[j]}" for j in today_venues]
-    sel_scan_venues = st.multiselect(
-        "スキャン対象レース場（空欄なら本日全場）",
-        options=venue_labels_today,
-        default=[],
+    venue_labels_today = [f"{j:02d}:{JCD_NAMES[j]}" for j in today_venues]
+    sel_scan_venues = touch_multi_select(
+        "スキャン対象場（未選択なら本日全場）",
+        venue_labels_today,
+        key="scan_venues_pills",
     )
     scan_max_min = st.slider("スキャン範囲（締切○分前まで）", 10, 45, 30, step=5)
 
@@ -992,7 +1047,7 @@ cfg = {
 tab_scan, tab_single = st.tabs(["🚀 開催場スキャン", "🔍 個別分析＆買い目カスタム"])
 
 with tab_scan:
-    st.write("風向き・レース格・今節成績を組み込んだ **v5.0** で、期待値のあるレースを抽出します。")
+    st.write("風向き・レース格・今節成績を組み込んだ **v5.0** で、期待値のあるレースを抽出します（※3:3以外の変則進入はAI前提外のため見送り推奨）。")
     if st.button("🚀 締切が近いレースをスキャン", type="primary", use_container_width=True):
         now_jst = datetime.now(JST)
         hd = now_jst.strftime("%Y%m%d")
@@ -1061,16 +1116,18 @@ with tab_scan:
                         render_race_card(res)
 
 with tab_single:
-    venue_opts = [
-        f"{k:02d}: {v}" + ("（本日開催）" if k in today_venues else "")
-        for k, v in JCD_NAMES.items()
-    ]
-    default_v_idx = (today_venues[0] - 1) if today_venues else 0
+    # 本日開催場だけをタップ式ボタンで並べる（キーパッドが出ない）
+    if today_venues:
+        single_venue_opts = [f"{j:02d}:{JCD_NAMES[j]}" for j in today_venues]
+    else:
+        single_venue_opts = [f"{k:02d}:{v}" for k, v in JCD_NAMES.items()]
 
-    col_a, col_b = st.columns(2)
-    sel_v = col_a.selectbox("競艇場（本日開催場が初期選択されます）", venue_opts, index=default_v_idx)
+    sel_v = touch_single_select("競艇場（本日開催）", single_venue_opts, single_venue_opts[0], key="single_venue_pick")
+    rno_opts = [f"{i}R" for i in range(1, 13)]
+    sel_r_label = touch_single_select("レース番号", rno_opts, "1R", key="single_rno_pick")
+
     sel_jcd = int(sel_v.split(":")[0])
-    sel_rno = col_b.selectbox("レース番号", list(range(1, 13)), index=0)
+    sel_rno = int(sel_r_label.replace("R", ""))
 
     if st.button("🔍 このレースをv5.0で分析", type="primary", use_container_width=True):
         with st.spinner("出走表・今節成績・展示・風向き・オッズを取得してv5.0で解析中..."):
@@ -1085,9 +1142,15 @@ with tab_single:
             wind_tag = f"{inf['wind_dir_label']} {res['wind_speed']:.0f}m（波 {res['wave_height']:.0f}cm）"
             st.subheader(f"🚤 {res['venue']} {res['rno']}R ｜ {res['race_name']}（{res['day_label']} / 締切 {res['deadline']}）")
             st.caption(
-                f"🌬️ {wind_tag} ｜ 1号艇逃げ率 {inf['c1_nige']}% / 2コース壁 {inf['c2_nigashi']}% "
+                f"🌬️ {wind_tag} ｜ 展示並び: **{inf['order_str']}** ｜ "
+                f"1号艇逃げ率 {inf['c1_nige']}% / 2コース壁 {inf['c2_nigashi']}% "
                 f"{'｜ 🔥枠崩れあり' if inf['has_move'] else ''}"
             )
+            if inf["has_move"] or inf["max_tilt"] >= 0.5:
+                st.warning(
+                    f"進入変化（{inf['order_str']}）またはチルト跳ね（最大 {inf['max_tilt']:+.1f}）あり。"
+                    "展示で3:3以外（3カド・5カド・単騎ガマシ等）になっている場合は見送り推奨です。"
+                )
 
             # 出走表 ＋ 今節成績 ＋ 1着AI勝率
             b_rows = []
@@ -1106,37 +1169,52 @@ with tab_single:
                 })
             st.dataframe(pd.DataFrame(b_rows), hide_index=True, use_container_width=True)
 
-            # 自分でチェックして買い目を厳選＆自動再配分
-            st.markdown("#### ✂️ 買い目カスタム（チェックを付け外しすると資金配分と期待値が自動再計算されます）")
+            # スマホでキーパッドが出ないチェックボックス式・買い目カスタム
+            st.markdown("#### ✂️ 買い目カスタム（タップだけでON/OFF・即再計算）")
             top15 = res["tbl"].head(15).copy().reset_index(drop=True)
-            default_sel_combos = set(res["sp"]["picks"]["combo"].tolist()) if res["sp"] else set()
+            default_sel = set(res["sp"]["picks"]["combo"].tolist()) if res["sp"] else set()
+            race_uid = f"{res['hd']}_{res['jcd']}_{res['rno']}_{n_pts}_{min_item_ev}"
 
-            edit_df = pd.DataFrame({
-                "買う": top15["combo"].isin(default_sel_combos),
-                "AI順": top15["rank"].astype(int),
-                "買い目": top15["combo"],
-                "実オッズ": top15["odds"].round(1),
-                "AI確率(%)": (top15["prob_ai"] * 100).round(1),
-                "単体期待値(%)": (top15["ev_ai"] * 100).round(0),
-            })
-            editor_key = f"ed_{res['hd']}_{res['jcd']}_{res['rno']}_{n_pts}_{min_item_ev}"
-            edited = st.data_editor(
-                edit_df,
-                key=editor_key,
-                hide_index=True,
-                use_container_width=True,
-                disabled=["AI順", "買い目", "実オッズ", "AI確率(%)", "単体期待値(%)"],
-                column_config={
-                    "買う": st.column_config.CheckboxColumn("買う", default=False),
-                    "実オッズ": st.column_config.NumberColumn("実オッズ", format="%.1f倍"),
-                    "AI確率(%)": st.column_config.NumberColumn("AI確率", format="%.1f%%"),
-                    "単体期待値(%)": st.column_config.NumberColumn("期待値", format="%.0f%%"),
-                },
-            )
+            # 初期チェック状態を一度だけセット
+            init_flag = f"init_{race_uid}"
+            if not st.session_state.get(init_flag, False):
+                for _, row in top15.iterrows():
+                    st.session_state[f"cb_{race_uid}_{row['combo']}"] = (row["combo"] in default_sel)
+                st.session_state[init_flag] = True
 
-            chosen_combos = edited.loc[edited["買う"], "買い目"].tolist()
+            def _apply_preset(mode: str):
+                for _, r_row in top15.iterrows():
+                    k = f"cb_{race_uid}_{r_row['combo']}"
+                    if mode == "default":
+                        st.session_state[k] = (r_row["combo"] in default_sel)
+                    elif mode == "ev100":
+                        ev_v = r_row["ev_ai"]
+                        st.session_state[k] = (pd.notna(ev_v) and ev_v >= 1.0)
+                    elif mode == "clear":
+                        st.session_state[k] = False
+
+            b1, b2, b3 = st.columns(3)
+            b1.button("🎯 AI推奨", key=f"btn_def_{race_uid}", on_click=_apply_preset, args=("default",), use_container_width=True)
+            b2.button("🔥 期待値100%以上", key=f"btn_ev_{race_uid}", on_click=_apply_preset, args=("ev100",), use_container_width=True)
+            b3.button("🧹 全解除", key=f"btn_clr_{race_uid}", on_click=_apply_preset, args=("clear",), use_container_width=True)
+
+            chosen_combos = []
+            for _, row in top15.iterrows():
+                combo = row["combo"]
+                od_txt = f"{row['odds']:.1f}倍" if pd.notna(row["odds"]) else "売切"
+                pr_txt = f"{row['prob_ai']*100:.1f}%"
+                ev_val = row["ev_ai"]
+                if pd.notna(ev_val):
+                    ev_txt = f"🔥{int(round(ev_val*100))}%" if ev_val >= 1.0 else f"{int(round(ev_val*100))}%"
+                else:
+                    ev_txt = "-"
+                cb_label = f"{int(row['rank']):2d}位  **{combo}** ｜ {od_txt} ｜ AI {pr_txt} ｜ 期待値 {ev_txt}"
+                if st.checkbox(cb_label, key=f"cb_{race_uid}_{combo}"):
+                    chosen_combos.append(combo)
+
+            st.divider()
             if not chosen_combos:
-                st.info("上の表で「買う」にチェックを入れると、ここに合成期待値と賭け金配分が表示されます。")
+                st.info("買いたい目にチェックを入れると、ここに合成期待値と資金配分が表示されます。")
             else:
                 chosen_src = top15[top15["combo"].isin(chosen_combos)].copy()
                 custom_sp = calc_portfolio(chosen_src, budget)
