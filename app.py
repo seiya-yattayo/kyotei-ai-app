@@ -30,12 +30,10 @@ st.set_page_config(page_title="競艇AI v5.0 3連単スナイパー", page_icon=
 st.markdown(
     """
     <style>
-    /* スマホで上下のバーとボタンが被らないよう余白を確保 */
     div.block-container {
         padding-top: 2.2rem !important;
         padding-bottom: 6.0rem !important;
     }
-    /* チェックボックスとボタンを親指で押しやすいサイズに */
     div[data-testid="stCheckbox"] label {
         padding: 4px 0px;
     }
@@ -352,7 +350,7 @@ def fetch_beforeinfo(hd: str, jcd: int, rno: int):
         "boats": {
             b: {
                 "exhibit": np.nan, "tilt": -0.5, "parts": 0.0, "parts_ring": 0.0,
-                "parts_cnt": 0.0, "ex_course": float(b), "ex_st": np.nan,
+                "parts_cnt": 0.0, "parts_str": "-", "ex_course": float(b), "ex_st": np.nan,
                 "ex_f": 0.0, "ex_l": 0.0,
             }
             for b in range(1, 7)
@@ -381,6 +379,7 @@ def fetch_beforeinfo(hd: str, jcd: int, rno: int):
                 p_txt = " ".join(items)
                 bf["boats"][idx]["parts"] = 1.0
                 bf["boats"][idx]["parts_cnt"] = float(len(items))
+                bf["boats"][idx]["parts_str"] = "・".join(items)
                 bf["boats"][idx]["parts_ring"] = 1.0 if ("リング" in p_txt or "ﾘﾝｸﾞ" in p_txt) else 0.0
 
     st_divs = soup.select("div.table1_boatImage1")
@@ -951,6 +950,14 @@ def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl
     }
 
 
+def format_tilt(val: float) -> str:
+    if np.isnan(val):
+        return "-"
+    if val > 0:
+        return f"+{val:.1f}"
+    return f"{val:.1f}"
+
+
 def format_picks_df(picks: pd.DataFrame) -> pd.DataFrame:
     disp = picks[["rank", "combo", "odds", "prob_ai", "ev_ai", "bet", "exp_return"]].copy()
     disp["prob_ai"] = (disp["prob_ai"] * 100).round(1).astype(str) + "%"
@@ -982,16 +989,17 @@ def render_race_card(res: dict):
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("合算AI的中率 (v5.0)", f"{sp['hit_prob']*100:.1f}%")
         c2.metric("合成期待値", f"{ev_pct:.1f}%")
-        c3.metric("合成オッズ / 点数", f"{sp['synth_odds']:.2f}倍 / {sp['n_pts']}点")
+        c3.metric("合成オッズ", f"{sp['synth_odds']:.2f}倍", f"{sp['n_pts']}点買い", delta_color="off")
         c4.metric("投資 / 最低払戻", f"{sp['invest']:,}円", f"最低 {sp['min_return']:,}円")
 
         if sp["synth_odds"] < 1.10:
             st.warning("合成オッズが低いため、トリガミになりやすい配当です。")
 
         dash_txt = "ダッシュST速め" if inf["dash_st"] > 0.01 else "スローST優位"
+        tilts_summary = "/".join(format_tilt(res["bf"]["boats"][b]["tilt"]) for b in range(1, 7))
         st.caption(
-            f"🌬️ {wind_tag}（波 {res['wave_height']:.0f}cm） ｜ 格: {cls_tag} ｜ 展示並び: {inf['order_str']} ｜ {dash_txt} ｜ "
-            f"1号艇AI勝率 **{res['p1'][0]*100:.1f}%**（逃げ率 {inf['c1_nige']}% / 2コース壁 {inf['c2_nigashi']}%）"
+            f"🌬️ {wind_tag}（波 {res['wave_height']:.0f}cm） ｜ 格: {cls_tag} ｜ 展示並び: {inf['order_str']} ｜ チルト: {tilts_summary} ｜ {dash_txt} ｜ "
+            f"1号艇AI勝率 **{res['p1'][0]*100:.1f}%**"
         )
         st.dataframe(format_picks_df(sp["picks"]), hide_index=True, use_container_width=True)
 
@@ -1021,7 +1029,6 @@ st.caption(
     f" ｜ {now_jst.strftime('%Y-%m-%d %H:%M JST')}"
 )
 
-# すべてスライダー・タップボタン構成（キーパッドが出ない）
 with st.sidebar:
     st.header("⚙️ 設定")
     budget = st.slider("1レース予算（円）", min_value=1000, max_value=50000, value=9000, step=1000)
@@ -1116,7 +1123,6 @@ with tab_scan:
                         render_race_card(res)
 
 with tab_single:
-    # 本日開催場だけをタップ式ボタンで並べる（キーパッドが出ない）
     if today_venues:
         single_venue_opts = [f"{j:02d}:{JCD_NAMES[j]}" for j in today_venues]
     else:
@@ -1152,7 +1158,7 @@ with tab_single:
                     "展示で3:3以外（3カド・5カド・単騎ガマシ等）になっている場合は見送り推奨です。"
                 )
 
-            # 出走表 ＋ 今節成績 ＋ 1着AI勝率
+            # 出走表（進入の直後にチルト＆部品交換を表示）
             b_rows = []
             for bi, b in enumerate(res["rl"]["boats"]):
                 sd = inf["boat_series_disp"][bi]
@@ -1161,7 +1167,9 @@ with tab_single:
                     "艇番": f"{b['boat_no']}号艇",
                     "選手名 (級)": f"{b['name']} ({b['grade_str']})",
                     "進入": int(round(b_bf["ex_course"])),
+                    "チルト": format_tilt(b_bf["tilt"]),
                     "展示": f"{b_bf['exhibit']:.2f}" if not np.isnan(b_bf["exhibit"]) else "-",
+                    "部品": b_bf.get("parts_str", "-"),
                     "今節着順": sd["rank_str"],
                     "今節得点率": sd["rate_str"],
                     "勝負駆け": sd["status_str"],
@@ -1169,13 +1177,12 @@ with tab_single:
                 })
             st.dataframe(pd.DataFrame(b_rows), hide_index=True, use_container_width=True)
 
-            # スマホでキーパッドが出ないチェックボックス式・買い目カスタム
+            # 買い目カスタム（タップだけでON/OFF・即再計算）
             st.markdown("#### ✂️ 買い目カスタム（タップだけでON/OFF・即再計算）")
             top15 = res["tbl"].head(15).copy().reset_index(drop=True)
             default_sel = set(res["sp"]["picks"]["combo"].tolist()) if res["sp"] else set()
             race_uid = f"{res['hd']}_{res['jcd']}_{res['rno']}_{n_pts}_{min_item_ev}"
 
-            # 初期チェック状態を一度だけセット
             init_flag = f"init_{race_uid}"
             if not st.session_state.get(init_flag, False):
                 for _, row in top15.iterrows():
@@ -1213,6 +1220,9 @@ with tab_single:
                     chosen_combos.append(combo)
 
             st.divider()
+            # 買い目表のすぐ上に場名・R・締切を表示（上に戻らず確認できる）
+            st.markdown(f"#### 📍 最終買い目： **{res['venue']} {res['rno']}R**（{res['race_name']} / 締切 {res['deadline']}）")
+
             if not chosen_combos:
                 st.info("買いたい目にチェックを入れると、ここに合成期待値と資金配分が表示されます。")
             else:
@@ -1222,6 +1232,6 @@ with tab_single:
                     c1, c2, c3, c4 = st.columns(4)
                     c1.metric("選択買い目の合算的中率", f"{custom_sp['hit_prob']*100:.1f}%")
                     c2.metric("合成期待値", f"{custom_sp['synth_ev']*100:.1f}%")
-                    c3.metric("合成オッズ / 点数", f"{custom_sp['synth_odds']:.2f}倍 / {custom_sp['n_pts']}点")
+                    c3.metric("合成オッズ", f"{custom_sp['synth_odds']:.2f}倍", f"{custom_sp['n_pts']}点買い", delta_color="off")
                     c4.metric("投資 / 最低払戻", f"{custom_sp['invest']:,}円", f"最低 {custom_sp['min_return']:,}円")
                     st.dataframe(format_picks_df(custom_sp["picks"]), hide_index=True, use_container_width=True)
