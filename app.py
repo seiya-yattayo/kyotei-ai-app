@@ -47,6 +47,7 @@ st.markdown(
 
 JST = timezone(timedelta(hours=9))
 BUNDLE_PATH = "kyotei_v50_bundle.json.gz"
+STORE_SCHEMA_VER = "v52_sched_opt2"
 
 JCD_NAMES = {
     1: "桐生", 2: "戸田", 3: "江戸川", 4: "平和島", 5: "多摩川", 6: "浜名湖",
@@ -127,6 +128,7 @@ def filter_venues_by_scope(today_venues: list, scope: str) -> list:
 def get_daily_store():
     return {
         "hd": "",
+        "schema": STORE_SCHEMA_VER,
         "base": {},       # key -> 朝イチ出走表・仮予測・締切時刻
         "confirmed": {},  # key -> 確定結果・最終オッズ・本番Top15・info_ev
         "base_ts": "",
@@ -136,8 +138,9 @@ def get_daily_store():
 
 def ensure_store_today(hd: str) -> dict:
     store = get_daily_store()
-    if store["hd"] != hd:
+    if store["hd"] != hd or store.get("schema") != STORE_SCHEMA_VER:
         store["hd"] = hd
+        store["schema"] = STORE_SCHEMA_VER
         store["base"].clear()
         store["confirmed"].clear()
         store["base_ts"] = ""
@@ -1487,14 +1490,14 @@ def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl
 # 朝イチ時刻表（ボタン①：出走表ベースのみ）＆ 差分答え合わせ（ボタン②：終了分のみ）
 # ==============================================================================
 def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
-    """ボタン①用：出走表のみ取得して朝イチ仮予測レコードを作成（結果・展示・オッズは通信しない）"""
+    """ボタン①用：出走表のみで『直前推奨になりやすいレース（1頭妙味帯・本命戦）』を漏れなく拾い出す"""
     try:
         rl = fetch_racelist(hd, jcd, rno)
     except Exception:
         return None
 
     bf_neutral = make_neutral_beforeinfo()
-    _, _, info = predict_v50(eng, jcd, rno, rl, bf_neutral)
+    _, p120, info = predict_v50(eng, jcd, rno, rl, bf_neutral)
     vm = get_venue_meta(jcd)
 
     top1_pct = info["top1_prob"] * 100.0
@@ -1502,12 +1505,21 @@ def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
     theo1 = 0.75 / max(info["top1_prob"], 1e-4)
     theo5 = 0.75 / max(info["top5_prob_5th"], 1e-4)
 
+    # 仮Top15に含まれる1号艇頭(1-*-*)の合算確率（直前の「1頭合算15%↑」達成ポテンシャル）
+    order_120 = np.argsort(p120)[::-1]
+    head1_top15_prob = float(
+        sum(p120[idx] for idx in order_120[:15] if eng["combos_120"][idx].startswith("1-"))
+    )
+    head1_top15_pct = head1_top15_prob * 100.0
+
     has_form_gap = len(info["form_gap_boats"]) > 0
     has_shobugake = any(sd["status_str"] in ("勝負駆け", "1着条件") for sd in info["boat_series_disp"])
-    is_honmei = top1_pct >= 14.5
-    is_chaos = top1_pct < 5.5
-    is_head1_cand = b1_pct >= 52.0
-    is_b1_under = (30.0 <= b1_pct < 41.0) and (vm["tier"] in ("S", "A"))
+
+    is_chaos = top1_pct < 4.5
+    is_honmei = top1_pct >= 14.0
+    is_head1_value = (38.0 <= b1_pct < 68.0) and (head1_top15_prob >= 0.24) and (not is_chaos)
+    is_head1_strong = (b1_pct >= 68.0) and (head1_top15_prob >= 0.45) and (not is_chaos)
+    is_b1_under = (30.0 <= b1_pct < 38.0) and (head1_top15_prob >= 0.20) and (vm["tier"] in ("S", "A"))
     is_final_cls = rl["race_class"] >= 3
 
     tags = []
@@ -1515,28 +1527,40 @@ def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
         tags.append("⛔超混戦")
     elif is_honmei:
         tags.append("💎本命戦候補")
-    if is_head1_cand and not is_chaos:
-        tags.append("🏆1頭候補")
+
+    if is_head1_value:
+        tags.append(f"🏆1頭妙味(Top15内{head1_top15_pct:.0f}%)")
+    elif is_head1_strong:
+        tags.append("🏆1頭強イン(オッズ注意)")
+    elif is_b1_under:
+        tags.append("⚡1号艇30-38%")
+
     if is_final_cls:
         tags.append(f"🏅{RACE_CLASS_LABELS[rl['race_class']]}")
     if has_form_gap:
         b_s = ",".join(str(b) for b in info["form_gap_boats"])
         tags.append(f"🔥今節ズレ({b_s}号)")
-    if is_b1_under:
-        tags.append("⚡1号艇30-40%")
     if has_shobugake:
         tags.append("💪勝負駆け")
 
+    # タイムスケジュール掲載判定（grade_rank <= 1 がメイン時刻表に掲載）
     if is_chaos or vm["tier"] == "C":
         grade = "× 見送り"
         grade_rank = 3
     elif is_honmei and vm["tier"] in ("S", "A"):
         grade = "★S 最優先"
         grade_rank = 0
-    elif vm["tier"] == "S" and (is_head1_cand or has_form_gap or is_b1_under or is_final_cls):
-        grade = "★S 最優先" if top1_pct >= 11.0 else "★A 注目"
-        grade_rank = 0 if top1_pct >= 11.0 else 1
-    elif vm["tier"] == "A" and (is_head1_cand or has_form_gap or is_final_cls):
+    elif is_head1_value and vm["tier"] == "S":
+        grade = "★S 最優先"
+        grade_rank = 0
+    elif is_honmei or is_head1_value:
+        # 🟢標準・⚠️様子見場でも本命戦や1頭妙味帯は漏れ防止のため時刻表へ掲載
+        grade = "★A 注目"
+        grade_rank = 1
+    elif is_head1_strong and vm["tier"] in ("S", "A"):
+        grade = "★A 注目"
+        grade_rank = 1
+    elif vm["tier"] in ("S", "A") and (is_b1_under or has_form_gap or is_final_cls):
         grade = "★A 注目"
         grade_rank = 1
     else:
@@ -1565,6 +1589,7 @@ def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
         "注目ポイント": " / ".join(tags) if tags else "-",
         "仮AI1位": f"{top1_pct:.1f}%",
         "仮1号艇": f"{b1_pct:.1f}%",
+        "仮1頭Top15": f"{head1_top15_pct:.0f}%",
         "理論オッズ目安(1〜5位)": f"{theo1:.1f}〜{theo5:.1f}倍",
     }
 
@@ -1574,7 +1599,6 @@ def fetch_confirmed_diff_one(eng, hd: str, base_rec: dict):
     jcd, rno, rl = base_rec["jcd"], base_rec["rno"], base_rec["rl"]
     key = base_rec["key"]
 
-    # 1) まず確定結果を確認（未確定なら展示・オッズ通信をスキップして即終了）
     res_data = fetch_raceresult(hd, jcd, rno)
     if not res_data or not res_data.get("results_3t"):
         return {
@@ -1588,7 +1612,6 @@ def fetch_confirmed_diff_one(eng, hd: str, base_rec: dict):
     ref_suffix = f" [返還:{','.join(res_data['refund_boats'])}]" if res_data.get("refund_boats") else ""
     result_str = " / ".join(res_parts) + ref_suffix
 
-    # 2) 展示と確定オッズを取得
     try:
         bf_live = fetch_beforeinfo(hd, jcd, rno)
     except Exception:
@@ -1614,7 +1637,6 @@ def fetch_confirmed_diff_one(eng, hd: str, base_rec: dict):
             "judge_str": "⚠️展示情報不足",
         }
 
-    # 3) 本番v5.0推論してTop15だけを軽量キャッシュ
     _, p120_ev, info_ev = predict_v50(eng, jcd, rno, rl, bf_live)
     top15_ev = build_ranked_table(eng, p120_ev, odds_live).head(15).copy()
 
@@ -1648,6 +1670,7 @@ def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: d
             bet_pay = 0
             bet_profit = 0
             outcome_cat = "pending"
+            is_scheduled = base["grade_rank"] <= 1
 
             c_rec = store["confirmed"].get(key)
             if c_rec is not None:
@@ -1701,6 +1724,7 @@ def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: d
             rows.append({
                 "dl_min": base["dl_min"],
                 "grade_rank": base["grade_rank"],
+                "is_scheduled": is_scheduled,
                 "jcd": jcd,
                 "rno": rno,
                 "is_confirmed": is_confirmed,
@@ -1714,6 +1738,7 @@ def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: d
                 "場名": base["場名"],
                 "R": base["R"],
                 "レース": base["レース"],
+                "時刻表": "✅掲載" if is_scheduled else "⚠️漏れ",
                 "狙い度": base["狙い度"],
                 "注目ポイント": base["注目ポイント"],
                 "確定結果": result_str,
@@ -1721,6 +1746,7 @@ def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: d
                 "推奨買い目": rec_picks_str,
                 "仮AI1位": base["仮AI1位"],
                 "仮1号艇": base["仮1号艇"],
+                "仮1頭Top15": base.get("仮1頭Top15", "-"),
                 "理論オッズ目安(1〜5位)": base["理論オッズ目安(1〜5位)"],
             })
 
@@ -1947,9 +1973,8 @@ tab_morning, tab_scan, tab_single = st.tabs([
 # ==============================================================================
 with tab_morning:
     st.write(
-        "①で当日分のタイムスケジュールを1回だけ作成し（当日中キャッシュ保持）、"
-        "②で**締切を過ぎた未精査レースだけ**を差分取得して推奨収支の答え合わせを反映します。"
-        "設定やルール変更時は通信ゼロで一瞬で再集計されます。"
+        "①で当日分のタイムスケジュールを1回だけ作成し（1頭妙味帯 38〜68%・本命戦候補を漏れなく拾い出し）、"
+        "②で**締切を過ぎた未精査レースだけ**を差分取得して推奨収支と時刻表カバー率を検証します。"
     )
 
     m_scope = touch_single_select(
@@ -1987,7 +2012,6 @@ with tab_morning:
         st.session_state["v52_temp_hd"] = hd_today
     temp_status = st.session_state["v52_temp_status"]
 
-    # キャッシュ状況の集計
     cached_base_keys = [
         f"{hd_today}_{j:02d}_{r:02d}"
         for j in m_venues for r in range(1, 13)
@@ -2151,7 +2175,7 @@ with tab_morning:
             "確定結果", "推奨収支判定", "推奨買い目", "仮AI1位", "仮1号艇",
         ]
 
-        # 確定済みレースで「推奨買い目を買っていた場合」の収支サマリー＆専用一覧
+        # 確定済みレースで「推奨買い目を買っていた場合」の収支サマリー＆時刻表カバー率
         conf_all = mdf[mdf["is_confirmed"]]
         bet_all = conf_all[conf_all["is_bet"]]
         err_cnt = int((conf_all["outcome_cat"] == "error").sum()) if len(conf_all) > 0 else 0
@@ -2170,10 +2194,22 @@ with tab_morning:
                 roi_pct = (tot_pay / tot_inv * 100.0) if tot_inv > 0 else 0.0
                 ref_part = f" ・ ↺全返還 {n_ref}R" if n_ref > 0 else ""
                 err_part = f"（※取得失敗 {err_cnt}R除く）" if err_cnt > 0 else ""
+
+                # 時刻表掲載分のカバー率と掲載分のみの収支
+                cov_df = bet_all[bet_all["is_scheduled"]]
+                leak_df = bet_all[~bet_all["is_scheduled"]]
+                cov_rate = (len(cov_df) / n_b) * 100.0
+                cov_inv = int(cov_df["bet_invest"].sum()) if len(cov_df) > 0 else 0
+                cov_pay = int(cov_df["bet_pay"].sum()) if len(cov_df) > 0 else 0
+                cov_prof = cov_pay - cov_inv
+                cov_roi = (cov_pay / cov_inv * 100.0) if cov_inv > 0 else 0.0
+
                 summary_msg = (
                     f"💰 **確定済み答え合わせ（推奨買い目を買っていた場合 / 全{len(conf_all)}R中{err_part}{conf_ts_txt}）**："
                     f"推奨参戦 **{n_b}R**（◎増 **{n_plus}R** ・ ○元返/損 {n_even}R{ref_part} ・ ✕負 {n_miss}R）｜ "
-                    f"総投資 {tot_inv:,}円 → 総払戻 {tot_pay:,}円（収支 **{tot_prof:+,}円** / 回収率 **{roi_pct:.1f}%**）"
+                    f"総投資 {tot_inv:,}円 → 総払戻 {tot_pay:,}円（収支 **{tot_prof:+,}円** / 回収率 **{roi_pct:.1f}%**）\n\n"
+                    f"📌 **朝イチ時刻表カバー率**：**{len(cov_df)}/{n_b}R（{cov_rate:.0f}%）**"
+                    f"（掲載分のみの収支 **{cov_prof:+,}円** / 回収率 **{cov_roi:.1f}%** ｜ 時刻表外からの漏れ: **{len(leak_df)}R**）"
                 )
                 if tot_prof >= 0:
                     st.success(summary_msg)
@@ -2181,7 +2217,10 @@ with tab_morning:
                     st.warning(summary_msg)
 
                 st.markdown(f"#### 🎯 本日の推奨参戦レース一覧（答え合わせ：{n_b}レース）")
-                bet_cols = ["締切", "場名", "R", "レース", "狙い度", "確定結果", "推奨収支判定", "推奨買い目"]
+                bet_cols = [
+                    "締切", "場名", "R", "レース", "時刻表", "狙い度",
+                    "仮AI1位", "仮1号艇", "確定結果", "推奨収支判定", "推奨買い目",
+                ]
                 st.dataframe(bet_all[bet_cols], hide_index=True, use_container_width=True)
             else:
                 st.info(
