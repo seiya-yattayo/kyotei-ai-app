@@ -1129,6 +1129,44 @@ def calc_portfolio(picks_df: pd.DataFrame, budget: int, alloc_mode: str = "equal
     }
 
 
+def eval_bet_payout(picks_df: pd.DataFrame, res_data: dict) -> dict:
+    """確定結果と返還艇を正確に反映して払戻・返還・収支を算出"""
+    refund_set = set(res_data.get("refund_boats", []))
+    win_map = {r["combo"]: int(r["payout"]) for r in res_data.get("results_3t", [])}
+
+    invest = int(picks_df["bet"].sum())
+    hit_pay = 0
+    refund_amt = 0
+    hit_list = []
+    refund_list = []
+
+    for _, row in picks_df.iterrows():
+        combo = str(row["combo"])
+        bet_amt = int(row["bet"])
+        boats_in_combo = combo.split("-")
+        if refund_set and any(b in refund_set for b in boats_in_combo):
+            refund_amt += bet_amt
+            refund_list.append(f"{combo}({bet_amt:,}円返還)")
+        elif combo in win_map:
+            pay_amt = int(round((bet_amt / 100.0) * win_map[combo]))
+            hit_pay += pay_amt
+            hit_list.append(f"{combo}（{bet_amt:,}円 → {pay_amt:,}円）")
+
+    total_pay = hit_pay + refund_amt
+    profit = total_pay - invest
+    return {
+        "invest": invest,
+        "hit_pay": hit_pay,
+        "refund_amt": refund_amt,
+        "total_pay": total_pay,
+        "profit": profit,
+        "is_hit": hit_pay > 0,
+        "is_full_refund": (hit_pay == 0 and refund_amt > 0 and refund_amt == invest),
+        "hit_list": hit_list,
+        "refund_list": refund_list,
+    }
+
+
 def judge_bet_plan_v52(
     picks_df: pd.DataFrame,
     max_loss: int,
@@ -1150,20 +1188,17 @@ def judge_bet_plan_v52(
     all_top5 = bool((valid["rank"] <= 5).all())
     is_honmei = top1_prob >= 0.16
 
-    # 勝ち筋の該当チェック
-    is_win_honmei = is_honmei and all_top5 and (all_hp >= 0.10) and (max_ev_val <= 155.0)
-    is_win_head1 = all_head1 and (all_hp >= 0.15) and (max_ev_val <= 135.0)
+    is_win_honmei = is_honmei and all_top5 and (all_hp >= 0.10) and (max_ev_val <= 155.01)
+    is_win_head1 = all_head1 and (all_hp >= 0.15) and (max_ev_val <= 135.01)
 
-    # 許容上限の判定（本命戦1〜5位は155%、それ以外は設定上限=135%）
     limit_cap = 155.0 if (is_honmei and all_top5) else float(max_item_ev_pct)
-    trap_df = valid[valid["ev_ai"] * 100.0 > limit_cap]
+    trap_df = valid[valid["ev_ai"] * 100.0 > limit_cap + 0.01]
     trap_cnt = len(trap_df)
 
-    # 推奨予算（防衛ライン3万円基準の実測DDベース）
     if is_win_honmei:
-        cand_budget = _scale_budget(2000, max_loss)  # 49R実測DD 28,600円 @2,000円
+        cand_budget = _scale_budget(2000, max_loss)
     elif is_win_head1:
-        cand_budget = _scale_budget(1000, max_loss)  # 154R実測DD 56,240円 @2,000円 → 半額で3万円内
+        cand_budget = _scale_budget(1000, max_loss)
     else:
         cand_budget = _scale_budget(1000, max_loss) if all_hp >= 0.15 else 0
 
@@ -1206,7 +1241,6 @@ def judge_bet_plan_v52(
             "ℹ️ 合算AI確率35%超ですが、検証では逆選択が起きやすい帯（回収52.4%）のため自動厚張りは行いません。展示で1号艇等の気配を必ず確認してください。"
         )
 
-    # 1) 勝ち筋S：本命戦1〜5位（実測128.2%・目標期待値100%以上）
     if is_win_honmei and ev_pct >= 100.0:
         return {
             "status": "ok",
@@ -1220,7 +1254,6 @@ def judge_bet_plan_v52(
             "warns": extra_warns,
         }
 
-    # 2) 勝ち筋A：1号艇頭限定 × 100〜135%（実測111.9%・目標期待値105%以上）
     if is_win_head1 and ev_pct >= max(target_ev_pct, 105):
         return {
             "status": "ok",
@@ -1234,7 +1267,6 @@ def judge_bet_plan_v52(
             "warns": extra_warns,
         }
 
-    # 3) 地雷乖離や期待値不足の足切り
     if ev_pct < target_ev_pct:
         diff = target_ev_pct - ev_pct
         return {
@@ -1266,7 +1298,6 @@ def judge_bet_plan_v52(
             "warns": extra_warns,
         }
 
-    # 4) 勝ち筋外だが条件はクリア（少額・展示確認前提）
     return {
         "status": "caution",
         "win_code": "custom",
@@ -1293,7 +1324,7 @@ def render_plan_banner(plan: dict):
 
 
 def build_v52_picks(eng, p120, odds: dict, info: dict, cfg: dict):
-    """2,257R検証に基づく買い目自動選出（勝ち筋優先・上限135%カット対応）"""
+    """2,257R検証に基づく買い目自動選出（先に最大点数カット→合算確率チェック）"""
     rows = []
     for idx, combo in enumerate(eng["combos_120"]):
         od = odds.get(combo, np.nan)
@@ -1317,9 +1348,9 @@ def build_v52_picks(eng, p120, odds: dict, info: dict, cfg: dict):
     matched_rule = "none"
 
     if scan_mode in ("win_auto", "honmei_only") and is_honmei:
-        cand_h = valid15[(valid15["rank"] <= 5) & (valid15["ev_ai"] >= 1.00) & (valid15["ev_ai"] <= 1.55)]
+        cand_h = valid15[(valid15["rank"] <= 5) & (valid15["ev_ai"] >= 1.00) & (valid15["ev_ai"] <= 1.55)].head(cfg["n_pts"])
         if len(cand_h) > 0 and float(cand_h["prob_ai"].sum()) >= 0.10:
-            picks_src = cand_h.head(cfg["n_pts"])
+            picks_src = cand_h
             matched_rule = "honmei"
 
     if len(picks_src) == 0 and scan_mode in ("win_auto", "head1_only"):
@@ -1327,19 +1358,46 @@ def build_v52_picks(eng, p120, odds: dict, info: dict, cfg: dict):
             valid15["combo"].str.startswith("1-")
             & (valid15["ev_ai"] >= 1.00)
             & (valid15["ev_ai"] <= max_ev_ratio)
-        ]
+        ].head(cfg["n_pts"])
         if len(cand_1) > 0 and float(cand_1["prob_ai"].sum()) >= 0.15:
-            picks_src = cand_1.head(cfg["n_pts"])
+            picks_src = cand_1
             matched_rule = "head1"
 
     if len(picks_src) == 0 and scan_mode == "custom":
-        cand_c = valid15[(valid15["ev_ai"] >= min_ev_ratio) & (valid15["ev_ai"] <= max_ev_ratio)]
+        cand_c = valid15[(valid15["ev_ai"] >= min_ev_ratio) & (valid15["ev_ai"] <= max_ev_ratio)].head(cfg["n_pts"])
         if len(cand_c) > 0:
-            picks_src = cand_c.head(cfg["n_pts"])
+            picks_src = cand_c
             matched_rule = "custom"
 
     sp = calc_portfolio(picks_src, cfg["manual_budget"], cfg["alloc_mode"]) if len(picks_src) > 0 else None
     return tbl, sp, matched_rule
+
+
+def evaluate_recommended_bet(sp_raw, matched_rule: str, info: dict, cfg: dict):
+    """直前スキャンと朝イチ答え合わせで完全同一の参戦可否・最終配分を算出"""
+    if sp_raw is None:
+        return None, None
+    if cfg.get("exclude_chaos_scan", True) and info["top1_prob"] < 0.05:
+        return None, None
+
+    plan = judge_bet_plan_v52(
+        sp_raw["picks"], cfg["max_loss"], cfg["target_ev"], cfg["max_item_ev"],
+        cfg["alloc_mode"], info["top1_prob"], cfg["manual_budget"],
+    )
+    if not plan or plan["status"] == "skip":
+        return None, plan
+
+    eff_budget = (
+        plan["rec_budget"]
+        if (cfg["use_auto_budget"] and plan["rec_budget"] > 0)
+        else cfg["manual_budget"]
+    )
+    sp_fin = calc_portfolio(sp_raw["picks"], eff_budget, cfg["alloc_mode"]) or sp_raw
+    min_ev_need = 100.0 if matched_rule == "honmei" else float(cfg["target_ev"])
+    if sp_fin["weighted_ev"] * 100.0 < min_ev_need:
+        return None, plan
+
+    return sp_fin, plan
 
 
 def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl: str = "", fetch_result: bool = False):
@@ -1361,11 +1419,10 @@ def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl
         if result is None:
             return {"error": f"オッズ取得エラー: {e}"}
 
-    if not odds:
-        if result is not None:
-            odds = {r["combo"]: r["payout"] / 100.0 for r in result["results_3t"]}
-        else:
+    if len(odds) < 100:
+        if result is None:
             return {"error": "3連単オッズを取得できませんでした"}
+        odds = {}  # 確定済みでオッズ未取得時は偽オッズで買い目を作らない
 
     p1, p120, info = predict_v50(eng, jcd, rno, rl, bf)
     tbl, sp, matched_rule = build_v52_picks(eng, p120, odds, info, cfg)
@@ -1393,8 +1450,8 @@ def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl
     }
 
 
-def analyze_morning_race(eng, hd: str, jcd: int, rno: int, dl_str: str):
-    """朝イチ用：展示前の出走表のみで狙い目度（本命戦・1頭候補）と理論オッズ帯を仮計算"""
+def analyze_morning_race(eng, hd: str, jcd: int, rno: int, dl_str: str, now_hm: int, cfg: dict):
+    """朝イチ時刻表：未締切は出走表仮予測、確定済みは推奨買い目を買っていたら増やせていたか（◎/○/✕/↺/−）を判定"""
     try:
         rl = fetch_racelist(hd, jcd, rno)
     except Exception:
@@ -1405,7 +1462,6 @@ def analyze_morning_race(eng, hd: str, jcd: int, rno: int, dl_str: str):
     vm = get_venue_meta(jcd)
 
     top1_pct = info["top1_prob"] * 100.0
-    top15_pct = info["top15_prob"] * 100.0
     b1_pct = info["b1_prob"] * 100.0
     theo1 = 0.75 / max(info["top1_prob"], 1e-4)
     theo5 = 0.75 / max(info["top5_prob_5th"], 1e-4)
@@ -1458,19 +1514,100 @@ def analyze_morning_race(eng, hd: str, jcd: int, rno: int, dl_str: str):
     except Exception:
         dl_min = 9999
 
+    result_str = "-"
+    judge_str = "未確定"
+    rec_picks_str = "-"
+    is_confirmed = False
+    is_bet = False
+    is_hit = False
+    bet_invest = 0
+    bet_pay = 0
+    bet_profit = 0
+    outcome_cat = "pending"
+
+    if dl_min <= now_hm:
+        res_data = fetch_raceresult(hd, jcd, rno)
+        if res_data and res_data.get("results_3t"):
+            is_confirmed = True
+            res_parts = [f"{r['combo']} ({r['payout']:,}円)" for r in res_data["results_3t"]]
+            ref_suffix = f" [返還:{','.join(res_data['refund_boats'])}]" if res_data.get("refund_boats") else ""
+            result_str = " / ".join(res_parts) + ref_suffix
+
+            try:
+                bf_live = fetch_beforeinfo(hd, jcd, rno)
+            except Exception:
+                bf_live = bf_neutral
+            try:
+                odds_live = fetch_odds3t(hd, jcd, rno)
+            except Exception:
+                odds_live = {}
+
+            if len(odds_live) < 100:
+                judge_str = "⚠️オッズ取得失敗"
+                outcome_cat = "error"
+            elif not bf_live.get("bf_ok"):
+                judge_str = "⚠️展示情報不足"
+                outcome_cat = "error"
+            else:
+                _, p120_ev, info_ev = predict_v50(eng, jcd, rno, rl, bf_live)
+                _, sp_raw, matched_rule = build_v52_picks(eng, p120_ev, odds_live, info_ev, cfg)
+                sp_fin, _ = evaluate_recommended_bet(sp_raw, matched_rule, info_ev, cfg)
+
+                if sp_fin is not None:
+                    is_bet = True
+                    ev_out = eval_bet_payout(sp_fin["picks"], res_data)
+                    bet_invest = ev_out["invest"]
+                    bet_pay = ev_out["total_pay"]
+                    bet_profit = ev_out["profit"]
+                    is_hit = ev_out["is_hit"]
+                    rec_picks_str = ", ".join(
+                        f"{r['combo']}({int(r['bet'])}円)" for _, r in sp_fin["picks"].iterrows()
+                    )
+
+                    if ev_out["is_full_refund"]:
+                        judge_str = "↺ 全返還(±0円)"
+                        outcome_cat = "refund"
+                    elif is_hit and bet_profit > 0:
+                        judge_str = f"◎ 増({bet_profit:+,}円)"
+                        outcome_cat = "plus"
+                    elif is_hit:
+                        judge_str = f"○ 元返/損({bet_profit:+,}円)"
+                        outcome_cat = "even_or_loss_hit"
+                    elif ev_out["refund_amt"] > 0:
+                        judge_str = f"✕ 負({bet_profit:+,}円・一部返還)"
+                        outcome_cat = "miss"
+                    else:
+                        judge_str = f"✕ 負(-{bet_invest:,}円)"
+                        outcome_cat = "miss"
+                else:
+                    judge_str = "− 見送り"
+                    outcome_cat = "skip"
+        else:
+            result_str = "結果待ち"
+            judge_str = "締切済"
+
     return {
         "dl_min": dl_min,
         "grade_rank": grade_rank,
         "jcd": jcd,
         "rno": rno,
+        "is_confirmed": is_confirmed,
+        "is_bet": is_bet,
+        "is_hit": is_hit,
+        "bet_invest": bet_invest,
+        "bet_pay": bet_pay,
+        "bet_profit": bet_profit,
+        "outcome_cat": outcome_cat,
         "締切": dl_use,
         "場名": f"{vm['icon']}{JCD_NAMES[jcd]}",
         "R": f"{rno}R",
         "レース": rl["race_name"],
         "狙い度": grade,
         "注目ポイント": " / ".join(tags) if tags else "-",
+        "確定結果": result_str,
+        "推奨収支判定": judge_str,
+        "推奨買い目": rec_picks_str,
         "仮AI1位": f"{top1_pct:.1f}%",
-        "仮15位内": f"{top15_pct:.1f}%",
         "仮1号艇": f"{b1_pct:.1f}%",
         "理論オッズ目安(1〜5位)": f"{theo1:.1f}〜{theo5:.1f}倍",
     }
@@ -1631,7 +1768,7 @@ except Exception:
 
 st.title("🚤 競艇AI v5.2 3連単スナイパー")
 st.caption(
-    f"頭脳: {eng['version']}（2,257R実測反映：地雷135%カット・1号艇頭/本命1〜5位の勝ち筋判定・朝イチ時刻表）"
+    f"頭脳: {eng['version']}（2,257R実測反映：地雷135%カット・1号艇頭/本命1〜5位の勝ち筋判定・推奨収支答え合わせ）"
     f" ｜ {now_jst.strftime('%Y-%m-%d %H:%M JST')}"
 )
 
@@ -1688,12 +1825,12 @@ tab_morning, tab_scan, tab_single = st.tabs([
 ])
 
 # ==============================================================================
-# タブ1：☀️ 朝イチ狙い目時刻表（張り付きゼロ用）
+# タブ1：☀️ 朝イチ狙い目時刻表（締切後も残し、推奨買い目を買っていたら増やせたか判定）
 # ==============================================================================
 with tab_morning:
     st.write(
-        "展示前の出走表だけで **「本日スマホを開くべき狙い目レース（本命戦候補・1頭候補）の時刻表」** を一括作成します。"
-        "目星をつけたレースの締切10〜15分前だけ「🔍 個別分析」で展示・風向き・直前オッズを確認してください。"
+        "出走表ベースで **「本日の狙い目レース（本命戦候補・1頭候補）の時刻表」** を作成します。"
+        "締切済みレースも消さずに残り、**「推奨した買い目を指定の資金配分で買っていたら増やせていたか」** を `◎増 / ○元返 / ✕負 / ↺返還 / −見送り` で判定します。"
     )
 
     m_scope = touch_single_select(
@@ -1702,7 +1839,28 @@ with tab_morning:
         "🏆主戦場＋🟢標準",
         key="morning_scope_pick",
     )
-    m_only_future = st.checkbox("まだ締切前のレースだけ調べる", value=True, key="morning_only_future")
+    m_rule_label = touch_single_select(
+        "答え合わせに使う推奨ルール",
+        [
+            "🏆勝ち筋自動(本命1-5位 / 1頭135%)",
+            "🏆1号艇頭(100〜135%)のみ",
+            "💎本命戦(16%↑・1〜5位)のみ",
+            "⚙️カスタム(下限〜上限)",
+        ],
+        "🏆勝ち筋自動(本命1-5位 / 1頭135%)",
+        key="morning_rule_pick",
+    )
+    m_rule_map = {
+        "🏆勝ち筋自動(本命1-5位 / 1頭135%)": "win_auto",
+        "🏆1号艇頭(100〜135%)のみ": "head1_only",
+        "💎本命戦(16%↑・1〜5位)のみ": "honmei_only",
+        "⚙️カスタム(下限〜上限)": "custom",
+    }
+    m_hide_finished = st.checkbox(
+        "締切済みのレースを隠す（OFFのままなら締切後も残して推奨収支判定を表示）",
+        value=False,
+        key="morning_hide_finished",
+    )
 
     m_venues = filter_venues_by_scope(today_venues, m_scope)
     if m_venues:
@@ -1711,10 +1869,18 @@ with tab_morning:
     else:
         st.info(f"本日の開催場に「{m_scope}」に該当する場がありません。上のランクを広げてみてください。")
 
-    if st.button("☀️ 本日の狙い目時刻表を作成（展示前・出走表ベース）", type="primary", use_container_width=True, disabled=(len(m_venues) == 0)):
+    if st.button(
+        "☀️ 本日の狙い目時刻表を作成（確定済みは推奨買い目の収支判定も表示）",
+        type="primary",
+        use_container_width=True,
+        disabled=(len(m_venues) == 0),
+    ):
         now_jst = datetime.now(JST)
         hd = now_jst.strftime("%Y%m%d")
         now_hm = now_jst.hour * 60 + now_jst.minute
+
+        morning_cfg = dict(cfg_base)
+        morning_cfg["scan_mode"] = m_rule_map[m_rule_label]
 
         jobs = []
         with st.spinner("各場の締切時刻を取得中..."):
@@ -1726,7 +1892,7 @@ with tab_morning:
                         dls = fut.result()
                         for rno in range(1, 13):
                             hm = dls.get(rno, "")
-                            if m_only_future and hm:
+                            if m_hide_finished and hm:
                                 hh, mm = map(int, hm.split(":"))
                                 if (hh * 60 + mm) < now_hm - 2:
                                     continue
@@ -1735,19 +1901,19 @@ with tab_morning:
                         continue
 
         if not jobs:
-            st.warning("対象となる未締切レースが見つかりませんでした。")
+            st.warning("対象となるレースが見つかりませんでした。")
         else:
             rows_m = []
-            prog = st.progress(0.0, text=f"出走表から仮予測を計算中... (0/{len(jobs)}R)")
+            prog = st.progress(0.0, text=f"出走表・展示・確定結果から収支判定を計算中... (0/{len(jobs)}R)")
             with ThreadPoolExecutor(max_workers=5) as ex:
                 futs = {
-                    ex.submit(analyze_morning_race, eng, hd, jcd, rno, hm): (jcd, rno)
+                    ex.submit(analyze_morning_race, eng, hd, jcd, rno, hm, now_hm, morning_cfg): (jcd, rno)
                     for jcd, rno, hm in jobs
                 }
                 done = 0
                 for fut in as_completed(futs):
                     done += 1
-                    prog.progress(done / len(jobs), text=f"出走表から仮予測を計算中... ({done}/{len(jobs)}R)")
+                    prog.progress(done / len(jobs), text=f"出走表・展示・確定結果から収支判定を計算中... ({done}/{len(jobs)}R)")
                     try:
                         r_out = fut.result()
                         if r_out is not None:
@@ -1758,18 +1924,55 @@ with tab_morning:
 
             if rows_m:
                 mdf = pd.DataFrame(rows_m).sort_values(["dl_min", "jcd", "rno"]).reset_index(drop=True)
-                st.session_state["v52_morning_df"] = mdf
-                st.session_state["v52_morning_ts"] = datetime.now(JST).strftime("%H:%M")
+                st.session_state["v52_morning_df_v2"] = mdf
+                st.session_state["v52_morning_ts_v2"] = datetime.now(JST).strftime("%H:%M")
             else:
                 st.warning("出走表データを取得できませんでした。")
 
-    mdf = st.session_state.get("v52_morning_df")
-    if mdf is not None and len(mdf) > 0:
-        ts_str = st.session_state.get("v52_morning_ts", "")
-        disp_cols = ["締切", "場名", "R", "レース", "狙い度", "注目ポイント", "仮AI1位", "仮1号艇", "理論オッズ目安(1〜5位)"]
+    mdf = st.session_state.get("v52_morning_df_v2")
+    disp_cols = [
+        "締切", "場名", "R", "レース", "狙い度", "注目ポイント",
+        "確定結果", "推奨収支判定", "推奨買い目", "仮AI1位", "仮1号艇",
+    ]
+    if mdf is not None and len(mdf) > 0 and all(c in mdf.columns for c in disp_cols):
+        ts_str = st.session_state.get("v52_morning_ts_v2", "")
+
+        # 確定済みレースで「推奨買い目を買っていた場合」の収支サマリー＆専用一覧
+        conf_all = mdf[mdf["is_confirmed"]]
+        bet_all = conf_all[conf_all["is_bet"]]
+        err_cnt = int((conf_all["outcome_cat"] == "error").sum()) if len(conf_all) > 0 else 0
+
+        if len(conf_all) > 0:
+            if len(bet_all) > 0:
+                n_b = len(bet_all)
+                n_plus = int((bet_all["outcome_cat"] == "plus").sum())
+                n_even = int((bet_all["outcome_cat"] == "even_or_loss_hit").sum())
+                n_ref = int((bet_all["outcome_cat"] == "refund").sum())
+                n_miss = int((bet_all["outcome_cat"] == "miss").sum())
+                tot_inv = int(bet_all["bet_invest"].sum())
+                tot_pay = int(bet_all["bet_pay"].sum())
+                tot_prof = tot_pay - tot_inv
+                roi_pct = (tot_pay / tot_inv * 100.0) if tot_inv > 0 else 0.0
+                ref_part = f" ・ ↺全返還 {n_ref}R" if n_ref > 0 else ""
+                err_part = f"（※取得失敗 {err_cnt}R除く）" if err_cnt > 0 else ""
+                summary_msg = (
+                    f"💰 **確定済み答え合わせ（推奨買い目を買っていた場合 / 全{len(conf_all)}R中{err_part}）**："
+                    f"推奨参戦 **{n_b}R**（◎増 **{n_plus}R** ・ ○元返/損 {n_even}R{ref_part} ・ ✕負 {n_miss}R）｜ "
+                    f"総投資 {tot_inv:,}円 → 総払戻 {tot_pay:,}円（収支 **{tot_prof:+,}円** / 回収率 **{roi_pct:.1f}%**）"
+                )
+                if tot_prof >= 0:
+                    st.success(summary_msg)
+                else:
+                    st.warning(summary_msg)
+
+                st.markdown(f"#### 🎯 本日の推奨参戦レース一覧（答え合わせ：{n_b}レース）")
+                bet_cols = ["締切", "場名", "R", "レース", "狙い度", "確定結果", "推奨収支判定", "推奨買い目"]
+                st.dataframe(bet_all[bet_cols], hide_index=True, use_container_width=True)
+            else:
+                st.info(f"💰 確定済み {len(conf_all)}R のうち、推奨（参戦対象）となったレースは 0R（すべて見送り）でした。")
 
         hot_df = mdf[mdf["grade_rank"] <= 1].copy()
-        st.markdown(f"#### ⏰ 本日の狙い目タイムスケジュール（★S・★A：{len(hot_df)}レース ／ 作成 {ts_str}）")
+        st.markdown(f"#### ⏰ 本日の狙い目タイムスケジュール（★S・★A：{len(hot_df)}レース ／ 更新 {ts_str}）")
         if len(hot_df) == 0:
             st.info("★S・★Aに該当するレースはありませんでした。下の全レース一覧から確認できます。")
         else:
@@ -1864,11 +2067,9 @@ with tab_scan:
                             if exclude_chaos_scan and r["info"]["top1_prob"] < 0.05:
                                 chaos_cnt += 1
                                 continue
-                            if r["sp"] is None:
-                                filtered_cnt += 1
-                                continue
-                            min_ev_need = 100.0 if r["matched_rule"] == "honmei" else float(target_ev)
-                            if r["sp"]["weighted_ev"] * 100.0 >= min_ev_need:
+                            sp_fin, _ = evaluate_recommended_bet(r["sp"], r["matched_rule"], r["info"], scan_cfg)
+                            if sp_fin is not None:
+                                r["sp"] = sp_fin
                                 found.append(r)
                             else:
                                 filtered_cnt += 1
@@ -1963,7 +2164,6 @@ with tab_single:
                 })
             st.dataframe(pd.DataFrame(b_rows), hide_index=True, use_container_width=True)
 
-            # チェックボックス式・買い目カスタム（2,257R勝ち筋ワンタップ搭載）
             st.markdown("#### ✂️ 買い目カスタム（タップでON/OFF・135%超えは⚠️乖離警告表示）")
             top15 = res["tbl"].head(15).copy().reset_index(drop=True)
             default_sel = set(res["sp"]["picks"]["combo"].tolist()) if res["sp"] else set()
@@ -2066,24 +2266,19 @@ with tab_single:
                         c4.metric("投資 / 払戻目安", f"{custom_sp['invest']:,}円", ret_txt)
 
                         if res.get("result"):
-                            picks_df = custom_sp["picks"]
-                            tot_pay = 0
-                            hit_list = []
-                            for r_item in res["result"]["results_3t"]:
-                                m_row = picks_df[picks_df["combo"] == r_item["combo"]]
-                                if len(m_row) > 0:
-                                    bet_amt = int(m_row.iloc[0]["bet"])
-                                    pay_amt = int(round((bet_amt / 100.0) * r_item["payout"]))
-                                    tot_pay += pay_amt
-                                    hit_list.append(f"{r_item['combo']}（{bet_amt:,}円 → {pay_amt:,}円）")
-                            profit = tot_pay - custom_sp["invest"]
-                            if hit_list:
+                            ev_out = eval_bet_payout(custom_sp["picks"], res["result"])
+                            ref_note = f" ／ 返還: {'・'.join(ev_out['refund_list'])}" if ev_out["refund_list"] else ""
+                            if ev_out["is_full_refund"]:
+                                st.info(f"↺ **全点返還（±0円）**{ref_note}")
+                            elif ev_out["is_hit"]:
                                 st.success(
-                                    f"🎉 **この選択で的中！** {' / '.join(hit_list)} ｜ 収支 **{profit:+,}円**"
+                                    f"🎉 **この選択で的中！** {' / '.join(ev_out['hit_list'])}{ref_note} ｜ 収支 **{ev_out['profit']:+,}円**"
                                 )
                             else:
                                 win_str = "・".join(r["combo"] for r in res["result"]["results_3t"])
-                                st.info(f"📝 この選択は不的中（確定出目：{win_str} ／ 投資 -{custom_sp['invest']:,}円）")
+                                st.info(
+                                    f"📝 この選択は不的中（確定出目：{win_str}{ref_note} ／ 収支 **{ev_out['profit']:+,}円**）"
+                                )
 
                         cap_disp = 155 if plan["win_code"] == "honmei" else max_item_ev
                         st.dataframe(
