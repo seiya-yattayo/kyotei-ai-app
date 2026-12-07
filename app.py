@@ -121,6 +121,31 @@ def filter_venues_by_scope(today_venues: list, scope: str) -> list:
 
 
 # ==============================================================================
+# 当日データ共有キャッシュ（スマホ再起動でも時刻表・確定精査結果を即復元）
+# ==============================================================================
+@st.cache_resource
+def get_daily_store():
+    return {
+        "hd": "",
+        "base": {},       # key -> 朝イチ出走表・仮予測・締切時刻
+        "confirmed": {},  # key -> 確定結果・最終オッズ・本番Top15・info_ev
+        "base_ts": "",
+        "conf_ts": "",
+    }
+
+
+def ensure_store_today(hd: str) -> dict:
+    store = get_daily_store()
+    if store["hd"] != hd:
+        store["hd"] = hd
+        store["base"].clear()
+        store["confirmed"].clear()
+        store["base_ts"] = ""
+        store["conf_ts"] = ""
+    return store
+
+
+# ==============================================================================
 # ノーキーパッド選択ヘルパー（スマホでキーボードが出ないUI）
 # ==============================================================================
 def touch_single_select(label: str, options: list, default_val, key: str):
@@ -1323,8 +1348,7 @@ def render_plan_banner(plan: dict):
         st.warning(w)
 
 
-def build_v52_picks(eng, p120, odds: dict, info: dict, cfg: dict):
-    """2,257R検証に基づく買い目自動選出（先に最大点数カット→合算確率チェック）"""
+def build_ranked_table(eng, p120, odds: dict) -> pd.DataFrame:
     rows = []
     for idx, combo in enumerate(eng["combos_120"]):
         od = odds.get(combo, np.nan)
@@ -1333,11 +1357,14 @@ def build_v52_picks(eng, p120, odds: dict, info: dict, cfg: dict):
     tbl["ev_ai"] = tbl["prob_ai"] * tbl["odds"]
     tbl = tbl.sort_values("prob_ai", ascending=False).reset_index(drop=True)
     tbl["rank"] = np.arange(1, len(tbl) + 1)
+    return tbl
 
-    valid15 = tbl.head(15)
-    valid15 = valid15[valid15["odds"].notna() & (valid15["odds"] > 0)].copy()
+
+def select_v52_picks_from_top15(top15: pd.DataFrame, info: dict, cfg: dict):
+    """Top15テーブルから2,257R検証に基づく買い目を高速選出（通信ゼロ再計算に対応）"""
+    valid15 = top15[top15["odds"].notna() & (top15["odds"] > 0)].copy()
     if len(valid15) == 0:
-        return tbl, None, "none"
+        return None, "none"
 
     scan_mode = cfg.get("scan_mode", "win_auto")
     max_ev_ratio = cfg["max_item_ev"] / 100.0
@@ -1370,6 +1397,12 @@ def build_v52_picks(eng, p120, odds: dict, info: dict, cfg: dict):
             matched_rule = "custom"
 
     sp = calc_portfolio(picks_src, cfg["manual_budget"], cfg["alloc_mode"]) if len(picks_src) > 0 else None
+    return sp, matched_rule
+
+
+def build_v52_picks(eng, p120, odds: dict, info: dict, cfg: dict):
+    tbl = build_ranked_table(eng, p120, odds)
+    sp, matched_rule = select_v52_picks_from_top15(tbl.head(15), info, cfg)
     return tbl, sp, matched_rule
 
 
@@ -1422,7 +1455,7 @@ def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl
     if len(odds) < 100:
         if result is None:
             return {"error": "3連単オッズを取得できませんでした"}
-        odds = {}  # 確定済みでオッズ未取得時は偽オッズで買い目を作らない
+        odds = {}
 
     p1, p120, info = predict_v50(eng, jcd, rno, rl, bf)
     tbl, sp, matched_rule = build_v52_picks(eng, p120, odds, info, cfg)
@@ -1450,15 +1483,18 @@ def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl
     }
 
 
-def analyze_morning_race(eng, hd: str, jcd: int, rno: int, dl_str: str, now_hm: int, cfg: dict):
-    """朝イチ時刻表：未締切は出走表仮予測、確定済みは推奨買い目を買っていたら増やせていたか（◎/○/✕/↺/−）を判定"""
+# ==============================================================================
+# 朝イチ時刻表（ボタン①：出走表ベースのみ）＆ 差分答え合わせ（ボタン②：終了分のみ）
+# ==============================================================================
+def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
+    """ボタン①用：出走表のみ取得して朝イチ仮予測レコードを作成（結果・展示・オッズは通信しない）"""
     try:
         rl = fetch_racelist(hd, jcd, rno)
     except Exception:
         return None
 
     bf_neutral = make_neutral_beforeinfo()
-    p1, p120, info = predict_v50(eng, jcd, rno, rl, bf_neutral)
+    _, _, info = predict_v50(eng, jcd, rno, rl, bf_neutral)
     vm = get_venue_meta(jcd)
 
     top1_pct = info["top1_prob"] * 100.0
@@ -1514,48 +1550,115 @@ def analyze_morning_race(eng, hd: str, jcd: int, rno: int, dl_str: str, now_hm: 
     except Exception:
         dl_min = 9999
 
-    result_str = "-"
-    judge_str = "未確定"
-    rec_picks_str = "-"
-    is_confirmed = False
-    is_bet = False
-    is_hit = False
-    bet_invest = 0
-    bet_pay = 0
-    bet_profit = 0
-    outcome_cat = "pending"
+    return {
+        "key": f"{hd}_{jcd:02d}_{rno:02d}",
+        "dl_min": dl_min,
+        "grade_rank": grade_rank,
+        "jcd": jcd,
+        "rno": rno,
+        "rl": rl,
+        "締切": dl_use,
+        "場名": f"{vm['icon']}{JCD_NAMES[jcd]}",
+        "R": f"{rno}R",
+        "レース": rl["race_name"],
+        "狙い度": grade,
+        "注目ポイント": " / ".join(tags) if tags else "-",
+        "仮AI1位": f"{top1_pct:.1f}%",
+        "仮1号艇": f"{b1_pct:.1f}%",
+        "理論オッズ目安(1〜5位)": f"{theo1:.1f}〜{theo5:.1f}倍",
+    }
 
-    if dl_min <= now_hm:
-        res_data = fetch_raceresult(hd, jcd, rno)
-        if res_data and res_data.get("results_3t"):
-            is_confirmed = True
-            res_parts = [f"{r['combo']} ({r['payout']:,}円)" for r in res_data["results_3t"]]
-            ref_suffix = f" [返還:{','.join(res_data['refund_boats'])}]" if res_data.get("refund_boats") else ""
-            result_str = " / ".join(res_parts) + ref_suffix
 
-            try:
-                bf_live = fetch_beforeinfo(hd, jcd, rno)
-            except Exception:
-                bf_live = bf_neutral
-            try:
-                odds_live = fetch_odds3t(hd, jcd, rno)
-            except Exception:
-                odds_live = {}
+def fetch_confirmed_diff_one(eng, hd: str, base_rec: dict):
+    """ボタン②用：締切済・未精査レースのみ確定結果→展示→確定オッズを取得し、本番Top15を算出"""
+    jcd, rno, rl = base_rec["jcd"], base_rec["rno"], base_rec["rl"]
+    key = base_rec["key"]
 
-            if len(odds_live) < 100:
-                judge_str = "⚠️オッズ取得失敗"
-                outcome_cat = "error"
-            elif not bf_live.get("bf_ok"):
-                judge_str = "⚠️展示情報不足"
-                outcome_cat = "error"
-            else:
-                _, p120_ev, info_ev = predict_v50(eng, jcd, rno, rl, bf_live)
-                _, sp_raw, matched_rule = build_v52_picks(eng, p120_ev, odds_live, info_ev, cfg)
-                sp_fin, _ = evaluate_recommended_bet(sp_raw, matched_rule, info_ev, cfg)
+    # 1) まず確定結果を確認（未確定なら展示・オッズ通信をスキップして即終了）
+    res_data = fetch_raceresult(hd, jcd, rno)
+    if not res_data or not res_data.get("results_3t"):
+        return {
+            "key": key,
+            "status": "waiting",
+            "result_str": "結果待ち",
+            "judge_str": "締切済(結果待ち)",
+        }
+
+    res_parts = [f"{r['combo']} ({r['payout']:,}円)" for r in res_data["results_3t"]]
+    ref_suffix = f" [返還:{','.join(res_data['refund_boats'])}]" if res_data.get("refund_boats") else ""
+    result_str = " / ".join(res_parts) + ref_suffix
+
+    # 2) 展示と確定オッズを取得
+    try:
+        bf_live = fetch_beforeinfo(hd, jcd, rno)
+    except Exception:
+        bf_live = make_neutral_beforeinfo()
+
+    try:
+        odds_live = fetch_odds3t(hd, jcd, rno)
+    except Exception:
+        odds_live = {}
+
+    if len(odds_live) < 100:
+        return {
+            "key": key,
+            "status": "error",
+            "result_str": result_str,
+            "judge_str": "⚠️オッズ取得失敗",
+        }
+    if not bf_live.get("bf_ok"):
+        return {
+            "key": key,
+            "status": "error",
+            "result_str": result_str,
+            "judge_str": "⚠️展示情報不足",
+        }
+
+    # 3) 本番v5.0推論してTop15だけを軽量キャッシュ
+    _, p120_ev, info_ev = predict_v50(eng, jcd, rno, rl, bf_live)
+    top15_ev = build_ranked_table(eng, p120_ev, odds_live).head(15).copy()
+
+    return {
+        "key": key,
+        "status": "confirmed",
+        "result_str": result_str,
+        "res_data": res_data,
+        "info_ev": info_ev,
+        "top15_ev": top15_ev,
+    }
+
+
+def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: dict, store: dict, temp_status: dict) -> pd.DataFrame:
+    """キャッシュ済みベース＋確定データから、現在の設定で通信ゼロ即時集計"""
+    rows = []
+    for jcd in m_venues:
+        for rno in range(1, 13):
+            key = f"{hd}_{jcd:02d}_{rno:02d}"
+            base = store["base"].get(key)
+            if base is None:
+                continue
+
+            result_str = "-"
+            judge_str = "未確定"
+            rec_picks_str = "-"
+            is_confirmed = False
+            is_bet = False
+            is_hit = False
+            bet_invest = 0
+            bet_pay = 0
+            bet_profit = 0
+            outcome_cat = "pending"
+
+            c_rec = store["confirmed"].get(key)
+            if c_rec is not None:
+                is_confirmed = True
+                result_str = c_rec["result_str"]
+                sp_raw, matched_rule = select_v52_picks_from_top15(c_rec["top15_ev"], c_rec["info_ev"], morning_cfg)
+                sp_fin, _ = evaluate_recommended_bet(sp_raw, matched_rule, c_rec["info_ev"], morning_cfg)
 
                 if sp_fin is not None:
                     is_bet = True
-                    ev_out = eval_bet_payout(sp_fin["picks"], res_data)
+                    ev_out = eval_bet_payout(sp_fin["picks"], c_rec["res_data"])
                     bet_invest = ev_out["invest"]
                     bet_pay = ev_out["total_pay"]
                     bet_profit = ev_out["profit"]
@@ -1582,35 +1685,48 @@ def analyze_morning_race(eng, hd: str, jcd: int, rno: int, dl_str: str, now_hm: 
                 else:
                     judge_str = "− 見送り"
                     outcome_cat = "skip"
-        else:
-            result_str = "結果待ち"
-            judge_str = "締切済"
+            elif base["dl_min"] <= now_hm:
+                t_st = temp_status.get(key)
+                if t_st:
+                    result_str = t_st["result_str"]
+                    judge_str = t_st["judge_str"]
+                    outcome_cat = t_st["status"]
+                    if t_st["status"] == "error":
+                        is_confirmed = True
+                else:
+                    result_str = "未取得"
+                    judge_str = "⏳未精査(②で更新)"
+                    outcome_cat = "unchecked"
 
-    return {
-        "dl_min": dl_min,
-        "grade_rank": grade_rank,
-        "jcd": jcd,
-        "rno": rno,
-        "is_confirmed": is_confirmed,
-        "is_bet": is_bet,
-        "is_hit": is_hit,
-        "bet_invest": bet_invest,
-        "bet_pay": bet_pay,
-        "bet_profit": bet_profit,
-        "outcome_cat": outcome_cat,
-        "締切": dl_use,
-        "場名": f"{vm['icon']}{JCD_NAMES[jcd]}",
-        "R": f"{rno}R",
-        "レース": rl["race_name"],
-        "狙い度": grade,
-        "注目ポイント": " / ".join(tags) if tags else "-",
-        "確定結果": result_str,
-        "推奨収支判定": judge_str,
-        "推奨買い目": rec_picks_str,
-        "仮AI1位": f"{top1_pct:.1f}%",
-        "仮1号艇": f"{b1_pct:.1f}%",
-        "理論オッズ目安(1〜5位)": f"{theo1:.1f}〜{theo5:.1f}倍",
-    }
+            rows.append({
+                "dl_min": base["dl_min"],
+                "grade_rank": base["grade_rank"],
+                "jcd": jcd,
+                "rno": rno,
+                "is_confirmed": is_confirmed,
+                "is_bet": is_bet,
+                "is_hit": is_hit,
+                "bet_invest": bet_invest,
+                "bet_pay": bet_pay,
+                "bet_profit": bet_profit,
+                "outcome_cat": outcome_cat,
+                "締切": base["締切"],
+                "場名": base["場名"],
+                "R": base["R"],
+                "レース": base["レース"],
+                "狙い度": base["狙い度"],
+                "注目ポイント": base["注目ポイント"],
+                "確定結果": result_str,
+                "推奨収支判定": judge_str,
+                "推奨買い目": rec_picks_str,
+                "仮AI1位": base["仮AI1位"],
+                "仮1号艇": base["仮1号艇"],
+                "理論オッズ目安(1〜5位)": base["理論オッズ目安(1〜5位)"],
+            })
+
+    if not rows:
+        return pd.DataFrame()
+    return pd.DataFrame(rows).sort_values(["dl_min", "jcd", "rno"]).reset_index(drop=True)
 
 
 def format_tilt(val: float) -> str:
@@ -1760,6 +1876,8 @@ if eng is None:
 
 now_jst = datetime.now(JST)
 hd_today = now_jst.strftime("%Y%m%d")
+now_hm_now = now_jst.hour * 60 + now_jst.minute
+store = ensure_store_today(hd_today)
 
 try:
     today_venues = fetch_today_venues(hd_today)
@@ -1768,7 +1886,7 @@ except Exception:
 
 st.title("🚤 競艇AI v5.2 3連単スナイパー")
 st.caption(
-    f"頭脳: {eng['version']}（2,257R実測反映：地雷135%カット・1号艇頭/本命1〜5位の勝ち筋判定・推奨収支答え合わせ）"
+    f"頭脳: {eng['version']}（2,257R実測反映：地雷135%カット・1号艇頭/本命1〜5位の勝ち筋判定・差分答え合わせ）"
     f" ｜ {now_jst.strftime('%Y-%m-%d %H:%M JST')}"
 )
 
@@ -1825,22 +1943,23 @@ tab_morning, tab_scan, tab_single = st.tabs([
 ])
 
 # ==============================================================================
-# タブ1：☀️ 朝イチ狙い目時刻表（締切後も残し、推奨買い目を買っていたら増やせたか判定）
+# タブ1：☀️ 朝イチ時刻表（①当日1回の出走表作成 ＋ ②終了レースの差分答え合わせ）
 # ==============================================================================
 with tab_morning:
     st.write(
-        "出走表ベースで **「本日の狙い目レース（本命戦候補・1頭候補）の時刻表」** を作成します。"
-        "締切済みレースも消さずに残り、**「推奨した買い目を指定の資金配分で買っていたら増やせていたか」** を `◎増 / ○元返 / ✕負 / ↺返還 / −見送り` で判定します。"
+        "①で当日分のタイムスケジュールを1回だけ作成し（当日中キャッシュ保持）、"
+        "②で**締切を過ぎた未精査レースだけ**を差分取得して推奨収支の答え合わせを反映します。"
+        "設定やルール変更時は通信ゼロで一瞬で再集計されます。"
     )
 
     m_scope = touch_single_select(
-        "朝イチ調査する開催場ランク",
+        "調査する開催場ランク",
         ["🏆主戦場のみ", "🏆主戦場＋🟢標準", "本日全場(⛔除く)", "本日全場"],
         "🏆主戦場＋🟢標準",
         key="morning_scope_pick",
     )
     m_rule_label = touch_single_select(
-        "答え合わせに使う推奨ルール",
+        "答え合わせに使う推奨ルール（切替時は通信ゼロで即時再集計）",
         [
             "🏆勝ち筋自動(本命1-5位 / 1頭135%)",
             "🏆1号艇頭(100〜135%)のみ",
@@ -1857,85 +1976,180 @@ with tab_morning:
         "⚙️カスタム(下限〜上限)": "custom",
     }
     m_hide_finished = st.checkbox(
-        "締切済みのレースを隠す（OFFのままなら締切後も残して推奨収支判定を表示）",
+        "時刻表から締切済みのレースを隠す（OFFのままなら締切後も残して答え合わせを表示）",
         value=False,
         key="morning_hide_finished",
     )
 
     m_venues = filter_venues_by_scope(today_venues, m_scope)
+    if "v52_temp_status" not in st.session_state or st.session_state.get("v52_temp_hd") != hd_today:
+        st.session_state["v52_temp_status"] = {}
+        st.session_state["v52_temp_hd"] = hd_today
+    temp_status = st.session_state["v52_temp_status"]
+
+    # キャッシュ状況の集計
+    cached_base_keys = [
+        f"{hd_today}_{j:02d}_{r:02d}"
+        for j in m_venues for r in range(1, 13)
+        if f"{hd_today}_{j:02d}_{r:02d}" in store["base"]
+    ]
+    missing_venues_for_base = [
+        j for j in m_venues
+        if not any(f"{hd_today}_{j:02d}_{r:02d}" in store["base"] for r in range(1, 13))
+    ]
+    pending_diff_keys = [
+        k for k in cached_base_keys
+        if store["base"][k]["dl_min"] <= now_hm_now and k not in store["confirmed"]
+    ]
+    confirmed_cnt = sum(1 for k in cached_base_keys if k in store["confirmed"])
+
     if m_venues:
         v_txt = "・".join(f"{get_venue_meta(j)['icon']}{JCD_NAMES[j]}" for j in m_venues)
-        st.caption(f"調査対象（{len(m_venues)}場）：{v_txt}")
+        st.caption(
+            f"対象（{len(m_venues)}場）：{v_txt} ｜ "
+            f"時刻表キャッシュ: **{len(cached_base_keys)}R**（未取得場: {len(missing_venues_for_base)}場） ／ "
+            f"答え合わせ精査済: **{confirmed_cnt}R** ／ 終了済・未精査: **{len(pending_diff_keys)}R**"
+        )
     else:
         st.info(f"本日の開催場に「{m_scope}」に該当する場がありません。上のランクを広げてみてください。")
 
-    if st.button(
-        "☀️ 本日の狙い目時刻表を作成（確定済みは推奨買い目の収支判定も表示）",
+    col_b1, col_b2 = st.columns(2)
+    btn1_label = (
+        f"☀️ ① 朝イチ時刻表を作成（未取得 {len(missing_venues_for_base)}場）"
+        if missing_venues_for_base else "☀️ ① 朝イチ時刻表（全対象場 作成済）"
+    )
+    btn2_label = f"🏁 ② 終了レースの答え合わせを更新（差分 {len(pending_diff_keys)}R）"
+
+    click_base = col_b1.button(
+        btn1_label,
         type="primary",
         use_container_width=True,
         disabled=(len(m_venues) == 0),
-    ):
+    )
+    click_diff = col_b2.button(
+        btn2_label,
+        type="primary" if (len(cached_base_keys) > 0 and len(pending_diff_keys) > 0) else "secondary",
+        use_container_width=True,
+        disabled=(len(cached_base_keys) == 0),
+    )
+
+    # ボタン①：未取得の場・レースのみ出走表を取得してキャッシュ保存
+    if click_base:
+        now_jst = datetime.now(JST)
+        hd = now_jst.strftime("%Y%m%d")
+        jobs = []
+        target_v_fetch = [
+            j for j in m_venues
+            if any(f"{hd}_{j:02d}_{r:02d}" not in store["base"] for r in range(1, 13))
+        ]
+        if not target_v_fetch:
+            st.info("✅ 選択中の開催場はすべて朝イチ時刻表を作成済みです（キャッシュから表示中）。")
+        else:
+            with st.spinner(f"未取得 {len(target_v_fetch)}場 の締切時刻を取得中..."):
+                with ThreadPoolExecutor(max_workers=4) as ex:
+                    futs = {ex.submit(fetch_venue_deadlines, hd, jcd): jcd for jcd in target_v_fetch}
+                    for fut in as_completed(futs):
+                        jcd = futs[fut]
+                        try:
+                            dls = fut.result()
+                            for rno in range(1, 13):
+                                key = f"{hd}_{jcd:02d}_{rno:02d}"
+                                if key not in store["base"]:
+                                    jobs.append((jcd, rno, dls.get(rno, "")))
+                        except Exception:
+                            continue
+
+            if not jobs:
+                st.warning("新規に取得するレースが見つかりませんでした。")
+            else:
+                new_recs = []
+                prog = st.progress(0.0, text=f"出走表のみ高速取得中... (0/{len(jobs)}R)")
+                with ThreadPoolExecutor(max_workers=6) as ex:
+                    futs = {
+                        ex.submit(fetch_morning_base_one, eng, hd, jcd, rno, hm): (jcd, rno)
+                        for jcd, rno, hm in jobs
+                    }
+                    done = 0
+                    for fut in as_completed(futs):
+                        done += 1
+                        prog.progress(done / len(jobs), text=f"出走表のみ高速取得中... ({done}/{len(jobs)}R)")
+                        try:
+                            r_out = fut.result()
+                            if r_out is not None:
+                                new_recs.append(r_out)
+                        except Exception:
+                            continue
+                prog.empty()
+
+                for rec in new_recs:
+                    store["base"][rec["key"]] = rec
+                store["base_ts"] = datetime.now(JST).strftime("%H:%M")
+                st.rerun()
+
+    # ボタン②：締切済み＆未精査のレースだけ差分取得してキャッシュ保存
+    if click_diff:
         now_jst = datetime.now(JST)
         hd = now_jst.strftime("%Y%m%d")
         now_hm = now_jst.hour * 60 + now_jst.minute
 
-        morning_cfg = dict(cfg_base)
-        morning_cfg["scan_mode"] = m_rule_map[m_rule_label]
+        diff_targets = [
+            store["base"][k]
+            for k in cached_base_keys
+            if store["base"][k]["dl_min"] <= now_hm and k not in store["confirmed"]
+        ]
 
-        jobs = []
-        with st.spinner("各場の締切時刻を取得中..."):
-            with ThreadPoolExecutor(max_workers=4) as ex:
-                futs = {ex.submit(fetch_venue_deadlines, hd, jcd): jcd for jcd in m_venues}
-                for fut in as_completed(futs):
-                    jcd = futs[fut]
-                    try:
-                        dls = fut.result()
-                        for rno in range(1, 13):
-                            hm = dls.get(rno, "")
-                            if m_hide_finished and hm:
-                                hh, mm = map(int, hm.split(":"))
-                                if (hh * 60 + mm) < now_hm - 2:
-                                    continue
-                            jobs.append((jcd, rno, hm))
-                    except Exception:
-                        continue
-
-        if not jobs:
-            st.warning("対象となるレースが見つかりませんでした。")
+        if not diff_targets:
+            st.info(f"✅ 新しく終了した未精査レースはありません（精査済キャッシュ: {confirmed_cnt}R）。")
         else:
-            rows_m = []
-            prog = st.progress(0.0, text=f"出走表・展示・確定結果から収支判定を計算中... (0/{len(jobs)}R)")
-            with ThreadPoolExecutor(max_workers=5) as ex:
-                futs = {
-                    ex.submit(analyze_morning_race, eng, hd, jcd, rno, hm, now_hm, morning_cfg): (jcd, rno)
-                    for jcd, rno, hm in jobs
-                }
+            diff_results = []
+            prog = st.progress(0.0, text=f"終了済み差分 {len(diff_targets)}R の結果・確定オッズを精査中... (0/{len(diff_targets)}R)")
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                futs = {ex.submit(fetch_confirmed_diff_one, eng, hd, rec): rec["key"] for rec in diff_targets}
                 done = 0
                 for fut in as_completed(futs):
                     done += 1
-                    prog.progress(done / len(jobs), text=f"出走表・展示・確定結果から収支判定を計算中... ({done}/{len(jobs)}R)")
+                    prog.progress(
+                        done / len(diff_targets),
+                        text=f"終了済み差分 {len(diff_targets)}R の結果・確定オッズを精査中... ({done}/{len(diff_targets)}R)",
+                    )
                     try:
-                        r_out = fut.result()
-                        if r_out is not None:
-                            rows_m.append(r_out)
+                        out = fut.result()
+                        if out is not None:
+                            diff_results.append(out)
                     except Exception:
                         continue
             prog.empty()
 
-            if rows_m:
-                mdf = pd.DataFrame(rows_m).sort_values(["dl_min", "jcd", "rno"]).reset_index(drop=True)
-                st.session_state["v52_morning_df_v2"] = mdf
-                st.session_state["v52_morning_ts_v2"] = datetime.now(JST).strftime("%H:%M")
-            else:
-                st.warning("出走表データを取得できませんでした。")
+            newly_ok = 0
+            for out in diff_results:
+                k = out["key"]
+                if out["status"] == "confirmed":
+                    store["confirmed"][k] = out
+                    temp_status.pop(k, None)
+                    newly_ok += 1
+                else:
+                    temp_status[k] = out
 
-    mdf = st.session_state.get("v52_morning_df_v2")
-    disp_cols = [
-        "締切", "場名", "R", "レース", "狙い度", "注目ポイント",
-        "確定結果", "推奨収支判定", "推奨買い目", "仮AI1位", "仮1号艇",
-    ]
-    if mdf is not None and len(mdf) > 0 and all(c in mdf.columns for c in disp_cols):
-        ts_str = st.session_state.get("v52_morning_ts_v2", "")
+            store["conf_ts"] = datetime.now(JST).strftime("%H:%M")
+            st.session_state["v52_diff_notice"] = (
+                f"差分更新完了：新規確定 **{newly_ok}R** ／ 結果待ち・未取得 **{len(diff_results) - newly_ok}R**"
+            )
+            st.rerun()
+
+    diff_notice = st.session_state.pop("v52_diff_notice", None)
+    if diff_notice:
+        st.toast(diff_notice)
+
+    # キャッシュから即時レンダリング（サイドバー・ルール切替時は通信ゼロ）
+    morning_cfg = dict(cfg_base)
+    morning_cfg["scan_mode"] = m_rule_map[m_rule_label]
+    mdf = build_morning_dataframe(m_venues, hd_today, now_hm_now, morning_cfg, store, temp_status)
+
+    if len(mdf) > 0:
+        disp_cols = [
+            "締切", "場名", "R", "レース", "狙い度", "注目ポイント",
+            "確定結果", "推奨収支判定", "推奨買い目", "仮AI1位", "仮1号艇",
+        ]
 
         # 確定済みレースで「推奨買い目を買っていた場合」の収支サマリー＆専用一覧
         conf_all = mdf[mdf["is_confirmed"]]
@@ -1943,6 +2157,7 @@ with tab_morning:
         err_cnt = int((conf_all["outcome_cat"] == "error").sum()) if len(conf_all) > 0 else 0
 
         if len(conf_all) > 0:
+            conf_ts_txt = f" ／ 最終精査 {store['conf_ts']}" if store["conf_ts"] else ""
             if len(bet_all) > 0:
                 n_b = len(bet_all)
                 n_plus = int((bet_all["outcome_cat"] == "plus").sum())
@@ -1956,7 +2171,7 @@ with tab_morning:
                 ref_part = f" ・ ↺全返還 {n_ref}R" if n_ref > 0 else ""
                 err_part = f"（※取得失敗 {err_cnt}R除く）" if err_cnt > 0 else ""
                 summary_msg = (
-                    f"💰 **確定済み答え合わせ（推奨買い目を買っていた場合 / 全{len(conf_all)}R中{err_part}）**："
+                    f"💰 **確定済み答え合わせ（推奨買い目を買っていた場合 / 全{len(conf_all)}R中{err_part}{conf_ts_txt}）**："
                     f"推奨参戦 **{n_b}R**（◎増 **{n_plus}R** ・ ○元返/損 {n_even}R{ref_part} ・ ✕負 {n_miss}R）｜ "
                     f"総投資 {tot_inv:,}円 → 総払戻 {tot_pay:,}円（収支 **{tot_prof:+,}円** / 回収率 **{roi_pct:.1f}%**）"
                 )
@@ -1969,17 +2184,21 @@ with tab_morning:
                 bet_cols = ["締切", "場名", "R", "レース", "狙い度", "確定結果", "推奨収支判定", "推奨買い目"]
                 st.dataframe(bet_all[bet_cols], hide_index=True, use_container_width=True)
             else:
-                st.info(f"💰 確定済み {len(conf_all)}R のうち、推奨（参戦対象）となったレースは 0R（すべて見送り）でした。")
+                st.info(
+                    f"💰 確定済み {len(conf_all)}R{conf_ts_txt} のうち、現在のルールで推奨（参戦対象）となったレースは 0R（すべて見送り）でした。"
+                )
 
-        hot_df = mdf[mdf["grade_rank"] <= 1].copy()
-        st.markdown(f"#### ⏰ 本日の狙い目タイムスケジュール（★S・★A：{len(hot_df)}レース ／ 更新 {ts_str}）")
+        view_df = mdf[mdf["dl_min"] > now_hm_now - 2].copy() if m_hide_finished else mdf
+        hot_df = view_df[view_df["grade_rank"] <= 1].copy()
+        base_ts_txt = f"時刻表作成 {store['base_ts']}" if store["base_ts"] else ""
+        st.markdown(f"#### ⏰ 本日の狙い目タイムスケジュール（★S・★A：{len(hot_df)}レース ／ {base_ts_txt}）")
         if len(hot_df) == 0:
-            st.info("★S・★Aに該当するレースはありませんでした。下の全レース一覧から確認できます。")
+            st.info("該当する★S・★Aレースはありませんでした。下の全レース一覧から確認できます。")
         else:
             st.dataframe(hot_df[disp_cols], hide_index=True, use_container_width=True)
 
-        with st.expander(f"📋 調査した全レース一覧（計 {len(mdf)}レース）"):
-            st.dataframe(mdf[disp_cols], hide_index=True, use_container_width=True)
+        with st.expander(f"📋 調査した全レース一覧（計 {len(view_df)}レース）"):
+            st.dataframe(view_df[disp_cols], hide_index=True, use_container_width=True)
 
 # ==============================================================================
 # タブ2：🚀 直前スキャン（2,257R勝ち筋モード搭載）
