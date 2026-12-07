@@ -320,7 +320,14 @@ def fetch_one_race_full(hd: str, jcd: int, rno: int):
 
 
 def main():
-    hd = sys.argv[1] if len(sys.argv) > 1 and re.match(r"^\d{8}$", sys.argv[1]) else datetime.now(JST).strftime("%Y%m%d")
+    if len(sys.argv) > 1 and re.match(r"^\d{8}$", sys.argv[1]):
+        hd = sys.argv[1]
+    else:
+        now_jst = datetime.now(JST)
+        # 22時より前に起動した場合（遅延で日付をまたいだ場合など）は自動で前日分を取得
+        target_dt = now_jst - timedelta(days=1) if now_jst.hour < 22 else now_jst
+        hd = target_dt.strftime("%Y%m%d")
+
     os.makedirs(OUT_DIR, exist_ok=True)
     out_path = os.path.join(OUT_DIR, f"{hd}.json.gz")
 
