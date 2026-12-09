@@ -25,7 +25,7 @@ except ImportError:
 # ==============================================================================
 # 基本設定＆スマホ操作最適化CSS
 # ==============================================================================
-st.set_page_config(page_title="競艇AI v5.2 3連単スナイパー", page_icon="🚤", layout="wide")
+st.set_page_config(page_title="競艇AI v5.3 シンプルスナイパー", page_icon="🚤", layout="wide")
 
 st.markdown(
     """
@@ -47,41 +47,13 @@ st.markdown(
 
 JST = timezone(timedelta(hours=9))
 BUNDLE_PATH = "kyotei_v50_bundle.json.gz"
-STORE_SCHEMA_VER = "v52_sched_opt2"
+STORE_SCHEMA_VER = "v53_simple_v1"
 
 JCD_NAMES = {
     1: "桐生", 2: "戸田", 3: "江戸川", 4: "平和島", 5: "多摩川", 6: "浜名湖",
     7: "蒲郡", 8: "常滑", 9: "津", 10: "三国", 11: "びわこ", 12: "住之江",
     13: "尼崎", 14: "鳴門", 15: "丸亀", 16: "児島", 17: "宮島", 18: "徳山",
     19: "下関", 20: "若松", 21: "芦屋", 22: "福岡", 23: "唐津", 24: "大村",
-}
-
-# 3,277R＋2,257R検証に基づく開催場ランク＆傾向
-VENUE_META = {
-    24: {"tier": "S", "icon": "🏆", "badge": "🏆主戦場", "note": "AIよりイン逃げ+10.3pt（1頭消し注意・1頭期待値◎）"},
-    19: {"tier": "S", "icon": "🏆", "badge": "🏆主戦場", "note": "1-15位77.5%・3-15位+12.0pt・イン逃げ+6.9pt"},
-    7:  {"tier": "S", "icon": "🏆", "badge": "🏆主戦場", "note": "イン逃げ+8.8pt・3-15位+5.1pt"},
-    23: {"tier": "S", "icon": "🏆", "badge": "🏆主戦場", "note": "1-15位69.4%（+4.2pt）・イン逃げ+4.7pt"},
-    11: {"tier": "S", "icon": "🏆", "badge": "🏆主戦場", "note": "1-15位69.2%・3-15位+5.5pt"},
-    17: {"tier": "S", "icon": "🏆", "badge": "🏆主戦場", "note": "イン逃げ+5.1pt・3-15位+4.1pt"},
-    8:  {"tier": "A", "icon": "🟢", "badge": "🟢標準", "note": "安定・素直な水面（1-15位67.1%）"},
-    9:  {"tier": "A", "icon": "🟢", "badge": "🟢標準", "note": "予測と実測がほぼ一致（1-15位66.1%）"},
-    6:  {"tier": "A", "icon": "🟢", "badge": "🟢標準", "note": "予測と実測がほぼ一致（1-15位63.0%）"},
-    13: {"tier": "A", "icon": "🟢", "badge": "🟢標準", "note": "1-15位は安定だが3-15位やや抜け注意（-4.5pt）"},
-    5:  {"tier": "A", "icon": "🟢", "badge": "🟢標準", "note": "インやや飛びやすい（-6.8pt）・3-15位+2.4pt"},
-    15: {"tier": "A", "icon": "🟢", "badge": "🟢標準", "note": "1号艇は正確だが3-15位やや抜け注意（-4.6pt）"},
-    18: {"tier": "B", "icon": "⚠️", "badge": "⚠️様子見", "note": "直近イン飛び多め（-7.3pt）・1-15位-5.3pt"},
-    2:  {"tier": "B", "icon": "⚠️", "badge": "⚠️様子見", "note": "15位内は+4.5ptだが1着44.5%と荒れやすい"},
-    10: {"tier": "B", "icon": "⚠️", "badge": "⚠️様子見", "note": "1着的中47.0%とやや波乱傾向"},
-    20: {"tier": "B", "icon": "⚠️", "badge": "⚠️様子見", "note": "検証サンプル少（71R）・3-15位-9.4pt"},
-    12: {"tier": "B", "icon": "⚠️", "badge": "⚠️様子見", "note": "検証サンプル少（72R）・インやや飛び（-7.1pt）"},
-    21: {"tier": "B", "icon": "⚠️", "badge": "⚠️様子見", "note": "開催実績・展示気配で慎重判断"},
-    22: {"tier": "B", "icon": "⚠️", "badge": "⚠️様子見", "note": "開催実績・展示気配で慎重判断"},
-    16: {"tier": "C", "icon": "⛔", "badge": "⛔要注意", "note": "1-15位50.8%（予測より-10.0pt抜け・除外推奨）"},
-    4:  {"tier": "C", "icon": "⛔", "badge": "⛔要注意", "note": "1-15位47.4%（予測より-7.7pt抜け・除外推奨）"},
-    3:  {"tier": "C", "icon": "⛔", "badge": "⛔要注意", "note": "1-15位52.0%（難水面・予測より-5.2pt抜け）"},
-    14: {"tier": "C", "icon": "⛔", "badge": "⛔要注意", "note": "3-15位-7.6pt抜け・難水面"},
-    1:  {"tier": "C", "icon": "⛔", "badge": "⛔要注意", "note": "1-15位54.5%・荒れやすくブレ大"},
 }
 
 GRADE_MAP = {"A1": 4.0, "A2": 3.0, "B1": 2.0, "B2": 1.0}
@@ -105,20 +77,6 @@ HEADERS = {
     "Referer": "https://www.boatrace.jp/",
     "Upgrade-Insecure-Requests": "1",
 }
-
-
-def get_venue_meta(jcd: int) -> dict:
-    return VENUE_META.get(jcd, {"tier": "B", "icon": "⚠️", "badge": "⚠️様子見", "note": ""})
-
-
-def filter_venues_by_scope(today_venues: list, scope: str) -> list:
-    if scope == "🏆主戦場のみ":
-        return [j for j in today_venues if get_venue_meta(j)["tier"] == "S"]
-    if scope == "🏆主戦場＋🟢標準":
-        return [j for j in today_venues if get_venue_meta(j)["tier"] in ("S", "A")]
-    if scope == "本日全場(⛔除く)":
-        return [j for j in today_venues if get_venue_meta(j)["tier"] != "C"]
-    return list(today_venues)
 
 
 # ==============================================================================
@@ -635,7 +593,7 @@ def fetch_raceresult(hd: str, jcd: int, rno: int):
 
 
 # ==============================================================================
-# v5.0 推論エンジン（風向き・レース格・今節成績＆勝負駆け対応）
+# v5.0 推論エンジン（学習モデルと完全一致）
 # ==============================================================================
 def predict_v50(eng, jcd: int, rno: int, rl: dict, bf: dict):
     ws = float(bf["wind_speed"])
@@ -1018,142 +976,44 @@ def predict_v50(eng, jcd: int, rno: int, rl: dict, bf: dict):
 
 
 # ==============================================================================
-# レース帯シグナル・2,257R実測ベースの勝ち筋判定＆資金配分
+# v5.3 シンプルルール（全場・一律予算・2ルール一本化）＆ 均等払戻計算
 # ==============================================================================
-def get_race_signals(jcd: int, info: dict) -> dict:
-    vm = get_venue_meta(jcd)
-    top1_pct = info["top1_prob"] * 100.0
-    b1_pct = info["b1_prob"] * 100.0
-    tags = [vm["badge"]]
-    notes = []
-
-    if vm["tier"] == "C":
-        notes.append(f"⛔ {JCD_NAMES[jcd]}は検証で15位圏外抜けが多い要注意場です（{vm['note']}）。")
-    elif vm["tier"] == "S":
-        notes.append(f"🏆 {JCD_NAMES[jcd]}はAIと好相性の主戦場です（{vm['note']}）。")
-
-    is_chaos = top1_pct < 5.0
-    is_honmei = top1_pct >= 16.0
-    is_b1_under = 30.0 <= b1_pct < 40.0
-
-    if is_chaos:
-        tags.append("⛔超混戦")
-        notes.append(f"⛔ AI1位が {top1_pct:.1f}%（5%未満の超混戦）：3〜15位は実測-3.5ptのため見送り推奨です。")
-    elif is_honmei:
-        tags.append("💎本命戦(16%↑)")
-        notes.append(
-            f"💎 AI1位 {top1_pct:.1f}%（本命戦）：2,257R検証で「AI1〜5位×期待値100〜155%」が回収128.2%（49R・最大DD 28,600円）の勝ち筋ゾーンです。"
-        )
-
-    if is_b1_under:
-        tags.append("⚠️1号艇過小評価帯")
-        notes.append(
-            f"⚠️ 1号艇AI勝率 {b1_pct:.1f}%（30〜40%帯）：実測逃げ率42.3%（+7.2pt）のため1頭消し注意。1頭に期待値100〜135%があれば狙い目です。"
-        )
-
-    if info.get("form_gap_boats"):
-        b_txt = ",".join(f"{b}号艇" for b in info["form_gap_boats"])
-        tags.append(f"🔥今節ズレ({b_txt})")
-
-    return {
-        "vm": vm,
-        "tags": tags,
-        "notes": notes,
-        "is_chaos": is_chaos,
-        "is_honmei": is_honmei,
-        "is_b1_under": is_b1_under,
-    }
-
-
-def _scale_budget(base_amt: int, max_loss: int) -> int:
-    val = base_amt * (max_loss / 30000.0)
-    return max(500, int(round(val / 100.0) * 100))
-
-
-def calc_portfolio(picks_df: pd.DataFrame, budget: int, alloc_mode: str = "equal"):
+def calc_equal_portfolio(picks_df: pd.DataFrame, budget: int):
+    """検証コードと100%同一の均等払戻配分（100円単位）"""
     picks = picks_df[picks_df["odds"].notna() & (picks_df["odds"] > 0)].copy().reset_index(drop=True)
     if len(picks) == 0:
         return None
 
-    hit_prob = float(picks["prob_ai"].sum())
     odds_arr = picks["odds"].values.astype(np.float64)
     prob_arr = picks["prob_ai"].values.astype(np.float64)
-    ev_arr = picks["ev_ai"].values.astype(np.float64)
-    is_main = ev_arr >= 1.0
-    main_hit_prob = float(prob_arr[is_main].sum()) if is_main.any() else 0.0
-    sub_cnt = int((~is_main).sum())
-
+    hit_prob = float(prob_arr.sum())
     synth_odds = 1.0 / max(float(np.sum(1.0 / np.maximum(odds_arr, 1.0))), 1e-9)
-    synth_ev = hit_prob * synth_odds
 
-    use_gaeshi = (alloc_mode == "honsen_gaeshi") and is_main.any() and (~is_main).any()
-    gaeshi_note = ""
-
-    if not use_gaeshi:
-        w = 1.0 / np.maximum(odds_arr, 1.0)
-        w /= w.sum()
-        raw = np.maximum(np.floor((budget * w) / 100.0) * 100.0, 100.0)
-        while raw.sum() > budget and (raw > 100.0).any():
-            raw[int(np.argmax(raw))] -= 100.0
-        rem = int(budget - raw.sum())
-        while rem >= 100:
-            raw[int(np.argmin(raw * odds_arr))] += 100.0
-            rem -= 100
-        actual_mode = "equal"
-    else:
-        raw = np.full(len(picks), 100.0, dtype=np.float64)
-        sub_idxs = np.where(~is_main)[0]
-        main_idxs = np.where(is_main)[0]
-
-        for idx in sub_idxs:
-            need_bet = np.ceil((budget / max(odds_arr[idx], 1.0)) / 100.0) * 100.0
-            raw[idx] = max(100.0, need_bet)
-
-        max_sub_total = max(budget - 100 * len(main_idxs), 100 * len(sub_idxs))
-        if raw[sub_idxs].sum() > max_sub_total:
-            gaeshi_note = "押さえ点数が多め／低配当のため、一部は完全元返し未満で配分しています。"
-            while raw[sub_idxs].sum() > max_sub_total and (raw[sub_idxs] > 100.0).any():
-                sub_max_i = sub_idxs[int(np.argmax(raw[sub_idxs]))]
-                raw[sub_max_i] -= 100.0
-
-        main_budget = int(budget - raw[sub_idxs].sum())
-        if main_budget >= 100 * len(main_idxs):
-            m_odds = odds_arr[main_idxs]
-            mw = 1.0 / np.maximum(m_odds, 1.0)
-            mw /= mw.sum()
-            m_raw = np.maximum(np.floor((main_budget * mw) / 100.0) * 100.0, 100.0)
-            while m_raw.sum() > main_budget and (m_raw > 100.0).any():
-                m_raw[int(np.argmax(m_raw))] -= 100.0
-            rem = int(main_budget - m_raw.sum())
-            while rem >= 100:
-                m_raw[int(np.argmin(m_raw * m_odds))] += 100.0
-                rem -= 100
-            raw[main_idxs] = m_raw
-        actual_mode = "honsen_gaeshi"
+    w = 1.0 / np.maximum(odds_arr, 1.0)
+    w /= w.sum()
+    raw = np.maximum(np.floor((budget * w) / 100.0) * 100.0, 100.0)
+    while raw.sum() > budget and (raw > 100.0).any():
+        raw[int(np.argmax(raw))] -= 100.0
+    rem = int(budget - raw.sum())
+    while rem >= 100:
+        raw[int(np.argmin(raw * odds_arr))] += 100.0
+        rem -= 100
 
     invest = int(raw.sum())
-    picks["role"] = np.where(is_main, "🔥本線", "🛡️押さえ")
     picks["bet"] = raw.astype(int)
     picks["exp_return"] = (picks["bet"] * picks["odds"]).round(0).astype(int)
     weighted_ev = float(np.sum(picks["bet"].values * prob_arr * odds_arr) / max(invest, 1))
     exp_profit = int(round(invest * (weighted_ev - 1.0)))
-    main_min_ret = int(picks.loc[is_main, "exp_return"].min()) if is_main.any() else int(picks["exp_return"].min())
 
     return {
         "picks": picks,
         "n_pts": len(picks),
         "hit_prob": hit_prob,
-        "main_hit_prob": main_hit_prob,
-        "sub_cnt": sub_cnt,
         "synth_odds": synth_odds,
-        "synth_ev": synth_ev,
         "weighted_ev": weighted_ev,
         "exp_profit": exp_profit,
         "invest": invest,
         "min_return": int(picks["exp_return"].min()),
-        "main_min_return": main_min_ret,
-        "actual_mode": actual_mode,
-        "gaeshi_note": gaeshi_note,
     }
 
 
@@ -1195,162 +1055,6 @@ def eval_bet_payout(picks_df: pd.DataFrame, res_data: dict) -> dict:
     }
 
 
-def judge_bet_plan_v52(
-    picks_df: pd.DataFrame,
-    max_loss: int,
-    target_ev_pct: int,
-    max_item_ev_pct: int,
-    alloc_mode: str,
-    top1_prob: float,
-    manual_budget: int,
-):
-    """2,257R実測に基づく勝ち筋＆地雷乖離ガード判定（合算35%↑の無条件厚張りを廃止）"""
-    valid = picks_df[picks_df["odds"].notna() & (picks_df["odds"] > 0)].copy()
-    if len(valid) == 0:
-        return None
-
-    all_hp = float(valid["prob_ai"].sum())
-    hp_pct = all_hp * 100.0
-    max_ev_val = float(valid["ev_ai"].max()) * 100.0
-    all_head1 = bool(valid["combo"].str.startswith("1-").all())
-    all_top5 = bool((valid["rank"] <= 5).all())
-    is_honmei = top1_prob >= 0.16
-
-    is_win_honmei = is_honmei and all_top5 and (all_hp >= 0.10) and (max_ev_val <= 155.01)
-    is_win_head1 = all_head1 and (all_hp >= 0.15) and (max_ev_val <= 135.01)
-
-    limit_cap = 155.0 if (is_honmei and all_top5) else float(max_item_ev_pct)
-    trap_df = valid[valid["ev_ai"] * 100.0 > limit_cap + 0.01]
-    trap_cnt = len(trap_df)
-
-    if is_win_honmei:
-        cand_budget = _scale_budget(2000, max_loss)
-    elif is_win_head1:
-        cand_budget = _scale_budget(1000, max_loss)
-    else:
-        cand_budget = _scale_budget(1000, max_loss) if all_hp >= 0.15 else 0
-
-    eval_budget = cand_budget if cand_budget > 0 else manual_budget
-    sp_eval = calc_portfolio(valid, eval_budget, alloc_mode)
-    ev_pct = sp_eval["weighted_ev"] * 100.0
-
-    extra_warns = []
-    if top1_prob < 0.05:
-        extra_warns.append(
-            f"⛔ AI1位が {top1_prob*100:.1f}% の超混戦（3〜15位は実測-3.5pt）です。見送り推奨。"
-        )
-    if trap_cnt > 0:
-        trap_list = ", ".join(
-            f"{r['combo']}({int(round(r['ev_ai']*100))}%)" for _, r in trap_df.head(4).iterrows()
-        )
-        extra_warns.append(
-            f"⚠️ 地雷乖離（期待値 {int(limit_cap)}%超え）が {trap_cnt}点 混入しています：{trap_list}。"
-            "2,257R検証では135%超えは実測が予測の半分以下（逆選択）になるため、展示気配に確信がなければ外すのが安全です。"
-        )
-
-    main_df = valid[valid["ev_ai"] >= 1.0]
-    sub_df = valid[valid["ev_ai"] < 1.0]
-    if len(sub_df) > 0 and len(main_df) > 0:
-        sp_main = calc_portfolio(main_df, eval_budget, "equal")
-        if sp_main and sp_eval["exp_profit"] < sp_main["exp_profit"]:
-            if alloc_mode == "equal":
-                extra_warns.append(
-                    f"⚠️ 期待値100%未満の押さえ（{len(sub_df)}点）が均等払戻に混ざり、期待利益が低下しています"
-                    f"（本線のみ {sp_main['exp_profit']:+,}円 → 現在 {sp_eval['exp_profit']:+,}円）。"
-                    "外すか「本線厚め＋押さえ元返し」への切替がおすすめです。"
-                )
-            else:
-                extra_warns.append(
-                    f"🛡️ 元返し配分で押さえロスを抑制中（本線のみ {sp_main['exp_profit']:+,}円 → 現在 {sp_eval['exp_profit']:+,}円）。"
-                )
-
-    if all_hp >= 0.35 and not is_win_honmei and not is_win_head1:
-        extra_warns.append(
-            "ℹ️ 合算AI確率35%超ですが、検証では逆選択が起きやすい帯（回収52.4%）のため自動厚張りは行いません。展示で1号艇等の気配を必ず確認してください。"
-        )
-
-    if is_win_honmei and ev_pct >= 100.0:
-        return {
-            "status": "ok",
-            "win_code": "honmei",
-            "badge": f"💎 勝ち筋S：本命戦1〜5位（検証128.2%）｜推奨 {cand_budget:,}円",
-            "rec_budget": cand_budget,
-            "detail": (
-                f"AI1位 {top1_prob*100:.1f}% × 1〜5位限定 × 実投資期待値 {ev_pct:.1f}%（合算 {hp_pct:.1f}%）。"
-                f"実測DD（2.86万円）に基づく安全予算（防衛ライン {max_loss:,}円 基準）です。"
-            ),
-            "warns": extra_warns,
-        }
-
-    if is_win_head1 and ev_pct >= max(target_ev_pct, 105):
-        return {
-            "status": "ok",
-            "win_code": "head1",
-            "badge": f"🏆 勝ち筋A：1号艇頭(100〜135%)（検証111.9%）｜推奨 {cand_budget:,}円",
-            "rec_budget": cand_budget,
-            "detail": (
-                f"1号艇頭限定 × 上限135%以内 × 実投資期待値 {ev_pct:.1f}%（合算 {hp_pct:.1f}%）。"
-                f"154R実測DDを考慮し防衛ライン {max_loss:,}円 内に収まる安全予算に調整しています。"
-            ),
-            "warns": extra_warns,
-        }
-
-    if ev_pct < target_ev_pct:
-        diff = target_ev_pct - ev_pct
-        return {
-            "status": "skip",
-            "win_code": "none",
-            "badge": "⛔ 見送り推奨（実投資期待値不足）",
-            "rec_budget": 0,
-            "detail": f"実投資期待値 {ev_pct:.1f}%（目標 {target_ev_pct}% に -{diff:.1f}% 不足）。割高な目を外すか見送り推奨です。",
-            "warns": extra_warns,
-        }
-
-    if all_hp < 0.15 and not (is_honmei and all_top5 and all_hp >= 0.10):
-        return {
-            "status": "skip",
-            "win_code": "none",
-            "badge": "⛔ 見送り推奨（合算的中率 15%未満）",
-            "rec_budget": 0,
-            "detail": f"合算AI確率 {hp_pct:.1f}% は狭すぎてブレが大きいため見送り推奨です。",
-            "warns": extra_warns,
-        }
-
-    if trap_cnt > 0:
-        return {
-            "status": "caution",
-            "win_code": "trap",
-            "badge": f"⚠️ 乖離注意（135%超え混入）｜展示確認必須・少額 {cand_budget:,}円",
-            "rec_budget": cand_budget,
-            "detail": f"実投資期待値 {ev_pct:.1f}% ですが、地雷乖離（{int(limit_cap)}%超）が含まれます。展示で裏付けが取れない目は外してください。",
-            "warns": extra_warns,
-        }
-
-    return {
-        "status": "caution",
-        "win_code": "custom",
-        "badge": f"🎯 展示確認つき少額参戦（勝ち筋外）｜目安 {cand_budget:,}円",
-        "rec_budget": cand_budget,
-        "detail": (
-            f"実投資期待値 {ev_pct:.1f}%・合算 {hp_pct:.1f}%・乖離上限内。"
-            "2〜6号艇頭を含む構成は市場の展示気配に負けやすいため、展示の納得感があるときだけ参戦してください。"
-        ),
-        "warns": extra_warns,
-    }
-
-
-def render_plan_banner(plan: dict):
-    msg = f"**{plan['badge']}**\n\n{plan['detail']}"
-    if plan["status"] == "skip":
-        st.error(msg)
-    elif plan["status"] == "caution":
-        st.warning(msg)
-    else:
-        st.success(msg)
-    for w in plan.get("warns", []):
-        st.warning(w)
-
-
 def build_ranked_table(eng, p120, odds: dict) -> pd.DataFrame:
     rows = []
     for idx, combo in enumerate(eng["combos_120"]):
@@ -1363,77 +1067,155 @@ def build_ranked_table(eng, p120, odds: dict) -> pd.DataFrame:
     return tbl
 
 
-def select_v52_picks_from_top15(top15: pd.DataFrame, info: dict, cfg: dict):
-    """Top15テーブルから2,257R検証に基づく買い目を高速選出（通信ゼロ再計算に対応）"""
+def select_v53_picks(top15: pd.DataFrame, info: dict, cfg: dict):
+    """
+    未知2,817R検証（案C：回収119.8% / DD 18,480円）と100%同一のシンプル選出ロジック。
+    返り値: (sp or None, matched_rule, skip_reason)
+    """
     valid15 = top15[top15["odds"].notna() & (top15["odds"] > 0)].copy()
     if len(valid15) == 0:
-        return None, "none"
+        return None, "none", "オッズ未取得"
 
-    scan_mode = cfg.get("scan_mode", "win_auto")
-    max_ev_ratio = cfg["max_item_ev"] / 100.0
-    min_ev_ratio = cfg["min_item_ev"] / 100.0
-    is_honmei = info["top1_prob"] >= 0.16
+    top1_prob = float(info["top1_prob"])
+    if top1_prob < 0.05:
+        return None, "none", f"超混戦(AI1位{top1_prob*100:.1f}%)"
 
-    picks_src = pd.DataFrame()
-    matched_rule = "none"
+    rule_mode = cfg.get("rule_mode", "auto")
+    min_pts = int(cfg.get("min_pts", 3))
+    max_pts = int(cfg.get("max_pts", 8))
+    budget = int(cfg.get("budget", 1000))
 
-    if scan_mode in ("win_auto", "honmei_only") and is_honmei:
-        cand_h = valid15[(valid15["rank"] <= 5) & (valid15["ev_ai"] >= 1.00) & (valid15["ev_ai"] <= 1.55)].head(cfg["n_pts"])
-        if len(cand_h) > 0 and float(cand_h["prob_ai"].sum()) >= 0.10:
-            picks_src = cand_h
-            matched_rule = "honmei"
+    reasons = []
 
-    if len(picks_src) == 0 and scan_mode in ("win_auto", "head1_only"):
+    # ルール1: 💎本命戦（AI1位16%↑ × 1〜5位 × 単体EV100〜155% × 合算10%↑ × 最低点数）
+    if rule_mode in ("auto", "honmei_only"):
+        if top1_prob >= 0.16:
+            cand_h = valid15[(valid15["rank"] <= 5) & (valid15["ev_ai"] >= 1.00) & (valid15["ev_ai"] <= 1.55)]
+            hp_h = float(cand_h["prob_ai"].sum())
+            if len(cand_h) >= min_pts and hp_h >= 0.10:
+                sp = calc_equal_portfolio(cand_h, budget)
+                return sp, "honmei", ""
+            if len(cand_h) == 0:
+                reasons.append("本命1-5位対象なし")
+            elif len(cand_h) < min_pts:
+                reasons.append(f"本命{len(cand_h)}点({min_pts}点未満)")
+            else:
+                reasons.append(f"本命合算{hp_h*100:.1f}%不足")
+        elif rule_mode == "honmei_only":
+            return None, "none", f"本命戦外(AI1位{top1_prob*100:.1f}%)"
+
+    # ルール2: 🏆1号艇頭（1頭 × 15位内 × 単体EV100〜135% × 合算15%↑ × 最低点数）
+    if rule_mode in ("auto", "head1_only"):
         cand_1 = valid15[
             valid15["combo"].str.startswith("1-")
             & (valid15["ev_ai"] >= 1.00)
-            & (valid15["ev_ai"] <= max_ev_ratio)
-        ].head(cfg["n_pts"])
-        if len(cand_1) > 0 and float(cand_1["prob_ai"].sum()) >= 0.15:
-            picks_src = cand_1
-            matched_rule = "head1"
+            & (valid15["ev_ai"] <= 1.35)
+        ].head(max_pts)
+        hp_1 = float(cand_1["prob_ai"].sum())
+        if len(cand_1) >= min_pts and hp_1 >= 0.15:
+            sp = calc_equal_portfolio(cand_1, budget)
+            return sp, "head1", ""
 
-    if len(picks_src) == 0 and scan_mode == "custom":
-        cand_c = valid15[(valid15["ev_ai"] >= min_ev_ratio) & (valid15["ev_ai"] <= max_ev_ratio)].head(cfg["n_pts"])
-        if len(cand_c) > 0:
-            picks_src = cand_c
-            matched_rule = "custom"
+        if len(cand_1) == 0:
+            trap_1 = valid15[valid15["combo"].str.startswith("1-") & (valid15["ev_ai"] > 1.35)]
+            if len(trap_1) > 0:
+                reasons.append("1頭は135%超乖離のみ")
+            else:
+                reasons.append("1頭対象なし")
+        elif len(cand_1) < min_pts:
+            reasons.append(f"{len(cand_1)}点のみ({min_pts}点未満)")
+        else:
+            reasons.append(f"合算{hp_1*100:.1f}%不足")
 
-    sp = calc_portfolio(picks_src, cfg["manual_budget"], cfg["alloc_mode"]) if len(picks_src) > 0 else None
-    return sp, matched_rule
-
-
-def build_v52_picks(eng, p120, odds: dict, info: dict, cfg: dict):
-    tbl = build_ranked_table(eng, p120, odds)
-    sp, matched_rule = select_v52_picks_from_top15(tbl.head(15), info, cfg)
-    return tbl, sp, matched_rule
+    return None, "none", " / ".join(reasons) if reasons else "条件外"
 
 
-def evaluate_recommended_bet(sp_raw, matched_rule: str, info: dict, cfg: dict):
-    """直前スキャンと朝イチ答え合わせで完全同一の参戦可否・最終配分を算出"""
-    if sp_raw is None:
-        return None, None
-    if cfg.get("exclude_chaos_scan", True) and info["top1_prob"] < 0.05:
-        return None, None
+def describe_custom_selection(picks_df: pd.DataFrame, info: dict, cfg: dict) -> dict:
+    """個別分析で手動チェックした買い目の状態判定（シンプル版）"""
+    valid = picks_df[picks_df["odds"].notna() & (picks_df["odds"] > 0)].copy()
+    if len(valid) == 0:
+        return {"status": "skip", "win_code": "none", "badge": "⛔ 買い目なし", "detail": "", "warns": []}
 
-    plan = judge_bet_plan_v52(
-        sp_raw["picks"], cfg["max_loss"], cfg["target_ev"], cfg["max_item_ev"],
-        cfg["alloc_mode"], info["top1_prob"], cfg["manual_budget"],
+    top1_prob = float(info["top1_prob"])
+    min_pts = int(cfg.get("min_pts", 3))
+    hp = float(valid["prob_ai"].sum())
+    n_pts = len(valid)
+    all_head1 = bool(valid["combo"].str.startswith("1-").all())
+    all_top5 = bool((valid["rank"] <= 5).all())
+    min_ev = float(valid["ev_ai"].min()) * 100.0
+    max_ev = float(valid["ev_ai"].max()) * 100.0
+
+    is_honmei_match = (
+        top1_prob >= 0.16 and all_top5 and n_pts >= min_pts and hp >= 0.10
+        and (min_ev >= 99.99) and (max_ev <= 155.01)
     )
-    if not plan or plan["status"] == "skip":
-        return None, plan
-
-    eff_budget = (
-        plan["rec_budget"]
-        if (cfg["use_auto_budget"] and plan["rec_budget"] > 0)
-        else cfg["manual_budget"]
+    is_head1_match = (
+        top1_prob >= 0.05 and all_head1 and n_pts >= min_pts and hp >= 0.15
+        and (min_ev >= 99.99) and (max_ev <= 135.01)
     )
-    sp_fin = calc_portfolio(sp_raw["picks"], eff_budget, cfg["alloc_mode"]) or sp_raw
-    min_ev_need = 100.0 if matched_rule == "honmei" else float(cfg["target_ev"])
-    if sp_fin["weighted_ev"] * 100.0 < min_ev_need:
-        return None, plan
 
-    return sp_fin, plan
+    warns = []
+    if top1_prob < 0.05:
+        warns.append(f"⛔ AI1位が {top1_prob*100:.1f}%（5%未満の超混戦）のため見送り推奨です。")
+
+    cap = 155.0 if (top1_prob >= 0.16 and all_top5) else 135.0
+    trap_df = valid[valid["ev_ai"] * 100.0 > cap + 0.01]
+    if len(trap_df) > 0:
+        t_txt = ", ".join(f"{r['combo']}({int(round(r['ev_ai']*100))}%)" for _, r in trap_df.head(4).iterrows())
+        warns.append(f"⚠️ 地雷乖離（{int(cap)}%超え）が混入：{t_txt}。未知2,817R検証で逆選択になりやすい帯です。")
+
+    low_df = valid[valid["ev_ai"] < 1.0]
+    if len(low_df) > 0:
+        warns.append(f"ℹ️ 期待値100%未満の目が {len(low_df)}点 含まれています。")
+
+    if is_honmei_match:
+        return {
+            "status": "ok",
+            "win_code": "honmei",
+            "badge": f"💎 v5.3 勝ち筋：本命戦1〜5位（{n_pts}点・一律 {cfg['budget']:,}円）",
+            "detail": f"AI1位 {top1_prob*100:.1f}% × 1〜5位 × 単体100〜155% × 合算 {hp*100:.1f}%（未知2,817Rで回収117.9%再現）。",
+            "warns": warns,
+        }
+
+    if is_head1_match:
+        return {
+            "status": "ok",
+            "win_code": "head1",
+            "badge": f"🏆 v5.3 勝ち筋：1号艇頭(100〜135%)（{n_pts}点・一律 {cfg['budget']:,}円）",
+            "detail": f"1号艇頭限定 × 単体100〜135% × 合算 {hp*100:.1f}% × {n_pts}点（未知2,817R・3点以上で合算回収119.8%）。",
+            "warns": warns,
+        }
+
+    # ルール外カスタム時の理由を簡潔に提示
+    gaps = []
+    if n_pts < min_pts:
+        gaps.append(f"点数 {n_pts}点（推奨 {min_pts}点以上）")
+    if not all_head1 and not (top1_prob >= 0.16 and all_top5):
+        gaps.append("2〜6号艇頭を含む")
+    if hp < 0.15 and not (top1_prob >= 0.16 and all_top5 and hp >= 0.10):
+        gaps.append(f"合算確率 {hp*100:.1f}%（15%未満）")
+    if min_ev < 100.0:
+        gaps.append("期待値100%未満を含む")
+
+    return {
+        "status": "caution",
+        "win_code": "custom",
+        "badge": f"🎯 カスタム選択（v5.3標準ルール外・{n_pts}点）",
+        "detail": "標準ルールとの違い：" + (" / ".join(gaps) if gaps else "上限乖離あり") + "。展示気配に納得感があるときのみ参戦してください。",
+        "warns": warns,
+    }
+
+
+def render_plan_banner(plan: dict):
+    msg = f"**{plan['badge']}**" + (f"\n\n{plan['detail']}" if plan.get("detail") else "")
+    if plan["status"] == "skip":
+        st.error(msg)
+    elif plan["status"] == "caution":
+        st.warning(msg)
+    else:
+        st.success(msg)
+    for w in plan.get("warns", []):
+        st.warning(w)
 
 
 def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl: str = "", fetch_result: bool = False):
@@ -1461,7 +1243,8 @@ def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl
         odds = {}
 
     p1, p120, info = predict_v50(eng, jcd, rno, rl, bf)
-    tbl, sp, matched_rule = build_v52_picks(eng, p120, odds, info, cfg)
+    tbl = build_ranked_table(eng, p120, odds)
+    sp, matched_rule, skip_reason = select_v53_picks(tbl.head(15), info, cfg)
 
     return {
         "error": None,
@@ -1482,6 +1265,7 @@ def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl
         "tbl": tbl,
         "sp": sp,
         "matched_rule": matched_rule,
+        "skip_reason": skip_reason,
         "result": result,
     }
 
@@ -1490,7 +1274,7 @@ def analyze_single_race(eng, hd: str, jcd: int, rno: int, cfg: dict, fallback_dl
 # 朝イチ時刻表（ボタン①：出走表ベースのみ）＆ 差分答え合わせ（ボタン②：終了分のみ）
 # ==============================================================================
 def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
-    """ボタン①用：出走表のみで『直前推奨になりやすいレース（1頭妙味帯・本命戦）』を漏れなく拾い出す"""
+    """ボタン①用：全場フラットに『直前推奨になりやすいレース（本命戦・1頭妙味）』を拾い出す"""
     try:
         rl = fetch_racelist(hd, jcd, rno)
     except Exception:
@@ -1498,28 +1282,22 @@ def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
 
     bf_neutral = make_neutral_beforeinfo()
     _, p120, info = predict_v50(eng, jcd, rno, rl, bf_neutral)
-    vm = get_venue_meta(jcd)
 
     top1_pct = info["top1_prob"] * 100.0
     b1_pct = info["b1_prob"] * 100.0
     theo1 = 0.75 / max(info["top1_prob"], 1e-4)
     theo5 = 0.75 / max(info["top5_prob_5th"], 1e-4)
 
-    # 仮Top15に含まれる1号艇頭(1-*-*)の合算確率（直前の「1頭合算15%↑」達成ポテンシャル）
     order_120 = np.argsort(p120)[::-1]
     head1_top15_prob = float(
         sum(p120[idx] for idx in order_120[:15] if eng["combos_120"][idx].startswith("1-"))
     )
     head1_top15_pct = head1_top15_prob * 100.0
 
-    has_form_gap = len(info["form_gap_boats"]) > 0
-    has_shobugake = any(sd["status_str"] in ("勝負駆け", "1着条件") for sd in info["boat_series_disp"])
-
     is_chaos = top1_pct < 4.5
     is_honmei = top1_pct >= 14.0
     is_head1_value = (38.0 <= b1_pct < 68.0) and (head1_top15_prob >= 0.24) and (not is_chaos)
     is_head1_strong = (b1_pct >= 68.0) and (head1_top15_prob >= 0.45) and (not is_chaos)
-    is_b1_under = (30.0 <= b1_pct < 38.0) and (head1_top15_prob >= 0.20) and (vm["tier"] in ("S", "A"))
     is_final_cls = rl["race_class"] >= 3
 
     tags = []
@@ -1531,37 +1309,23 @@ def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
     if is_head1_value:
         tags.append(f"🏆1頭妙味(Top15内{head1_top15_pct:.0f}%)")
     elif is_head1_strong:
-        tags.append("🏆1頭強イン(オッズ注意)")
-    elif is_b1_under:
-        tags.append("⚡1号艇30-38%")
+        tags.append(f"🏆1頭強イン(Top15内{head1_top15_pct:.0f}%)")
 
     if is_final_cls:
         tags.append(f"🏅{RACE_CLASS_LABELS[rl['race_class']]}")
-    if has_form_gap:
+    if info["form_gap_boats"]:
         b_s = ",".join(str(b) for b in info["form_gap_boats"])
         tags.append(f"🔥今節ズレ({b_s}号)")
-    if has_shobugake:
-        tags.append("💪勝負駆け")
 
-    # タイムスケジュール掲載判定（grade_rank <= 1 がメイン時刻表に掲載）
-    if is_chaos or vm["tier"] == "C":
-        grade = "× 見送り"
+    # 会場ランクなしのシンプルなタイムスケジュール掲載判定（grade_rank <= 1 がメイン時刻表）
+    if is_chaos:
+        grade = "× 超混戦"
         grade_rank = 3
-    elif is_honmei and vm["tier"] in ("S", "A"):
-        grade = "★S 最優先"
+    elif is_honmei:
+        grade = "★S 本命候補"
         grade_rank = 0
-    elif is_head1_value and vm["tier"] == "S":
-        grade = "★S 最優先"
-        grade_rank = 0
-    elif is_honmei or is_head1_value:
-        # 🟢標準・⚠️様子見場でも本命戦や1頭妙味帯は漏れ防止のため時刻表へ掲載
-        grade = "★A 注目"
-        grade_rank = 1
-    elif is_head1_strong and vm["tier"] in ("S", "A"):
-        grade = "★A 注目"
-        grade_rank = 1
-    elif vm["tier"] in ("S", "A") and (is_b1_under or has_form_gap or is_final_cls):
-        grade = "★A 注目"
+    elif is_head1_value or is_head1_strong:
+        grade = "★A 1頭候補"
         grade_rank = 1
     else:
         grade = "・B 通常"
@@ -1582,14 +1346,13 @@ def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
         "rno": rno,
         "rl": rl,
         "締切": dl_use,
-        "場名": f"{vm['icon']}{JCD_NAMES[jcd]}",
+        "場名": JCD_NAMES[jcd],
         "R": f"{rno}R",
         "レース": rl["race_name"],
         "狙い度": grade,
         "注目ポイント": " / ".join(tags) if tags else "-",
         "仮AI1位": f"{top1_pct:.1f}%",
         "仮1号艇": f"{b1_pct:.1f}%",
-        "仮1頭Top15": f"{head1_top15_pct:.0f}%",
         "理論オッズ目安(1〜5位)": f"{theo1:.1f}〜{theo5:.1f}倍",
     }
 
@@ -1651,7 +1414,7 @@ def fetch_confirmed_diff_one(eng, hd: str, base_rec: dict):
 
 
 def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: dict, store: dict, temp_status: dict) -> pd.DataFrame:
-    """キャッシュ済みベース＋確定データから、現在の設定で通信ゼロ即時集計"""
+    """キャッシュ済みデータから通信ゼロで即時集計（見送り理由も明示）"""
     rows = []
     for jcd in m_venues:
         for rno in range(1, 13):
@@ -1663,6 +1426,7 @@ def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: d
             result_str = "-"
             judge_str = "未確定"
             rec_picks_str = "-"
+            rule_badge = "-"
             is_confirmed = False
             is_bet = False
             is_hit = False
@@ -1676,11 +1440,11 @@ def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: d
             if c_rec is not None:
                 is_confirmed = True
                 result_str = c_rec["result_str"]
-                sp_raw, matched_rule = select_v52_picks_from_top15(c_rec["top15_ev"], c_rec["info_ev"], morning_cfg)
-                sp_fin, _ = evaluate_recommended_bet(sp_raw, matched_rule, c_rec["info_ev"], morning_cfg)
+                sp_fin, matched_rule, skip_reason = select_v53_picks(c_rec["top15_ev"], c_rec["info_ev"], morning_cfg)
 
                 if sp_fin is not None:
                     is_bet = True
+                    rule_badge = "💎本命1-5位" if matched_rule == "honmei" else "🏆1号艇頭"
                     ev_out = eval_bet_payout(sp_fin["picks"], c_rec["res_data"])
                     bet_invest = ev_out["invest"]
                     bet_pay = ev_out["total_pay"]
@@ -1706,7 +1470,7 @@ def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: d
                         judge_str = f"✕ 負(-{bet_invest:,}円)"
                         outcome_cat = "miss"
                 else:
-                    judge_str = "− 見送り"
+                    judge_str = f"− 見送り({skip_reason})"
                     outcome_cat = "skip"
             elif base["dl_min"] <= now_hm:
                 t_st = temp_status.get(key)
@@ -1741,13 +1505,12 @@ def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: d
                 "時刻表": "✅掲載" if is_scheduled else "⚠️漏れ",
                 "狙い度": base["狙い度"],
                 "注目ポイント": base["注目ポイント"],
+                "勝ち筋": rule_badge,
                 "確定結果": result_str,
                 "推奨収支判定": judge_str,
                 "推奨買い目": rec_picks_str,
                 "仮AI1位": base["仮AI1位"],
                 "仮1号艇": base["仮1号艇"],
-                "仮1頭Top15": base.get("仮1頭Top15", "-"),
-                "理論オッズ目安(1〜5位)": base["理論オッズ目安(1〜5位)"],
             })
 
     if not rows:
@@ -1774,20 +1537,14 @@ def format_ev_label(ev_ratio: float, cap_pct: int = 135) -> str:
     return f"{pct}%"
 
 
-def format_picks_df(picks: pd.DataFrame, cap_pct: int = 135, show_role: bool = False) -> pd.DataFrame:
-    cols = ["rank", "combo", "odds", "prob_ai", "ev_ai", "bet", "exp_return"]
-    if show_role and "role" in picks.columns:
-        cols = ["rank", "role", "combo", "odds", "prob_ai", "ev_ai", "bet", "exp_return"]
-    disp = picks[cols].copy()
+def format_picks_df(picks: pd.DataFrame, cap_pct: int = 135) -> pd.DataFrame:
+    disp = picks[["rank", "combo", "odds", "prob_ai", "ev_ai", "bet", "exp_return"]].copy()
     disp["prob_ai"] = (disp["prob_ai"] * 100).round(1).astype(str) + "%"
     disp["ev_ai"] = disp["ev_ai"].apply(lambda x: format_ev_label(x, cap_pct))
     disp["odds"] = disp["odds"].round(1).astype(str) + "倍"
     disp["bet"] = disp["bet"].map(lambda x: f"{x:,}円")
     disp["exp_return"] = disp["exp_return"].map(lambda x: f"{x:,}円")
-    if show_role and "role" in picks.columns:
-        disp.columns = ["AI順", "区分", "買い目", "実オッズ", "AI確率", "期待値", "賭け金", "的中払戻"]
-    else:
-        disp.columns = ["AI順", "買い目", "実オッズ", "AI確率", "期待値", "賭け金", "的中払戻"]
+    disp.columns = ["AI順", "買い目", "実オッズ", "AI確率", "期待値", "賭け金", "的中払戻"]
     return disp
 
 
@@ -1837,44 +1594,28 @@ def render_confirmed_result_box(res: dict):
 
 
 def render_race_card(res: dict, cfg: dict):
-    sp_base = res["sp"]
+    sp = res["sp"]
     inf = res["info"]
-    sig = get_race_signals(res["jcd"], inf)
-    plan = judge_bet_plan_v52(
-        sp_base["picks"], cfg["max_loss"], cfg["target_ev"], cfg["max_item_ev"],
-        cfg["alloc_mode"], inf["top1_prob"], cfg["manual_budget"],
-    )
-    eff_budget = plan["rec_budget"] if (cfg["use_auto_budget"] and plan["rec_budget"] > 0) else cfg["manual_budget"]
-    sp = calc_portfolio(sp_base["picks"], eff_budget, cfg["alloc_mode"]) or sp_base
+    plan = describe_custom_selection(sp["picks"], inf, cfg)
 
     cls_tag = RACE_CLASS_LABELS.get(res["race_class"], "一般")
     wind_tag = f"{inf['wind_dir_label']} {res['wind_speed']:.0f}m"
     move_tag = f" 🔥枠崩れ({inf['order_str']})" if inf["has_move"] else ""
     tilt_tag = f" ⚠️チルト{inf['max_tilt']:+.1f}" if inf["max_tilt"] >= 0.5 else ""
-    if plan["win_code"] == "honmei":
-        head_icon = "💎"
-    elif plan["win_code"] == "head1":
-        head_icon = "🏆"
-    elif plan["status"] == "skip":
-        head_icon = "⛔"
-    else:
-        head_icon = "🎯"
-    tags_str = " ｜ ".join(sig["tags"])
-    cap_disp = 155 if plan["win_code"] == "honmei" else cfg["max_item_ev"]
+    head_icon = "💎" if res["matched_rule"] == "honmei" else "🏆"
+    cap_disp = 155 if res["matched_rule"] == "honmei" else 135
 
     with st.container(border=True):
         st.markdown(
             f"### {head_icon} **{res['venue']} {res['rno']}R**（{res['race_name']}・{res['day_label']} / 締切 {res['deadline']}）{move_tag}{tilt_tag}"
         )
-        st.caption(f"🏷️ {tags_str}")
         render_plan_banner(plan)
 
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("合算AI的中率", f"{sp['hit_prob']*100:.1f}%")
         c2.metric("実投資期待値", f"{sp['weighted_ev']*100:.1f}%", f"期待利益 {sp['exp_profit']:+,}円", delta_color="off")
         c3.metric("合成オッズ", f"{sp['synth_odds']:.2f}倍", f"{sp['n_pts']}点買い", delta_color="off")
-        ret_label = f"本線最低 {sp['main_min_return']:,}円" if sp["actual_mode"] == "honsen_gaeshi" else f"最低 {sp['min_return']:,}円"
-        c4.metric("投資 / 払戻目安", f"{sp['invest']:,}円", ret_label)
+        c4.metric("投資 / 最低払戻", f"{sp['invest']:,}円", f"最低 {sp['min_return']:,}円")
 
         dash_txt = "ダッシュST速め" if inf["dash_st"] > 0.01 else "スローST優位"
         tilts_summary = "/".join(format_tilt(res["bf"]["boats"][b]["tilt"]) for b in range(1, 7))
@@ -1882,11 +1623,7 @@ def render_race_card(res: dict, cfg: dict):
             f"🌬️ {wind_tag}（波 {res['wave_height']:.0f}cm） ｜ 格: {cls_tag} ｜ 展示並び: {inf['order_str']} ｜ チルト: {tilts_summary} ｜ {dash_txt} ｜ "
             f"1号艇AI勝率 **{res['p1'][0]*100:.1f}%**"
         )
-        st.dataframe(
-            format_picks_df(sp["picks"], cap_pct=cap_disp, show_role=(sp["actual_mode"] == "honsen_gaeshi")),
-            hide_index=True,
-            use_container_width=True,
-        )
+        st.dataframe(format_picks_df(sp["picks"], cap_pct=cap_disp), hide_index=True, use_container_width=True)
 
 
 # ==============================================================================
@@ -1910,115 +1647,100 @@ try:
 except Exception:
     today_venues = []
 
-st.title("🚤 競艇AI v5.2 3連単スナイパー")
+st.title("🚤 競艇AI v5.3 シンプルスナイパー")
 st.caption(
-    f"頭脳: {eng['version']}（2,257R実測反映：地雷135%カット・1号艇頭/本命1〜5位の勝ち筋判定・差分答え合わせ）"
+    f"頭脳: {eng['version']}（未知2,817R検証・案C採用：全場対象・一律均等払戻・本命1-5位／1頭100-135%・3点以上）"
     f" ｜ {now_jst.strftime('%Y-%m-%d %H:%M JST')}"
 )
 
 with st.sidebar:
-    st.header("⚙️ 資金管理・配分設定")
-    max_loss = st.slider("防衛ライン（許容負け上限・円）", min_value=10000, max_value=100000, value=30000, step=5000)
-    target_ev = st.slider("目標 期待値（%・未満は見送り）", min_value=100, max_value=125, value=105, step=5)
-    alloc_label = touch_single_select(
-        "資金配分モード",
-        ["均等払戻", "本線厚め＋押さえ元返し"],
-        "均等払戻",
-        key="alloc_mode_pick",
+    st.header("⚙️ シンプル設定")
+    budget = st.slider("1レース一律予算（円・均等払戻）", min_value=500, max_value=20000, value=1000, step=500)
+    min_pts_label = touch_single_select(
+        "最低点数フィルタ",
+        ["3点以上（案C推奨）", "1点以上（案A）"],
+        "3点以上（案C推奨）",
+        key="v53_min_pts_pick",
     )
-    alloc_mode = "honsen_gaeshi" if alloc_label == "本線厚め＋押さえ元返し" else "equal"
-    use_auto_budget = st.toggle("実測DD基準の推奨予算を自動適用", value=True)
-    manual_budget = st.slider("手動予算（自動OFF時・参考用）", min_value=500, max_value=20000, value=1000, step=500)
+    min_pts = 3 if min_pts_label.startswith("3点") else 1
+    max_pts = st.slider("最大点数（1号艇頭）", min_value=4, max_value=12, value=8, step=1)
 
     st.divider()
-    st.header("🎯 買い目・地雷乖離ガード")
-    max_item_ev = st.slider(
-        "地雷乖離カット上限（単体期待値 % 超を警告/除外）",
-        min_value=120, max_value=300, value=135, step=5,
-        help="2,257R検証で135%超えは逆選択（実測が予測の半分以下）と判明したため135%推奨",
-    )
-    min_item_ev = st.slider("下限カット（カスタム時・単体期待値 % 未満）", 0, 115, 100, step=5)
-    n_pts = st.slider("最大点数", 3, 12, 8)
-    exclude_chaos_scan = st.toggle("超混戦（AI1位 5%未満）をスキャン除外", value=True)
-
-    venue_labels_today = [f"{j:02d}:{JCD_NAMES[j]}{get_venue_meta(j)['icon']}" for j in today_venues]
-    sel_scan_venues = touch_multi_select(
-        "スキャン対象場を手動固定（空欄ならタブ内フィルタ使用）",
+    st.header("🔍 対象場・スキャン範囲")
+    venue_labels_today = [f"{j:02d}:{JCD_NAMES[j]}" for j in today_venues]
+    sel_fixed_venues = touch_multi_select(
+        "対象場を手動で絞る（空欄なら本日全場）",
         venue_labels_today,
-        key="scan_venues_pills",
+        key="v53_venues_pills",
     )
-    scan_max_min = st.slider("直前スキャン範囲（締切○分前まで）", 10, 45, 30, step=5)
+    scan_max_min = st.slider("直前スキャン範囲（締切○分前まで）", 10, 45, 25, step=5)
+
+    st.divider()
+    st.caption(
+        "**v5.3 採用ルール（固定）**\n"
+        "・💎本命戦：AI1位16%↑ × 1〜5位 × EV100〜155% × 合算10%↑\n"
+        "・🏆1号艇頭：1頭 × 15位内 × EV100〜135% × 合算15%↑\n"
+        "・※超混戦（AI1位5%未満）は自動除外"
+    )
+
+target_venues = [int(v.split(":")[0]) for v in sel_fixed_venues] if sel_fixed_venues else list(today_venues)
 
 cfg_base = {
-    "max_loss": max_loss,
-    "target_ev": target_ev,
-    "alloc_mode": alloc_mode,
-    "use_auto_budget": use_auto_budget,
-    "manual_budget": manual_budget,
-    "n_pts": n_pts,
-    "min_item_ev": min_item_ev,
-    "max_item_ev": max_item_ev,
-    "exclude_chaos_scan": exclude_chaos_scan,
-    "scan_mode": "win_auto",
+    "budget": budget,
+    "min_pts": min_pts,
+    "max_pts": max_pts,
+    "rule_mode": "auto",
 }
 
 tab_morning, tab_scan, tab_single = st.tabs([
-    "☀️ 朝イチ時刻表",
+    "☀️ 朝イチ時刻表＆答え合わせ",
     "🚀 直前スキャン",
     "🔍 個別分析＆カスタム",
 ])
 
 # ==============================================================================
-# タブ1：☀️ 朝イチ時刻表（①当日1回の出走表作成 ＋ ②終了レースの差分答え合わせ）
+# タブ1：☀️ 朝イチ時刻表（①全場一括作成 ＋ ②終了レースの差分答え合わせ）
 # ==============================================================================
 with tab_morning:
     st.write(
-        "①で当日分のタイムスケジュールを1回だけ作成し（1頭妙味帯 38〜68%・本命戦候補を漏れなく拾い出し）、"
-        "②で**締切を過ぎた未精査レースだけ**を差分取得して推奨収支と時刻表カバー率を検証します。"
+        "①で**本日全場**のタイムスケジュールを1回だけ作成し（当日中キャッシュ保持）、"
+        "②で**締切を過ぎた未精査レースだけ**を差分取得して推奨収支と見送り理由を反映します。"
+        "予算・最低点数（3点/1点）・ルールの切替は通信ゼロで一瞬で再集計されます。"
     )
 
-    m_scope = touch_single_select(
-        "調査する開催場ランク",
-        ["🏆主戦場のみ", "🏆主戦場＋🟢標準", "本日全場(⛔除く)", "本日全場"],
-        "🏆主戦場＋🟢標準",
-        key="morning_scope_pick",
-    )
     m_rule_label = touch_single_select(
-        "答え合わせに使う推奨ルール（切替時は通信ゼロで即時再集計）",
+        "答え合わせに使うルール（切替時は通信ゼロ）",
         [
-            "🏆勝ち筋自動(本命1-5位 / 1頭135%)",
-            "🏆1号艇頭(100〜135%)のみ",
-            "💎本命戦(16%↑・1〜5位)のみ",
-            "⚙️カスタム(下限〜上限)",
+            "🏆 v5.3自動（本命1-5位 / 1頭135%）",
+            "🏆 1号艇頭(100〜135%)のみ",
+            "💎 本命戦(16%↑・1〜5位)のみ",
         ],
-        "🏆勝ち筋自動(本命1-5位 / 1頭135%)",
-        key="morning_rule_pick",
+        "🏆 v5.3自動（本命1-5位 / 1頭135%）",
+        key="v53_morning_rule_pick",
     )
     m_rule_map = {
-        "🏆勝ち筋自動(本命1-5位 / 1頭135%)": "win_auto",
-        "🏆1号艇頭(100〜135%)のみ": "head1_only",
-        "💎本命戦(16%↑・1〜5位)のみ": "honmei_only",
-        "⚙️カスタム(下限〜上限)": "custom",
+        "🏆 v5.3自動（本命1-5位 / 1頭135%）": "auto",
+        "🏆 1号艇頭(100〜135%)のみ": "head1_only",
+        "💎 本命戦(16%↑・1〜5位)のみ": "honmei_only",
     }
     m_hide_finished = st.checkbox(
-        "時刻表から締切済みのレースを隠す（OFFのままなら締切後も残して答え合わせを表示）",
+        "時刻表から締切済みのレースを隠す（OFFのままなら答え合わせもそのまま表示）",
         value=False,
-        key="morning_hide_finished",
+        key="v53_morning_hide_finished",
     )
 
-    m_venues = filter_venues_by_scope(today_venues, m_scope)
-    if "v52_temp_status" not in st.session_state or st.session_state.get("v52_temp_hd") != hd_today:
-        st.session_state["v52_temp_status"] = {}
-        st.session_state["v52_temp_hd"] = hd_today
-    temp_status = st.session_state["v52_temp_status"]
+    if "v53_temp_status" not in st.session_state or st.session_state.get("v53_temp_hd") != hd_today:
+        st.session_state["v53_temp_status"] = {}
+        st.session_state["v53_temp_hd"] = hd_today
+    temp_status = st.session_state["v53_temp_status"]
 
     cached_base_keys = [
         f"{hd_today}_{j:02d}_{r:02d}"
-        for j in m_venues for r in range(1, 13)
+        for j in target_venues for r in range(1, 13)
         if f"{hd_today}_{j:02d}_{r:02d}" in store["base"]
     ]
     missing_venues_for_base = [
-        j for j in m_venues
+        j for j in target_venues
         if not any(f"{hd_today}_{j:02d}_{r:02d}" in store["base"] for r in range(1, 13))
     ]
     pending_diff_keys = [
@@ -2027,15 +1749,15 @@ with tab_morning:
     ]
     confirmed_cnt = sum(1 for k in cached_base_keys if k in store["confirmed"])
 
-    if m_venues:
-        v_txt = "・".join(f"{get_venue_meta(j)['icon']}{JCD_NAMES[j]}" for j in m_venues)
+    if target_venues:
+        v_txt = "・".join(JCD_NAMES[j] for j in target_venues)
         st.caption(
-            f"対象（{len(m_venues)}場）：{v_txt} ｜ "
-            f"時刻表キャッシュ: **{len(cached_base_keys)}R**（未取得場: {len(missing_venues_for_base)}場） ／ "
+            f"対象（{len(target_venues)}場）：{v_txt} ｜ "
+            f"時刻表キャッシュ: **{len(cached_base_keys)}R**（未取得: {len(missing_venues_for_base)}場） ／ "
             f"答え合わせ精査済: **{confirmed_cnt}R** ／ 終了済・未精査: **{len(pending_diff_keys)}R**"
         )
     else:
-        st.info(f"本日の開催場に「{m_scope}」に該当する場がありません。上のランクを広げてみてください。")
+        st.info("本日の開催場を取得できませんでした。")
 
     col_b1, col_b2 = st.columns(2)
     btn1_label = (
@@ -2048,7 +1770,7 @@ with tab_morning:
         btn1_label,
         type="primary",
         use_container_width=True,
-        disabled=(len(m_venues) == 0),
+        disabled=(len(target_venues) == 0),
     )
     click_diff = col_b2.button(
         btn2_label,
@@ -2057,17 +1779,16 @@ with tab_morning:
         disabled=(len(cached_base_keys) == 0),
     )
 
-    # ボタン①：未取得の場・レースのみ出走表を取得してキャッシュ保存
     if click_base:
         now_jst = datetime.now(JST)
         hd = now_jst.strftime("%Y%m%d")
         jobs = []
         target_v_fetch = [
-            j for j in m_venues
+            j for j in target_venues
             if any(f"{hd}_{j:02d}_{r:02d}" not in store["base"] for r in range(1, 13))
         ]
         if not target_v_fetch:
-            st.info("✅ 選択中の開催場はすべて朝イチ時刻表を作成済みです（キャッシュから表示中）。")
+            st.info("✅ 対象場はすべて朝イチ時刻表を作成済みです（キャッシュから表示中）。")
         else:
             with st.spinner(f"未取得 {len(target_v_fetch)}場 の締切時刻を取得中..."):
                 with ThreadPoolExecutor(max_workers=4) as ex:
@@ -2110,7 +1831,6 @@ with tab_morning:
                 store["base_ts"] = datetime.now(JST).strftime("%H:%M")
                 st.rerun()
 
-    # ボタン②：締切済み＆未精査のレースだけ差分取得してキャッシュ保存
     if click_diff:
         now_jst = datetime.now(JST)
         hd = now_jst.strftime("%Y%m%d")
@@ -2126,7 +1846,7 @@ with tab_morning:
             st.info(f"✅ 新しく終了した未精査レースはありません（精査済キャッシュ: {confirmed_cnt}R）。")
         else:
             diff_results = []
-            prog = st.progress(0.0, text=f"終了済み差分 {len(diff_targets)}R の結果・確定オッズを精査中... (0/{len(diff_targets)}R)")
+            prog = st.progress(0.0, text=f"終了済み差分 {len(diff_targets)}R を精査中... (0/{len(diff_targets)}R)")
             with ThreadPoolExecutor(max_workers=6) as ex:
                 futs = {ex.submit(fetch_confirmed_diff_one, eng, hd, rec): rec["key"] for rec in diff_targets}
                 done = 0
@@ -2134,7 +1854,7 @@ with tab_morning:
                     done += 1
                     prog.progress(
                         done / len(diff_targets),
-                        text=f"終了済み差分 {len(diff_targets)}R の結果・確定オッズを精査中... ({done}/{len(diff_targets)}R)",
+                        text=f"終了済み差分 {len(diff_targets)}R を精査中... ({done}/{len(diff_targets)}R)",
                     )
                     try:
                         out = fut.result()
@@ -2155,19 +1875,18 @@ with tab_morning:
                     temp_status[k] = out
 
             store["conf_ts"] = datetime.now(JST).strftime("%H:%M")
-            st.session_state["v52_diff_notice"] = (
+            st.session_state["v53_diff_notice"] = (
                 f"差分更新完了：新規確定 **{newly_ok}R** ／ 結果待ち・未取得 **{len(diff_results) - newly_ok}R**"
             )
             st.rerun()
 
-    diff_notice = st.session_state.pop("v52_diff_notice", None)
+    diff_notice = st.session_state.pop("v53_diff_notice", None)
     if diff_notice:
         st.toast(diff_notice)
 
-    # キャッシュから即時レンダリング（サイドバー・ルール切替時は通信ゼロ）
     morning_cfg = dict(cfg_base)
-    morning_cfg["scan_mode"] = m_rule_map[m_rule_label]
-    mdf = build_morning_dataframe(m_venues, hd_today, now_hm_now, morning_cfg, store, temp_status)
+    morning_cfg["rule_mode"] = m_rule_map[m_rule_label]
+    mdf = build_morning_dataframe(target_venues, hd_today, now_hm_now, morning_cfg, store, temp_status)
 
     if len(mdf) > 0:
         disp_cols = [
@@ -2175,7 +1894,6 @@ with tab_morning:
             "確定結果", "推奨収支判定", "推奨買い目", "仮AI1位", "仮1号艇",
         ]
 
-        # 確定済みレースで「推奨買い目を買っていた場合」の収支サマリー＆時刻表カバー率
         conf_all = mdf[mdf["is_confirmed"]]
         bet_all = conf_all[conf_all["is_bet"]]
         err_cnt = int((conf_all["outcome_cat"] == "error").sum()) if len(conf_all) > 0 else 0
@@ -2195,21 +1913,15 @@ with tab_morning:
                 ref_part = f" ・ ↺全返還 {n_ref}R" if n_ref > 0 else ""
                 err_part = f"（※取得失敗 {err_cnt}R除く）" if err_cnt > 0 else ""
 
-                # 時刻表掲載分のカバー率と掲載分のみの収支
                 cov_df = bet_all[bet_all["is_scheduled"]]
                 leak_df = bet_all[~bet_all["is_scheduled"]]
                 cov_rate = (len(cov_df) / n_b) * 100.0
-                cov_inv = int(cov_df["bet_invest"].sum()) if len(cov_df) > 0 else 0
-                cov_pay = int(cov_df["bet_pay"].sum()) if len(cov_df) > 0 else 0
-                cov_prof = cov_pay - cov_inv
-                cov_roi = (cov_pay / cov_inv * 100.0) if cov_inv > 0 else 0.0
 
                 summary_msg = (
-                    f"💰 **確定済み答え合わせ（推奨買い目を買っていた場合 / 全{len(conf_all)}R中{err_part}{conf_ts_txt}）**："
+                    f"💰 **確定済み答え合わせ（一律 {budget:,}円・{min_pts}点以上 / 全{len(conf_all)}R中{err_part}{conf_ts_txt}）**："
                     f"推奨参戦 **{n_b}R**（◎増 **{n_plus}R** ・ ○元返/損 {n_even}R{ref_part} ・ ✕負 {n_miss}R）｜ "
                     f"総投資 {tot_inv:,}円 → 総払戻 {tot_pay:,}円（収支 **{tot_prof:+,}円** / 回収率 **{roi_pct:.1f}%**）\n\n"
-                    f"📌 **朝イチ時刻表カバー率**：**{len(cov_df)}/{n_b}R（{cov_rate:.0f}%）**"
-                    f"（掲載分のみの収支 **{cov_prof:+,}円** / 回収率 **{cov_roi:.1f}%** ｜ 時刻表外からの漏れ: **{len(leak_df)}R**）"
+                    f"📌 **朝イチ時刻表カバー率**：**{len(cov_df)}/{n_b}R（{cov_rate:.0f}%）**（時刻表外からの漏れ: {len(leak_df)}R）"
                 )
                 if tot_prof >= 0:
                     st.success(summary_msg)
@@ -2218,13 +1930,13 @@ with tab_morning:
 
                 st.markdown(f"#### 🎯 本日の推奨参戦レース一覧（答え合わせ：{n_b}レース）")
                 bet_cols = [
-                    "締切", "場名", "R", "レース", "時刻表", "狙い度",
-                    "仮AI1位", "仮1号艇", "確定結果", "推奨収支判定", "推奨買い目",
+                    "締切", "場名", "R", "レース", "勝ち筋", "時刻表",
+                    "確定結果", "推奨収支判定", "推奨買い目",
                 ]
                 st.dataframe(bet_all[bet_cols], hide_index=True, use_container_width=True)
             else:
                 st.info(
-                    f"💰 確定済み {len(conf_all)}R{conf_ts_txt} のうち、現在のルールで推奨（参戦対象）となったレースは 0R（すべて見送り）でした。"
+                    f"💰 確定済み {len(conf_all)}R{conf_ts_txt} のうち、現在の条件（{min_pts}点以上）で推奨となったレースは 0R でした。"
                 )
 
         view_df = mdf[mdf["dl_min"] > now_hm_now - 2].copy() if m_hide_finished else mdf
@@ -2236,40 +1948,33 @@ with tab_morning:
         else:
             st.dataframe(hot_df[disp_cols], hide_index=True, use_container_width=True)
 
-        with st.expander(f"📋 調査した全レース一覧（計 {len(view_df)}レース）"):
+        with st.expander(f"📋 調査した全レース一覧（計 {len(view_df)}レース・見送り理由も全件確認可）"):
             st.dataframe(view_df[disp_cols], hide_index=True, use_container_width=True)
 
 # ==============================================================================
-# タブ2：🚀 直前スキャン（2,257R勝ち筋モード搭載）
+# タブ2：🚀 直前スキャン（全場対象・v5.3シンプル2ルール）
 # ==============================================================================
 with tab_scan:
     st.write(
-        f"防衛ライン **{max_loss:,}円**・地雷乖離カット上限 **{max_item_ev}%** で締切直前のレースを抽出します"
-        "（※3:3以外の変則進入はAI前提外のため見送り推奨）。"
+        f"**本日全場**（サイドバーで手動固定も可）から、締切 **{scan_max_min}分以内** で "
+        f"v5.3勝ち筋（**一律 {budget:,}円・{min_pts}点以上**）を満たすレースだけを抽出します。"
+        "※展示で3:3以外の変則進入になっている場合は見送り推奨。"
     )
-    scan_mode_label = touch_single_select(
+    scan_rule_label = touch_single_select(
         "スキャン抽出ルール",
         [
-            "🏆勝ち筋自動(本命1-5位 / 1頭135%)",
-            "🏆1号艇頭(100〜135%)のみ",
-            "💎本命戦(16%↑・1〜5位)のみ",
-            "⚙️カスタム(下限〜上限)",
+            "🏆 v5.3自動（本命1-5位 / 1頭135%）",
+            "🏆 1号艇頭(100〜135%)のみ",
+            "💎 本命戦(16%↑・1〜5位)のみ",
         ],
-        "🏆勝ち筋自動(本命1-5位 / 1頭135%)",
-        key="live_scan_mode_pick",
+        "🏆 v5.3自動（本命1-5位 / 1頭135%）",
+        key="v53_scan_rule_pick",
     )
-    scan_mode_map = {
-        "🏆勝ち筋自動(本命1-5位 / 1頭135%)": "win_auto",
-        "🏆1号艇頭(100〜135%)のみ": "head1_only",
-        "💎本命戦(16%↑・1〜5位)のみ": "honmei_only",
-        "⚙️カスタム(下限〜上限)": "custom",
+    scan_rule_map = {
+        "🏆 v5.3自動（本命1-5位 / 1頭135%）": "auto",
+        "🏆 1号艇頭(100〜135%)のみ": "head1_only",
+        "💎 本命戦(16%↑・1〜5位)のみ": "honmei_only",
     }
-    scan_scope = touch_single_select(
-        "直前スキャン対象ランク（サイドバー手動選択時はそちらを優先）",
-        ["🏆主戦場のみ", "🏆主戦場＋🟢標準", "本日全場(⛔除く)", "本日全場"],
-        "本日全場(⛔除く)",
-        key="live_scan_scope_pick",
-    )
 
     if st.button("🚀 締切が近いレースをスキャン", type="primary", use_container_width=True):
         now_jst = datetime.now(JST)
@@ -2277,19 +1982,14 @@ with tab_scan:
         now_hm = now_jst.hour * 60 + now_jst.minute
 
         scan_cfg = dict(cfg_base)
-        scan_cfg["scan_mode"] = scan_mode_map[scan_mode_label]
+        scan_cfg["rule_mode"] = scan_rule_map[scan_rule_label]
 
-        if sel_scan_venues:
-            venues = [int(v.split(":")[0]) for v in sel_scan_venues]
-        else:
-            venues = filter_venues_by_scope(today_venues, scan_scope)
-
-        if not venues:
+        if not target_venues:
             st.warning("該当する開催中のレース場が見つかりませんでした。")
         else:
             targets = []
             with ThreadPoolExecutor(max_workers=4) as ex:
-                futs = {ex.submit(fetch_venue_deadlines, hd, jcd): jcd for jcd in venues}
+                futs = {ex.submit(fetch_venue_deadlines, hd, jcd): jcd for jcd in target_venues}
                 for fut in as_completed(futs):
                     jcd = futs[fut]
                     try:
@@ -2303,12 +2003,12 @@ with tab_scan:
                         continue
 
             targets.sort()
-            st.info(f"対象開催場 {len(venues)}場 ／ 締切{scan_max_min}分以内のレース: {len(targets)}件")
+            st.info(f"対象開催場 {len(target_venues)}場 ／ 締切{scan_max_min}分以内のレース: {len(targets)}件")
 
             if targets:
-                found, skipped_cnt, filtered_cnt, chaos_cnt = [], 0, 0, 0
+                found, skipped_cnt, filtered_list = [], 0, []
                 prog = st.progress(0.0, text="v5.0で各レースを解析中...")
-                with ThreadPoolExecutor(max_workers=3) as ex:
+                with ThreadPoolExecutor(max_workers=4) as ex:
                     futs = {
                         ex.submit(analyze_single_race, eng, hd, jcd, rno, scan_cfg, hm, False): (jcd, rno)
                         for _, jcd, rno, hm in targets
@@ -2322,15 +2022,10 @@ with tab_scan:
                             if r.get("error"):
                                 skipped_cnt += 1
                                 continue
-                            if exclude_chaos_scan and r["info"]["top1_prob"] < 0.05:
-                                chaos_cnt += 1
-                                continue
-                            sp_fin, _ = evaluate_recommended_bet(r["sp"], r["matched_rule"], r["info"], scan_cfg)
-                            if sp_fin is not None:
-                                r["sp"] = sp_fin
+                            if r["sp"] is not None:
                                 found.append(r)
                             else:
-                                filtered_cnt += 1
+                                filtered_list.append(f"{r['venue']}{r['rno']}R({r['skip_reason']})")
                         except Exception:
                             skipped_cnt += 1
                 prog.empty()
@@ -2338,65 +2033,60 @@ with tab_scan:
                 if not found:
                     st.warning(
                         f"対象{len(targets)}レースを解析しましたが、条件を満たすレースはありませんでした"
-                        f"（条件外: {filtered_cnt}件 / 超混戦除外: {chaos_cnt}件 / 展示未公開等: {skipped_cnt}件）。"
+                        f"（見送り: {len(filtered_list)}件 / 展示未公開等: {skipped_cnt}件）。"
                     )
                 else:
-                    rule_pri = {"honmei": 0, "head1": 1, "custom": 2, "none": 3}
-                    found.sort(key=lambda x: (rule_pri.get(x["matched_rule"], 3), -x["sp"]["weighted_ev"]))
-                    st.success(
-                        f"抽出完了：{len(found)}レース（条件外 {filtered_cnt}件・超混戦 {chaos_cnt}件を除外）"
-                    )
+                    rule_pri = {"honmei": 0, "head1": 1}
+                    found.sort(key=lambda x: (rule_pri.get(x["matched_rule"], 2), -x["sp"]["weighted_ev"]))
+                    st.success(f"抽出完了：**{len(found)}レース**（見送り {len(filtered_list)}件・未公開 {skipped_cnt}件）")
                     for res in found:
                         render_race_card(res, scan_cfg)
 
+                if filtered_list:
+                    with st.expander(f"📝 見送りレースの内訳（{len(filtered_list)}件）"):
+                        st.write(" ／ ".join(filtered_list))
+
 # ==============================================================================
-# タブ3：🔍 個別分析＆買い目カスタム（勝ち筋プリセット・乖離警告・結果答え合わせ）
+# タブ3：🔍 個別分析＆買い目カスタム（最新オッズ再読込で見送り理由も明記）
 # ==============================================================================
 with tab_single:
     if today_venues:
-        tier_ord = {"S": 0, "A": 1, "B": 2, "C": 3}
-        sorted_today = sorted(today_venues, key=lambda j: (tier_ord[get_venue_meta(j)["tier"]], j))
-        single_venue_opts = [f"{j:02d}:{JCD_NAMES[j]}{get_venue_meta(j)['icon']}" for j in sorted_today]
+        single_venue_opts = [f"{j:02d}:{JCD_NAMES[j]}" for j in today_venues]
     else:
-        single_venue_opts = [f"{k:02d}:{v}{get_venue_meta(k)['icon']}" for k, v in JCD_NAMES.items()]
+        single_venue_opts = [f"{k:02d}:{v}" for k, v in JCD_NAMES.items()]
 
-    sel_v = touch_single_select("競艇場（本日開催・相性順）", single_venue_opts, single_venue_opts[0], key="single_venue_pick")
+    sel_v = touch_single_select("競艇場（本日開催）", single_venue_opts, single_venue_opts[0], key="v53_single_venue")
     rno_opts = [f"{i}R" for i in range(1, 13)]
-    sel_r_label = touch_single_select("レース番号", rno_opts, "1R", key="single_rno_pick")
+    sel_r_label = touch_single_select("レース番号", rno_opts, "1R", key="v53_single_rno")
 
     sel_jcd = int(sel_v.split(":")[0])
     sel_rno = int(sel_r_label.replace("R", ""))
 
-    if st.button("🔍 このレースをv5.0で分析（確定済みなら結果も表示）", type="primary", use_container_width=True):
-        with st.spinner("出走表・今節成績・展示・風向き・オッズ・結果を取得してv5.0で解析中..."):
-            st.session_state["v50_single_res"] = analyze_single_race(
+    if st.button("🔍 このレースを最新オッズで分析（確定済みなら結果も表示）", type="primary", use_container_width=True):
+        with st.spinner("出走表・今節成績・展示・風向き・最新オッズを取得して解析中..."):
+            st.session_state["v53_single_seq"] = st.session_state.get("v53_single_seq", 0) + 1
+            st.session_state["v53_single_res"] = analyze_single_race(
                 eng, hd_today, sel_jcd, sel_rno, cfg_base, fetch_result=True
             )
 
-    res = st.session_state.get("v50_single_res")
+    res = st.session_state.get("v53_single_res")
     if res:
         if res.get("error"):
             st.warning(res["error"])
         else:
             inf = res["info"]
-            sig = get_race_signals(res["jcd"], inf)
             wind_tag = f"{inf['wind_dir_label']} {res['wind_speed']:.0f}m（波 {res['wave_height']:.0f}cm）"
             st.subheader(
                 f"🚤 {res['venue']} {res['rno']}R ｜ {res['race_name']}（{res['day_label']} / 締切 {res['deadline']}）"
             )
             st.caption(
-                f"🏷️ {' ｜ '.join(sig['tags'])} ｜ 🌬️ {wind_tag} ｜ 展示並び: **{inf['order_str']}** ｜ "
-                f"1号艇逃げ率 {inf['c1_nige']}% / 2コース壁 {inf['c2_nigashi']}% "
-                f"{'｜ 🔥枠崩れあり' if inf['has_move'] else ''}"
+                f"🌬️ {wind_tag} ｜ 展示並び: **{inf['order_str']}** ｜ "
+                f"AI1位 **{inf['top1_prob']*100:.1f}%** ｜ 1号艇AI勝率 **{res['p1'][0]*100:.1f}%** "
+                f"（逃げ率 {inf['c1_nige']}% / 2コース壁 {inf['c2_nigashi']}%）"
+                f"{' ｜ 🔥枠崩れあり' if inf['has_move'] else ''}"
             )
 
             render_confirmed_result_box(res)
-
-            for n_txt in sig["notes"]:
-                if n_txt.startswith("⛔") or n_txt.startswith("⚠️"):
-                    st.warning(n_txt)
-                elif n_txt.startswith("💎") or n_txt.startswith("🏆"):
-                    st.info(n_txt)
 
             if inf["has_move"] or inf["max_tilt"] >= 0.5:
                 st.warning(
@@ -2422,14 +2112,18 @@ with tab_single:
                 })
             st.dataframe(pd.DataFrame(b_rows), hide_index=True, use_container_width=True)
 
-            st.markdown("#### ✂️ 買い目カスタム（タップでON/OFF・135%超えは⚠️乖離警告表示）")
+            # サイドバーの最低点数・予算変更にも即応して自動推奨を再計算
             top15 = res["tbl"].head(15).copy().reset_index(drop=True)
-            default_sel = set(res["sp"]["picks"]["combo"].tolist()) if res["sp"] else set()
+            sp_auto, auto_rule, auto_skip_reason = select_v53_picks(top15, inf, cfg_base)
+
+            st.markdown("#### ✂️ 買い目カスタム（タップでON/OFF・135%超えは⚠️乖離警告表示）")
+            default_sel = set(sp_auto["picks"]["combo"].tolist()) if sp_auto else set()
             win_combos = (
                 {r["combo"] for r in res["result"]["results_3t"]}
                 if res.get("result") else set()
             )
-            race_uid = f"{res['hd']}_{res['jcd']}_{res['rno']}_{n_pts}_{max_item_ev}"
+            seq_id = st.session_state.get("v53_single_seq", 0)
+            race_uid = f"{res['hd']}_{res['jcd']}_{res['rno']}_{seq_id}_{min_pts}_{max_pts}"
 
             init_flag = f"init_{race_uid}"
             if not st.session_state.get(init_flag, False):
@@ -2445,7 +2139,7 @@ with tab_single:
                     if mode == "head1":
                         st.session_state[k] = (
                             r_row["combo"].startswith("1-")
-                            and ok_ev and (1.00 <= ev_v <= max_item_ev / 100.0)
+                            and ok_ev and (1.00 <= ev_v <= 1.35)
                         )
                     elif mode == "honmei5":
                         st.session_state[k] = (
@@ -2454,7 +2148,7 @@ with tab_single:
                         )
                     elif mode == "safe_ev":
                         st.session_state[k] = (
-                            ok_ev and (1.00 <= ev_v <= max_item_ev / 100.0)
+                            ok_ev and (1.00 <= ev_v <= 1.35)
                         )
                     elif mode == "clear":
                         st.session_state[k] = False
@@ -2462,7 +2156,7 @@ with tab_single:
             b1, b2, b3, b4 = st.columns(4)
             b1.button("🏆 1頭(100-135%)", key=f"btn_h1_{race_uid}", on_click=_apply_preset, args=("head1",), use_container_width=True)
             b2.button("💎 本命1〜5位", key=f"btn_hm_{race_uid}", on_click=_apply_preset, args=("honmei5",), use_container_width=True)
-            b3.button(f"🔥 100-{max_item_ev}%", key=f"btn_ev_{race_uid}", on_click=_apply_preset, args=("safe_ev",), use_container_width=True)
+            b3.button("🔥 100-135%全頭", key=f"btn_ev_{race_uid}", on_click=_apply_preset, args=("safe_ev",), use_container_width=True)
             b4.button("🧹 全解除", key=f"btn_clr_{race_uid}", on_click=_apply_preset, args=("clear",), use_container_width=True)
 
             chosen_combos = []
@@ -2470,7 +2164,7 @@ with tab_single:
                 combo = row["combo"]
                 od_txt = f"{row['odds']:.1f}倍" if pd.notna(row["odds"]) else "売切"
                 pr_txt = f"{row['prob_ai']*100:.1f}%"
-                ev_txt = format_ev_label(row["ev_ai"], cap_pct=max_item_ev)
+                ev_txt = format_ev_label(row["ev_ai"], cap_pct=135)
                 hit_mark = " 🏁【確定的中】" if combo in win_combos else ""
                 cb_label = f"{int(row['rank']):2d}位  **{combo}** ｜ {od_txt} ｜ AI {pr_txt} ｜ 期待値 {ev_txt}{hit_mark}"
                 if st.checkbox(cb_label, key=f"cb_{race_uid}_{combo}"):
@@ -2482,69 +2176,45 @@ with tab_single:
             )
 
             if not chosen_combos:
-                st.info("買いたい目にチェックを入れるか、上のワンタップボタン（🏆 1頭 / 💎 本命1〜5位）を押してください。")
+                if sp_auto is None:
+                    st.error(
+                        f"**⛔ AI自動判定：見送り（理由：{auto_skip_reason}）**\n\n"
+                        "最新オッズではv5.3勝ち筋の条件を満たしませんでした。手動で試したい場合は上の買い目にチェックを入れてください。"
+                    )
+                else:
+                    st.info("買い目が解除されています。買いたい目にチェックを入れるか、上のワンタップボタンを押してください。")
             else:
                 chosen_src = top15[top15["combo"].isin(chosen_combos)].copy()
-                plan = judge_bet_plan_v52(
-                    chosen_src, max_loss, target_ev, max_item_ev, alloc_mode, inf["top1_prob"], manual_budget
-                )
-                if plan:
-                    render_plan_banner(plan)
+                plan = describe_custom_selection(chosen_src, inf, cfg_base)
+                render_plan_banner(plan)
 
-                    if use_auto_budget and plan["rec_budget"] > 0:
-                        eff_budget = plan["rec_budget"]
-                        budget_note = f"推奨予算（{eff_budget:,}円）× {alloc_label} を自動適用中"
-                    elif plan["status"] == "skip":
-                        eff_budget = manual_budget
-                        budget_note = f"見送り推奨のため、下表は手動予算（{manual_budget:,}円）× {alloc_label} の参考配分です"
-                    else:
-                        eff_budget = manual_budget
-                        budget_note = f"手動予算（{manual_budget:,}円）× {alloc_label} を適用中（推奨額：{plan['rec_budget']:,}円）"
+                custom_sp = calc_equal_portfolio(chosen_src, budget)
+                if custom_sp:
+                    c1, c2, c3, c4 = st.columns(4)
+                    c1.metric("合算AI的中率", f"{custom_sp['hit_prob']*100:.1f}%")
+                    c2.metric(
+                        "実投資期待値",
+                        f"{custom_sp['weighted_ev']*100:.1f}%",
+                        f"期待利益 {custom_sp['exp_profit']:+,}円",
+                        delta_color="off",
+                    )
+                    c3.metric("合成オッズ", f"{custom_sp['synth_odds']:.2f}倍", f"{custom_sp['n_pts']}点買い", delta_color="off")
+                    c4.metric("投資 / 最低払戻", f"{custom_sp['invest']:,}円", f"最低 {custom_sp['min_return']:,}円")
 
-                    custom_sp = calc_portfolio(chosen_src, eff_budget, alloc_mode)
-                    if custom_sp:
-                        st.caption(f"💰 {budget_note}")
-                        if custom_sp.get("gaeshi_note"):
-                            st.caption(f"ℹ️ {custom_sp['gaeshi_note']}")
+                    if res.get("result"):
+                        ev_out = eval_bet_payout(custom_sp["picks"], res["result"])
+                        ref_note = f" ／ 返還: {'・'.join(ev_out['refund_list'])}" if ev_out["refund_list"] else ""
+                        if ev_out["is_full_refund"]:
+                            st.info(f"↺ **全点返還（±0円）**{ref_note}")
+                        elif ev_out["is_hit"]:
+                            st.success(
+                                f"🎉 **この選択で的中！** {' / '.join(ev_out['hit_list'])}{ref_note} ｜ 収支 **{ev_out['profit']:+,}円**"
+                            )
+                        else:
+                            win_str = "・".join(r["combo"] for r in res["result"]["results_3t"])
+                            st.info(
+                                f"📝 この選択は不的中（確定出目：{win_str}{ref_note} ／ 収支 **{ev_out['profit']:+,}円**）"
+                            )
 
-                        c1, c2, c3, c4 = st.columns(4)
-                        c1.metric("合算AI的中率", f"{custom_sp['hit_prob']*100:.1f}%")
-                        c2.metric(
-                            "実投資期待値",
-                            f"{custom_sp['weighted_ev']*100:.1f}%",
-                            f"期待利益 {custom_sp['exp_profit']:+,}円",
-                            delta_color="off",
-                        )
-                        c3.metric("合成オッズ", f"{custom_sp['synth_odds']:.2f}倍", f"{custom_sp['n_pts']}点買い", delta_color="off")
-                        ret_txt = (
-                            f"本線最低 {custom_sp['main_min_return']:,}円"
-                            if custom_sp["actual_mode"] == "honsen_gaeshi"
-                            else f"最低 {custom_sp['min_return']:,}円"
-                        )
-                        c4.metric("投資 / 払戻目安", f"{custom_sp['invest']:,}円", ret_txt)
-
-                        if res.get("result"):
-                            ev_out = eval_bet_payout(custom_sp["picks"], res["result"])
-                            ref_note = f" ／ 返還: {'・'.join(ev_out['refund_list'])}" if ev_out["refund_list"] else ""
-                            if ev_out["is_full_refund"]:
-                                st.info(f"↺ **全点返還（±0円）**{ref_note}")
-                            elif ev_out["is_hit"]:
-                                st.success(
-                                    f"🎉 **この選択で的中！** {' / '.join(ev_out['hit_list'])}{ref_note} ｜ 収支 **{ev_out['profit']:+,}円**"
-                                )
-                            else:
-                                win_str = "・".join(r["combo"] for r in res["result"]["results_3t"])
-                                st.info(
-                                    f"📝 この選択は不的中（確定出目：{win_str}{ref_note} ／ 収支 **{ev_out['profit']:+,}円**）"
-                                )
-
-                        cap_disp = 155 if plan["win_code"] == "honmei" else max_item_ev
-                        st.dataframe(
-                            format_picks_df(
-                                custom_sp["picks"],
-                                cap_pct=cap_disp,
-                                show_role=(custom_sp["actual_mode"] == "honsen_gaeshi"),
-                            ),
-                            hide_index=True,
-                            use_container_width=True,
-                        )
+                    cap_disp = 155 if plan["win_code"] == "honmei" else 135
+                    st.dataframe(format_picks_df(custom_sp["picks"], cap_pct=cap_disp), hide_index=True, use_container_width=True)
