@@ -139,9 +139,9 @@ def touch_multi_select(label: str, options: list, key: str):
         return list(val) if val else []
     st.caption(label)
     selected = []
-    cols = st.columns(2)
+    cols = st.columns(min(len(options), 6))
     for i, opt in enumerate(options):
-        if cols[i % 2].checkbox(opt, key=f"{key}_{i}"):
+        if cols[i % len(cols)].checkbox(opt, key=f"{key}_{i}"):
             selected.append(opt)
     return selected
 
@@ -1134,7 +1134,7 @@ def describe_custom_selection(picks_df: pd.DataFrame, info: dict, cfg: dict) -> 
     """個別分析で手動チェックした買い目の状態判定（シンプル版）"""
     valid = picks_df[picks_df["odds"].notna() & (picks_df["odds"] > 0)].copy()
     if len(valid) == 0:
-        return {"status": "skip", "win_code": "none", "badge": "⛔ 買い目なし", "detail": "", "warns": []}
+        return {"status": "skip", "win_code": "none", "badge": "⛔ 買い目なし（売切のみ）", "detail": "", "warns": []}
 
     top1_prob = float(info["top1_prob"])
     min_pts = int(cfg.get("min_pts", 3))
@@ -1142,6 +1142,7 @@ def describe_custom_selection(picks_df: pd.DataFrame, info: dict, cfg: dict) -> 
     n_pts = len(valid)
     all_head1 = bool(valid["combo"].str.startswith("1-").all())
     all_top5 = bool((valid["rank"] <= 5).all())
+    all_top15 = bool((valid["rank"] <= 15).all())
     min_ev = float(valid["ev_ai"].min()) * 100.0
     max_ev = float(valid["ev_ai"].max()) * 100.0
 
@@ -1150,7 +1151,7 @@ def describe_custom_selection(picks_df: pd.DataFrame, info: dict, cfg: dict) -> 
         and (min_ev >= 99.99) and (max_ev <= 155.01)
     )
     is_head1_match = (
-        top1_prob >= 0.05 and all_head1 and n_pts >= min_pts and hp >= 0.15
+        top1_prob >= 0.05 and all_head1 and all_top15 and n_pts >= min_pts and hp >= 0.15
         and (min_ev >= 99.99) and (max_ev <= 135.01)
     )
 
@@ -1186,8 +1187,9 @@ def describe_custom_selection(picks_df: pd.DataFrame, info: dict, cfg: dict) -> 
             "warns": warns,
         }
 
-    # ルール外カスタム時の理由を簡潔に提示
     gaps = []
+    if not all_top15:
+        gaps.append("AI16位以下の目を含む")
     if n_pts < min_pts:
         gaps.append(f"点数 {n_pts}点（推奨 {min_pts}点以上）")
     if not all_head1 and not (top1_prob >= 0.16 and all_top5):
@@ -1201,7 +1203,7 @@ def describe_custom_selection(picks_df: pd.DataFrame, info: dict, cfg: dict) -> 
         "status": "caution",
         "win_code": "custom",
         "badge": f"🎯 カスタム選択（v5.3標準ルール外・{n_pts}点）",
-        "detail": "標準ルールとの違い：" + (" / ".join(gaps) if gaps else "上限乖離あり") + "。展示気配に納得感があるときのみ参戦してください。",
+        "detail": "標準ルールとの違い：" + (" / ".join(gaps) if gaps else "上限乖離あり") + "。展示気配に納得感があるときや遊び買い用としてご確認ください。",
         "warns": warns,
     }
 
@@ -1317,7 +1319,6 @@ def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
         b_s = ",".join(str(b) for b in info["form_gap_boats"])
         tags.append(f"🔥今節ズレ({b_s}号)")
 
-    # 会場ランクなしのシンプルなタイムスケジュール掲載判定（grade_rank <= 1 がメイン時刻表）
     if is_chaos:
         grade = "× 超混戦"
         grade_rank = 3
@@ -2047,7 +2048,7 @@ with tab_scan:
                         st.write(" ／ ".join(filtered_list))
 
 # ==============================================================================
-# タブ3：🔍 個別分析＆買い目カスタム（最新オッズ再読込で見送り理由も明記）
+# タブ3：🔍 個別分析＆買い目カスタム（16位以下の任意買い目追加に対応）
 # ==============================================================================
 with tab_single:
     if today_venues:
@@ -2112,8 +2113,9 @@ with tab_single:
                 })
             st.dataframe(pd.DataFrame(b_rows), hide_index=True, use_container_width=True)
 
-            # サイドバーの最低点数・予算変更にも即応して自動推奨を再計算
-            top15 = res["tbl"].head(15).copy().reset_index(drop=True)
+            all_tbl = res["tbl"]
+            top15 = all_tbl.head(15).copy().reset_index(drop=True)
+            top15_set = set(top15["combo"].tolist())
             sp_auto, auto_rule, auto_skip_reason = select_v53_picks(top15, inf, cfg_base)
 
             st.markdown("#### ✂️ 買い目カスタム（タップでON/OFF・135%超えは⚠️乖離警告表示）")
@@ -2124,6 +2126,9 @@ with tab_single:
             )
             seq_id = st.session_state.get("v53_single_seq", 0)
             race_uid = f"{res['hd']}_{res['jcd']}_{res['rno']}_{seq_id}_{min_pts}_{max_pts}"
+            extra_key = f"extra_{race_uid}"
+            if extra_key not in st.session_state:
+                st.session_state[extra_key] = []
 
             init_flag = f"init_{race_uid}"
             if not st.session_state.get(init_flag, False):
@@ -2152,6 +2157,21 @@ with tab_single:
                         )
                     elif mode == "clear":
                         st.session_state[k] = False
+                for ec in st.session_state.get(extra_key, []):
+                    st.session_state[f"cb_{race_uid}_{ec}"] = False
+
+            def _add_extra_combos(combos_to_add: list):
+                cur = list(st.session_state.get(extra_key, []))
+                for c in combos_to_add:
+                    if c not in top15_set and c not in cur:
+                        cur.append(c)
+                    st.session_state[f"cb_{race_uid}_{c}"] = True
+                st.session_state[extra_key] = cur
+
+            def _clear_extra_list():
+                for ec in st.session_state.get(extra_key, []):
+                    st.session_state[f"cb_{race_uid}_{ec}"] = False
+                st.session_state[extra_key] = []
 
             b1, b2, b3, b4 = st.columns(4)
             b1.button("🏆 1頭(100-135%)", key=f"btn_h1_{race_uid}", on_click=_apply_preset, args=("head1",), use_container_width=True)
@@ -2170,6 +2190,63 @@ with tab_single:
                 if st.checkbox(cb_label, key=f"cb_{race_uid}_{combo}"):
                     chosen_combos.append(combo)
 
+            # 手動追加された16位以下の買い目をチェックボックス表示
+            extra_list = [c for c in st.session_state.get(extra_key, []) if c not in top15_set]
+            if extra_list:
+                st.caption("➕ 手動追加した買い目（AI16位以下）")
+                extra_rows = all_tbl[all_tbl["combo"].isin(extra_list)].sort_values("rank")
+                for _, row in extra_rows.iterrows():
+                    combo = row["combo"]
+                    od_txt = f"{row['odds']:.1f}倍" if pd.notna(row["odds"]) else "売切"
+                    pr_txt = f"{row['prob_ai']*100:.2f}%"
+                    ev_txt = format_ev_label(row["ev_ai"], cap_pct=135)
+                    hit_mark = " 🏁【確定的中】" if combo in win_combos else ""
+                    cb_label = f"{int(row['rank']):3d}位  **{combo}** ｜ {od_txt} ｜ AI {pr_txt} ｜ 期待値 {ev_txt}{hit_mark}"
+                    if st.checkbox(cb_label, key=f"cb_{race_uid}_{combo}"):
+                        chosen_combos.append(combo)
+
+            # 16位以下の任意買い目を追加するノーキーパッドピッカー
+            with st.expander("➕ 16位以下の買い目を追加（遊び・カスタム用）"):
+                st.caption("1着・2着・3着をタップして選ぶと、1点でも複数点（フォーメーション）でもチェック欄へ追加できます。")
+                boat_opts = ["1", "2", "3", "4", "5", "6"]
+                p1_sel = sorted(touch_multi_select("1着", boat_opts, key=f"add_p1_{race_uid}"))
+                p2_sel = sorted(touch_multi_select("2着", boat_opts, key=f"add_p2_{race_uid}"))
+                p3_sel = sorted(touch_multi_select("3着", boat_opts, key=f"add_p3_{race_uid}"))
+
+                cand_combos = [
+                    f"{a}-{b}-{c}"
+                    for a in p1_sel for b in p2_sel for c in p3_sel
+                    if a != b and b != c and a != c
+                ]
+
+                if cand_combos:
+                    cand_df = all_tbl[all_tbl["combo"].isin(cand_combos)].sort_values("rank")
+                    prev_parts = []
+                    for _, r_c in cand_df.head(8).iterrows():
+                        od_s = f"{r_c['odds']:.1f}倍" if pd.notna(r_c["odds"]) else "売切"
+                        ev_s = f"{int(round(r_c['ev_ai']*100))}%" if pd.notna(r_c["ev_ai"]) else "-"
+                        prev_parts.append(f"**{r_c['combo']}**({int(r_c['rank'])}位・{od_s}・EV{ev_s})")
+                    more_txt = f" ほか{len(cand_df)-8}点" if len(cand_df) > 8 else ""
+                    st.caption(f"追加候補（{len(cand_combos)}点）：" + " ／ ".join(prev_parts) + more_txt)
+
+                col_add1, col_add2 = st.columns([3, 1])
+                col_add1.button(
+                    f"➕ チェック欄に追加（{len(cand_combos)}点）",
+                    key=f"btn_add_{race_uid}",
+                    type="primary",
+                    disabled=(len(cand_combos) == 0),
+                    on_click=_add_extra_combos,
+                    args=(cand_combos,),
+                    use_container_width=True,
+                )
+                col_add2.button(
+                    "🗑️ 追加を消去",
+                    key=f"btn_clr_ex_{race_uid}",
+                    disabled=(len(extra_list) == 0),
+                    on_click=_clear_extra_list,
+                    use_container_width=True,
+                )
+
             st.divider()
             st.markdown(
                 f"#### 📍 最終買い目： **{res['venue']} {res['rno']}R**（{res['race_name']} / 締切 {res['deadline']}）"
@@ -2179,12 +2256,12 @@ with tab_single:
                 if sp_auto is None:
                     st.error(
                         f"**⛔ AI自動判定：見送り（理由：{auto_skip_reason}）**\n\n"
-                        "最新オッズではv5.3勝ち筋の条件を満たしませんでした。手動で試したい場合は上の買い目にチェックを入れてください。"
+                        "最新オッズではv5.3勝ち筋の条件を満たしませんでした。手動で試したい場合は上の買い目にチェックを入れるか、16位以下から追加してください。"
                     )
                 else:
                     st.info("買い目が解除されています。買いたい目にチェックを入れるか、上のワンタップボタンを押してください。")
             else:
-                chosen_src = top15[top15["combo"].isin(chosen_combos)].copy()
+                chosen_src = all_tbl[all_tbl["combo"].isin(chosen_combos)].copy()
                 plan = describe_custom_selection(chosen_src, inf, cfg_base)
                 render_plan_banner(plan)
 
