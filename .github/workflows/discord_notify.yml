@@ -1,10 +1,6 @@
 name: Kyotei AI Discord Notifier
 
 on:
-  schedule:
-    # 日本時間 08:00〜23:00 のあいだ5分おきに自動巡回（UTC 23:00〜14:00）
-    - cron: '*/5 0-13,23 * * *'
-    - cron: '0 14 * * *'
   workflow_dispatch:
     inputs:
       test_mode:
