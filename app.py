@@ -47,7 +47,7 @@ st.markdown(
 
 JST = timezone(timedelta(hours=9))
 BUNDLE_PATH = "kyotei_v50_bundle.json.gz"
-STORE_SCHEMA_VER = "v53_simple_v1"
+STORE_SCHEMA_VER = "v53_simple_v2"
 
 JCD_NAMES = {
     1: "桐生", 2: "戸田", 3: "江戸川", 4: "平和島", 5: "多摩川", 6: "浜名湖",
@@ -1359,8 +1359,8 @@ def fetch_morning_base_one(eng, hd: str, jcd: int, rno: int, dl_str: str):
 
 
 def fetch_confirmed_diff_one(eng, hd: str, base_rec: dict):
-    """ボタン②用：締切済・未精査レースのみ確定結果→展示→確定オッズを取得し、本番Top15を算出"""
-    jcd, rno, rl = base_rec["jcd"], base_rec["rno"], base_rec["rl"]
+    """ボタン②用：締切済・未精査レースのみ確定結果→最新出走表→展示→確定オッズを取得し、本番Top15を算出"""
+    jcd, rno = base_rec["jcd"], base_rec["rno"]
     key = base_rec["key"]
 
     res_data = fetch_raceresult(hd, jcd, rno)
@@ -1371,6 +1371,12 @@ def fetch_confirmed_diff_one(eng, hd: str, base_rec: dict):
             "result_str": "結果待ち",
             "judge_str": "締切済(結果待ち)",
         }
+
+    # 当日の前半レース着順を反映するため、最新の出走表を取り直す（失敗時のみ朝イチを使用）
+    try:
+        rl = fetch_racelist(hd, jcd, rno)
+    except Exception:
+        rl = base_rec["rl"]
 
     res_parts = [f"{r['combo']} ({r['payout']:,}円)" for r in res_data["results_3t"]]
     ref_suffix = f" [返還:{','.join(res_data['refund_boats'])}]" if res_data.get("refund_boats") else ""
