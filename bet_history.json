@@ -1,0 +1,48 @@
+{
+  "records": [
+    {
+      "key": "20261210_17_05",
+      "hd": "20261210",
+      "date": "2026-12-10",
+      "jcd": 17,
+      "venue": "宮島",
+      "rno": 5,
+      "deadline": "12:18",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-10 12:11",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 5900,
+          "odds": 9.4,
+          "prob_ai": 0.1064,
+          "ev_ai": 1.0
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 2700,
+          "odds": 20.9,
+          "prob_ai": 0.049,
+          "ev_ai": 1.023
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 1400,
+          "odds": 41.9,
+          "prob_ai": 0.0322,
+          "ev_ai": 1.348
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    }
+  ]
+}
