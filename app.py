@@ -590,9 +590,7 @@ def fetch_raceresult(hd: str, jcd: int, rno: int):
         "kimarite": kimarite,
         "refund_boats": refund_boats,
     }
-
-
-# ==============================================================================
+    # ==============================================================================
 # v5.0 推論エンジン（学習モデルと完全一致）
 # ==============================================================================
 def predict_v50(eng, jcd: int, rno: int, rl: dict, bf: dict):
@@ -1083,7 +1081,7 @@ def select_v53_picks(top15: pd.DataFrame, info: dict, cfg: dict):
     rule_mode = cfg.get("rule_mode", "auto")
     min_pts = int(cfg.get("min_pts", 3))
     max_pts = int(cfg.get("max_pts", 8))
-    budget = int(cfg.get("budget", 1000))
+    budget = int(cfg.get("budget", 10000))
 
     reasons = []
 
@@ -1372,7 +1370,6 @@ def fetch_confirmed_diff_one(eng, hd: str, base_rec: dict):
             "judge_str": "締切済(結果待ち)",
         }
 
-    # 当日の前半レース着順を反映するため、最新の出走表を取り直す（失敗時のみ朝イチを使用）
     try:
         rl = fetch_racelist(hd, jcd, rno)
     except Exception:
@@ -1458,7 +1455,7 @@ def build_morning_dataframe(m_venues: list, hd: str, now_hm: int, morning_cfg: d
                     bet_profit = ev_out["profit"]
                     is_hit = ev_out["is_hit"]
                     rec_picks_str = ", ".join(
-                        f"{r['combo']}({int(r['bet'])}円)" for _, r in sp_fin["picks"].iterrows()
+                        f"{r['combo']}({int(r['bet']):,}円)" for _, r in sp_fin["picks"].iterrows()
                     )
 
                     if ev_out["is_full_refund"]:
@@ -1631,9 +1628,7 @@ def render_race_card(res: dict, cfg: dict):
             f"1号艇AI勝率 **{res['p1'][0]*100:.1f}%**"
         )
         st.dataframe(format_picks_df(sp["picks"], cap_pct=cap_disp), hide_index=True, use_container_width=True)
-
-
-# ==============================================================================
+        # ==============================================================================
 # メイン画面
 # ==============================================================================
 eng = load_v50_bundle()
@@ -1662,7 +1657,7 @@ st.caption(
 
 with st.sidebar:
     st.header("⚙️ シンプル設定")
-    budget = st.slider("1レース一律予算（円・均等払戻）", min_value=500, max_value=20000, value=1000, step=500)
+    budget = st.slider("1レース一律予算（円・均等払戻）", min_value=500, max_value=20000, value=10000, step=500)
     min_pts_label = touch_single_select(
         "最低点数フィルタ",
         ["3点以上（案C推奨）", "1点以上（案A）"],
@@ -1699,10 +1694,11 @@ cfg_base = {
     "rule_mode": "auto",
 }
 
-tab_morning, tab_scan, tab_single = st.tabs([
+tab_morning, tab_scan, tab_single, tab_history = st.tabs([
     "☀️ 朝イチ時刻表＆答え合わせ",
     "🚀 直前スキャン",
     "🔍 個別分析＆カスタム",
+    "📈 累計戦績",
 ])
 
 # ==============================================================================
@@ -2301,3 +2297,120 @@ with tab_single:
 
                     cap_disp = 155 if plan["win_code"] == "honmei" else 135
                     st.dataframe(format_picks_df(custom_sp["picks"], cap_pct=cap_disp), hide_index=True, use_container_width=True)
+
+# ==============================================================================
+# タブ4：📈 累計戦績（Discord自動通知の累積記録・日別＆累計損益）
+# ==============================================================================
+with tab_history:
+    st.write(
+        "Discord通知で実際に発報された推奨レースを自動記録し、レース確定後の払戻・返還を自動集計した**実戦ベースの日別・累計戦績**です。"
+    )
+
+    history_path = "bet_history.json"
+    hist_records = []
+    if os.path.exists(history_path):
+        try:
+            with open(history_path, "r", encoding="utf-8") as f:
+                h_raw = json.load(f)
+            hist_records = h_raw.get("records", []) if isinstance(h_raw, dict) else (h_raw if isinstance(h_raw, list) else [])
+        except Exception as e:
+            st.error(f"履歴ファイルの読み込みに失敗しました: {e}")
+
+    if not hist_records:
+        st.info("まだ蓄積データがありません。この設定を反映後、次のDiscord推奨通知が飛ぶと自動で記録・集計が始まります。")
+    else:
+        hdf = pd.DataFrame(hist_records)
+        settled_df = hdf[hdf["status"] == "settled"].copy()
+        pending_df = hdf[hdf["status"] != "settled"].copy()
+
+        # 累計サマリー
+        n_settled = len(settled_df)
+        n_pending = len(pending_df)
+        tot_inv = int(settled_df["invest"].sum()) if n_settled > 0 else 0
+        tot_pay = int(settled_df["total_pay"].sum()) if n_settled > 0 else 0
+        tot_prof = tot_pay - tot_inv
+        tot_roi = (tot_pay / tot_inv * 100.0) if tot_inv > 0 else 0.0
+        n_plus = int((settled_df["outcome"] == "plus").sum()) if n_settled > 0 else 0
+        n_even = int((settled_df["outcome"] == "even_or_loss_hit").sum()) if n_settled > 0 else 0
+        n_ref = int((settled_df["outcome"] == "refund").sum()) if n_settled > 0 else 0
+        n_miss = int((settled_df["outcome"] == "miss").sum()) if n_settled > 0 else 0
+
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("累計参戦（確定）", f"{n_settled}R", f"結果待ち {n_pending}R" if n_pending > 0 else "全件確定", delta_color="off")
+        c2.metric("累計投資 → 払戻", f"{tot_inv:,}円", f"払戻 {tot_pay:,}円", delta_color="off")
+        c3.metric("累計損益", f"{tot_prof:+,}円", f"◎増{n_plus} / ○{n_even} / ↺{n_ref} / ✕{n_miss}", delta_color="off")
+        c4.metric("累計回収率", f"{tot_roi:.1f}%", f"{len(settled_df['date'].unique()) if n_settled > 0 else 0}日分", delta_color="off")
+
+        if n_settled > 0:
+            # 日別集計（昇順で累計を計算してから降順表示）
+            daily = (
+                settled_df.groupby("date", as_index=False)
+                .agg(
+                    races=("key", "count"),
+                    plus_cnt=("outcome", lambda s: int((s == "plus").sum())),
+                    hit_cnt=("outcome", lambda s: int(s.isin(["plus", "even_or_loss_hit"]).sum())),
+                    ref_cnt=("outcome", lambda s: int((s == "refund").sum())),
+                    invest=("invest", "sum"),
+                    total_pay=("total_pay", "sum"),
+                    profit=("profit", "sum"),
+                )
+                .sort_values("date")
+                .reset_index(drop=True)
+            )
+            daily["cum_profit"] = daily["profit"].cumsum()
+            daily["roi"] = (daily["total_pay"] / daily["invest"].replace(0, np.nan) * 100.0).fillna(0.0)
+
+            if len(daily) >= 2:
+                st.markdown("#### 📈 累計損益の推移")
+                chart_df = daily.set_index("date")[["cum_profit"]].rename(columns={"cum_profit": "累計損益(円)"})
+                st.line_chart(chart_df)
+
+            st.markdown(f"#### 📅 日別収支一覧（{len(daily)}日分）")
+            daily_disp = daily.sort_values("date", ascending=False).copy()
+            daily_disp["参戦"] = daily_disp["races"].astype(str) + "R"
+            daily_disp["的中(増)"] = daily_disp.apply(lambda r: f"{r['hit_cnt']}R (増{r['plus_cnt']})", axis=1)
+            daily_disp["全返還"] = daily_disp["ref_cnt"].astype(str) + "R"
+            daily_disp["投資額"] = daily_disp["invest"].map(lambda x: f"{int(x):,}円")
+            daily_disp["払戻額"] = daily_disp["total_pay"].map(lambda x: f"{int(x):,}円")
+            daily_disp["日別損益"] = daily_disp["profit"].map(lambda x: f"{int(x):+,}円")
+            daily_disp["回収率"] = daily_disp["roi"].map(lambda x: f"{x:.1f}%")
+            daily_disp["累計損益"] = daily_disp["cum_profit"].map(lambda x: f"{int(x):+,}円")
+            st.dataframe(
+                daily_disp[["date", "参戦", "的中(増)", "全返還", "投資額", "払戻額", "日別損益", "回収率", "累計損益"]].rename(columns={"date": "日付"}),
+                hide_index=True,
+                use_container_width=True,
+            )
+
+        # 全レース履歴明細
+        st.markdown(f"#### 🧾 推奨レース履歴明細（全 {len(hdf)}R・新しい順）")
+        detail = hdf.sort_values(["hd", "deadline", "jcd", "rno"], ascending=[False, False, True, True]).copy()
+
+        def _fmt_judge(r):
+            if r["status"] != "settled":
+                return "⏳ 結果待ち"
+            oc = r["outcome"]
+            pf = int(r["profit"])
+            if oc == "refund":
+                return "↺ 全返還(±0円)"
+            if oc == "plus":
+                return f"◎ 増({pf:+,}円)"
+            if oc == "even_or_loss_hit":
+                return f"○ 元返/損({pf:+,}円)"
+            return f"✕ 負({pf:+,}円)"
+
+        detail["R"] = detail["rno"].astype(str) + "R"
+        detail["買い目(通知時)"] = detail["picks"].apply(
+            lambda ps: ", ".join(f"{p['combo']}({int(p['bet']):,}円)" for p in ps) if isinstance(ps, list) else "-"
+        )
+        detail["確定結果"] = detail["result_str"].replace("", "結果待ち")
+        detail["収支判定"] = detail.apply(_fmt_judge, axis=1)
+        detail["投資"] = detail["invest"].map(lambda x: f"{int(x):,}円")
+        detail["払戻"] = detail.apply(lambda r: f"{int(r['total_pay']):,}円" if r["status"] == "settled" else "-", axis=1)
+
+        st.dataframe(
+            detail[["date", "deadline", "venue", "R", "rule_label", "確定結果", "収支判定", "投資", "払戻", "買い目(通知時)"]].rename(
+                columns={"date": "日付", "deadline": "締切", "venue": "場名", "rule_label": "勝ち筋"}
+            ),
+            hide_index=True,
+            use_container_width=True,
+        )
