@@ -109,6 +109,101 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261210_05_06",
+      "hd": "20261210",
+      "date": "2026-12-10",
+      "jcd": 5,
+      "venue": "多摩川",
+      "rno": 6,
+      "deadline": "12:47",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-10 12:41",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 7300,
+          "odds": 8.1,
+          "prob_ai": 0.1424,
+          "ev_ai": 1.154
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1500,
+          "odds": 38.9,
+          "prob_ai": 0.0324,
+          "ev_ai": 1.259
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 1200,
+          "odds": 52.3,
+          "prob_ai": 0.0203,
+          "ev_ai": 1.06
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261210_13_06",
+      "hd": "20261210",
+      "date": "2026-12-10",
+      "jcd": 13,
+      "venue": "尼崎",
+      "rno": 6,
+      "deadline": "12:51",
+      "race_name": "昼どきピンクル",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-10 12:41",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-4",
+          "bet": 5000,
+          "odds": 7.4,
+          "prob_ai": 0.1411,
+          "ev_ai": 1.044
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2100,
+          "odds": 17.5,
+          "prob_ai": 0.0735,
+          "ev_ai": 1.286
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1700,
+          "odds": 22.9,
+          "prob_ai": 0.0441,
+          "ev_ai": 1.01
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 1200,
+          "odds": 33.3,
+          "prob_ai": 0.0353,
+          "ev_ai": 1.177
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
