@@ -652,6 +652,64 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261210_05_12",
+      "hd": "20261210",
+      "date": "2026-12-10",
+      "jcd": 5,
+      "venue": "多摩川",
+      "rno": 12,
+      "deadline": "15:44",
+      "race_name": "記者選抜戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-10 15:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-4",
+          "bet": 3300,
+          "odds": 13.9,
+          "prob_ai": 0.0738,
+          "ev_ai": 1.026
+        },
+        {
+          "combo": "1-2-3",
+          "bet": 2200,
+          "odds": 20.9,
+          "prob_ai": 0.051,
+          "ev_ai": 1.067
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1900,
+          "odds": 24.3,
+          "prob_ai": 0.0497,
+          "ev_ai": 1.207
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1700,
+          "odds": 27.4,
+          "prob_ai": 0.0491,
+          "ev_ai": 1.346
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 900,
+          "odds": 52.8,
+          "prob_ai": 0.0239,
+          "ev_ai": 1.263
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
