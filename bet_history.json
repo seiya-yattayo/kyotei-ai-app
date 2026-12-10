@@ -1031,6 +1031,64 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261210_07_11",
+      "hd": "20261210",
+      "date": "2026-12-10",
+      "jcd": 7,
+      "venue": "蒲郡",
+      "rno": 11,
+      "deadline": "20:16",
+      "race_name": "準優勝戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-10 20:11",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 3600,
+          "odds": 20.2,
+          "prob_ai": 0.0637,
+          "ev_ai": 1.286
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1700,
+          "odds": 43.1,
+          "prob_ai": 0.0305,
+          "ev_ai": 1.313
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1600,
+          "odds": 44.3,
+          "prob_ai": 0.0298,
+          "ev_ai": 1.319
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 2000,
+          "odds": 37.1,
+          "prob_ai": 0.0286,
+          "ev_ai": 1.06
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1100,
+          "odds": 67.2,
+          "prob_ai": 0.0178,
+          "ev_ai": 1.194
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
