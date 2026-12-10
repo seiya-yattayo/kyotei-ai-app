@@ -19,8 +19,9 @@ warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 JST = timezone(timedelta(hours=9))
 BUNDLE_PATH = "kyotei_v50_bundle.json.gz"
 STATE_PATH = "notified_state.json"
+HISTORY_PATH = "bet_history.json"
 
-BUDGET = int(os.environ.get("BUDGET", "1000"))
+BUDGET = int(os.environ.get("BUDGET", "10000"))
 MIN_PTS = int(os.environ.get("MIN_PTS", "3"))
 MAX_PTS = int(os.environ.get("MAX_PTS", "8"))
 MIN_DIFF_MIN = int(os.environ.get("MIN_DIFF_MIN", "2"))
@@ -367,6 +368,68 @@ def fetch_odds3t(hd: str, jcd: int, rno: int):
     return odds
 
 
+def fetch_raceresult(hd: str, jcd: int, rno: int):
+    url = f"https://www.boatrace.jp/owpc/pc/race/raceresult?rno={rno}&jcd={jcd:02d}&hd={hd}"
+    try:
+        soup = _get_soup(url, timeout=10, retries=1)
+    except Exception:
+        return None
+
+    if "データがありません" in soup.get_text(" ", strip=True):
+        return None
+
+    results_3t = []
+    for tb in soup.find_all("tbody"):
+        trs = tb.find_all("tr")
+        if not trs:
+            continue
+        first_tds = trs[0].find_all("td")
+        if not first_tds:
+            continue
+        if unicodedata.normalize("NFKC", first_tds[0].get_text(strip=True)) != "3連単":
+            continue
+
+        for tr in trs:
+            rows_num = tr.select("div.numberSet1_row")
+            pay_els = tr.select("span.is-payout1")
+            for idx_r, r_el in enumerate(rows_num):
+                nums = [
+                    unicodedata.normalize("NFKC", s.get_text(strip=True))
+                    for s in r_el.select("span.numberSet1_number")
+                ]
+                nums = [n for n in nums if re.match(r"^[1-6]$", n)]
+                if len(nums) != 3:
+                    continue
+                combo = f"{nums[0]}-{nums[1]}-{nums[2]}"
+                pay = 0
+                if idx_r < len(pay_els):
+                    p_str = unicodedata.normalize("NFKC", pay_els[idx_r].get_text(strip=True))
+                    m_p = re.search(r"(\d[\d,]*)", p_str)
+                    if m_p:
+                        pay = int(m_p.group(1).replace(",", ""))
+                if pay > 0:
+                    results_3t.append({"combo": combo, "payout": pay})
+        if results_3t:
+            break
+
+    if not results_3t:
+        return None
+
+    refund_boats = []
+    for table in soup.find_all("table"):
+        if "返還" in table.get_text(" ", strip=True):
+            tb = table.find("tbody")
+            if tb:
+                for sp in tb.select("span.numberSet1_number"):
+                    d = unicodedata.normalize("NFKC", sp.get_text(strip=True))
+                    if re.match(r"^[1-6]$", d) and d not in refund_boats:
+                        refund_boats.append(d)
+            if refund_boats:
+                break
+
+    return {"results_3t": results_3t, "refund_boats": refund_boats}
+
+
 def predict_v50(eng, jcd: int, rno: int, rl: dict, bf: dict):
     ws = float(bf["wind_speed"])
     wn = int(bf.get("wind_num", 17))
@@ -665,10 +728,6 @@ def calc_equal_portfolio(picks_df: pd.DataFrame, budget: int):
 
 
 def select_v53_picks(top15: pd.DataFrame, info: dict):
-    """
-    返り値: (sp or None, matched_rule, skip_reason)
-    app.py と完全一致の判定＋検証用の見送り理由・惜しかった候補を返す
-    """
     valid15 = top15[top15["odds"].notna() & (top15["odds"] > 0)].copy()
     if len(valid15) == 0:
         return None, "none", "オッズ未取得"
@@ -680,7 +739,6 @@ def select_v53_picks(top15: pd.DataFrame, info: dict):
     reasons = []
     near_cands = []
 
-    # ルール1: 本命戦
     if top1_prob >= 0.16:
         cand_h = valid15[(valid15["rank"] <= 5) & (valid15["ev_ai"] >= 1.00) & (valid15["ev_ai"] <= 1.55)]
         hp_h = float(cand_h["prob_ai"].sum())
@@ -695,7 +753,6 @@ def select_v53_picks(top15: pd.DataFrame, info: dict):
             reasons.append(f"本命合算{hp_h*100:.1f}%不足")
             near_cands = [f"{r['combo']}(EV{int(round(r['ev_ai']*100))}%)" for _, r in cand_h.iterrows()]
 
-    # ルール2: 1号艇頭
     cand_1 = valid15[
         valid15["combo"].str.startswith("1-")
         & (valid15["ev_ai"] >= 1.00)
@@ -722,6 +779,124 @@ def select_v53_picks(top15: pd.DataFrame, info: dict):
     if near_cands:
         reason_str += f" | 候補: {', '.join(near_cands)}"
     return None, "none", reason_str
+
+
+def eval_picks_list_payout(picks_list: list, res_data: dict) -> dict:
+    refund_set = set(res_data.get("refund_boats", []))
+    win_map = {r["combo"]: int(r["payout"]) for r in res_data.get("results_3t", [])}
+
+    invest = sum(int(p["bet"]) for p in picks_list)
+    hit_pay = 0
+    refund_amt = 0
+
+    for p in picks_list:
+        combo = str(p["combo"])
+        bet_amt = int(p["bet"])
+        if refund_set and any(b in refund_set for b in combo.split("-")):
+            refund_amt += bet_amt
+        elif combo in win_map:
+            hit_pay += int(round((bet_amt / 100.0) * win_map[combo]))
+
+    total_pay = hit_pay + refund_amt
+    profit = total_pay - invest
+    if hit_pay == 0 and refund_amt > 0 and refund_amt == invest:
+        outcome = "refund"
+    elif hit_pay > 0 and profit > 0:
+        outcome = "plus"
+    elif hit_pay > 0:
+        outcome = "even_or_loss_hit"
+    else:
+        outcome = "miss"
+
+    return {
+        "invest": invest,
+        "hit_pay": hit_pay,
+        "refund_amt": refund_amt,
+        "total_pay": total_pay,
+        "profit": profit,
+        "outcome": outcome,
+    }
+
+
+def load_history() -> list:
+    if not os.path.exists(HISTORY_PATH):
+        return []
+    try:
+        with open(HISTORY_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and isinstance(data.get("records"), list):
+            return data["records"]
+        if isinstance(data, list):
+            return data
+    except Exception:
+        pass
+    return []
+
+
+def save_history(records: list):
+    records.sort(key=lambda r: (r.get("hd", ""), r.get("deadline", "99:99"), r.get("jcd", 0), r.get("rno", 0)))
+    with open(HISTORY_PATH, "w", encoding="utf-8") as f:
+        json.dump({"records": records}, f, ensure_ascii=False, indent=2)
+    gh_env = os.environ.get("GITHUB_ENV")
+    if gh_env:
+        with open(gh_env, "a", encoding="utf-8") as f:
+            f.write("HISTORY_UPDATED=true\n")
+
+
+def settle_pending_history(records: list, now_jst: datetime) -> bool:
+    """締切を過ぎた未確定レコードの結果を取得して損益を確定する"""
+    hd_today = now_jst.strftime("%Y%m%d")
+    now_hm = now_jst.hour * 60 + now_jst.minute
+    updated = False
+
+    for rec in records:
+        if rec.get("status") == "settled":
+            continue
+        r_hd = str(rec.get("hd", ""))
+        if not r_hd:
+            continue
+
+        # 3日以上前の中止レース等は無駄な通信を避ける
+        try:
+            rec_date = datetime.strptime(r_hd, "%Y%m%d").date()
+            if (now_jst.date() - rec_date).days > 3:
+                continue
+        except Exception:
+            continue
+
+        # 当日分は締切3分経過後から確認
+        if r_hd == hd_today:
+            try:
+                hh, mm = map(int, str(rec.get("deadline", "99:99")).split(":"))
+                if now_hm < hh * 60 + mm + 3:
+                    continue
+            except Exception:
+                continue
+
+        res_data = fetch_raceresult(r_hd, int(rec["jcd"]), int(rec["rno"]))
+        if not res_data or not res_data.get("results_3t"):
+            continue
+
+        res_parts = [f"{r['combo']} ({r['payout']:,}円)" for r in res_data["results_3t"]]
+        ref_suffix = f" [返還:{','.join(res_data['refund_boats'])}]" if res_data.get("refund_boats") else ""
+        ev_out = eval_picks_list_payout(rec.get("picks", []), res_data)
+
+        rec["status"] = "settled"
+        rec["result_str"] = " / ".join(res_parts) + ref_suffix
+        rec["invest"] = ev_out["invest"]
+        rec["hit_pay"] = ev_out["hit_pay"]
+        rec["refund_amt"] = ev_out["refund_amt"]
+        rec["total_pay"] = ev_out["total_pay"]
+        rec["profit"] = ev_out["profit"]
+        rec["outcome"] = ev_out["outcome"]
+        rec["settled_at"] = now_jst.strftime("%Y-%m-%d %H:%M")
+        updated = True
+        print(
+            f"[確定] {rec['date']} {rec['venue']} {rec['rno']}R: "
+            f"{rec['result_str']} → 損益 {rec['profit']:+,}円"
+        )
+
+    return updated
 
 
 def send_discord_payload(payload: dict):
@@ -866,10 +1041,17 @@ def main():
         print("テスト通知を送信しました。")
         return
 
-    notified = load_state(hd)
+    # 1. 過去の未確定レース結果を自動採点して履歴更新
+    history = load_history()
+    history_updated = settle_pending_history(history, now_jst)
+    existing_keys = {r.get("key") for r in history}
+
+    notified = load_state(hd) | {k for k in existing_keys if str(k).startswith(f"{hd}_")}
     venues = fetch_today_venues(hd)
     if not venues:
         print("本日の開催場がありません。")
+        if history_updated:
+            save_history(history)
         return
 
     targets = []
@@ -892,49 +1074,87 @@ def main():
 
     targets.sort()
     print(f"開催場: {len(venues)}場 ／ 締切{MIN_DIFF_MIN}〜{MAX_DIFF_MIN}分前の未通知対象: {len(targets)}件")
-    if not targets:
-        return
 
-    eng = load_v50_bundle()
-    results = []
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        futs = [
-            ex.submit(analyze_target, eng, hd, jcd, rno, hm, diff)
-            for diff, jcd, rno, hm in targets
-        ]
-        for fut in as_completed(futs):
-            results.append(fut.result())
-
-    # 締切が近い順に並べてログ出力＆通知
-    results.sort(key=lambda r: (r["diff_min"], r["jcd"], r["rno"]))
     sent_cnt = 0
-    for res in results:
-        venue = JCD_NAMES.get(res["jcd"], str(res["jcd"]))
-        head = f"{venue} {res['rno']}R (締切{res['dl_str']} / 残り{res['diff_min']}分)"
+    if targets:
+        eng = load_v50_bundle()
+        results = []
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            futs = [
+                ex.submit(analyze_target, eng, hd, jcd, rno, hm, diff)
+                for diff, jcd, rno, hm in targets
+            ]
+            for fut in as_completed(futs):
+                results.append(fut.result())
 
-        if res["status"] == "match":
-            payload = build_discord_embed(
-                hd, res["jcd"], res["rno"], res["diff_min"], res["dl_str"],
-                res["rl"], res["bf"], res["info"], res["sp"], res["rule"],
-            )
-            send_discord_payload(payload)
-            notified.add(res["key"])
-            sent_cnt += 1
-            sp = res["sp"]
-            rule_lbl = "本命1-5位" if res["rule"] == "honmei" else "1号艇頭"
-            print(f"[通知] {head}: {rule_lbl} {sp['n_pts']}点 / 合算{sp['hit_prob']*100:.1f}% / 実EV{sp['weighted_ev']*100:.1f}%")
-        elif res["status"] == "skip":
-            print(f"[見送り] {head}: {res['reason']}")
-        elif res["status"] == "unready":
-            print(f"[未公開] {head}: {res['reason']}")
-        else:
-            print(f"[エラー] {head}: {res['reason']}")
+        results.sort(key=lambda r: (r["diff_min"], r["jcd"], r["rno"]))
+        for res in results:
+            venue = JCD_NAMES.get(res["jcd"], str(res["jcd"]))
+            head = f"{venue} {res['rno']}R (締切{res['dl_str']} / 残り{res['diff_min']}分)"
+
+            if res["status"] == "match":
+                payload = build_discord_embed(
+                    hd, res["jcd"], res["rno"], res["diff_min"], res["dl_str"],
+                    res["rl"], res["bf"], res["info"], res["sp"], res["rule"],
+                )
+                send_discord_payload(payload)
+                notified.add(res["key"])
+                sent_cnt += 1
+                sp = res["sp"]
+                rule_lbl = "💎本命1-5位" if res["rule"] == "honmei" else "🏆1号艇頭"
+                print(f"[通知] {head}: {rule_lbl} {sp['n_pts']}点 / 合算{sp['hit_prob']*100:.1f}% / 実EV{sp['weighted_ev']*100:.1f}%")
+
+                if res["key"] not in existing_keys:
+                    picks_list = [
+                        {
+                            "combo": str(r["combo"]),
+                            "bet": int(r["bet"]),
+                            "odds": round(float(r["odds"]), 1),
+                            "prob_ai": round(float(r["prob_ai"]), 4),
+                            "ev_ai": round(float(r["ev_ai"]), 3),
+                        }
+                        for _, r in sp["picks"].iterrows()
+                    ]
+                    history.append({
+                        "key": res["key"],
+                        "hd": hd,
+                        "date": f"{hd[:4]}-{hd[4:6]}-{hd[6:8]}",
+                        "jcd": int(res["jcd"]),
+                        "venue": venue,
+                        "rno": int(res["rno"]),
+                        "deadline": res["dl_str"],
+                        "race_name": res["rl"]["race_name"],
+                        "rule": res["rule"],
+                        "rule_label": rule_lbl,
+                        "notified_at": now_jst.strftime("%Y-%m-%d %H:%M"),
+                        "invest": int(sp["invest"]),
+                        "picks": picks_list,
+                        "status": "pending",
+                        "result_str": "",
+                        "hit_pay": 0,
+                        "refund_amt": 0,
+                        "total_pay": 0,
+                        "profit": 0,
+                        "outcome": "",
+                    })
+                    existing_keys.add(res["key"])
+                    history_updated = True
+            elif res["status"] == "skip":
+                print(f"[見送り] {head}: {res['reason']}")
+            elif res["status"] == "unready":
+                print(f"[未公開] {head}: {res['reason']}")
+            else:
+                print(f"[エラー] {head}: {res['reason']}")
 
     if sent_cnt > 0:
         save_state(hd, notified)
         print(f"合計 {sent_cnt} 件の推奨レースを通知しました。")
-    else:
+    elif targets:
         print("条件を満たす推奨レースはありませんでした。")
+
+    if history_updated:
+        save_history(history)
+        print("戦績履歴 (bet_history.json) を更新しました。")
 
 
 if __name__ == "__main__":
