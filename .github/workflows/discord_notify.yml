@@ -32,7 +32,7 @@ jobs:
           python-version: '3.11'
 
       - name: Cache pip packages
-        uses: actions/cache@v4
+        uses: actions/cache/v4
         with:
           path: ~/.cache/pip
           key: kyotei-pip-v1
@@ -55,7 +55,7 @@ jobs:
           BUDGET: '1000'
           MIN_PTS: '3'
           MAX_PTS: '8'
-          MIN_DIFF_MIN: '3'
+          MIN_DIFF_MIN: '2'
           MAX_DIFF_MIN: '11'
         run: python notify_discord.py
 
