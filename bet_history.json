@@ -972,13 +972,14 @@
           "ev_ai": 1.051
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-2-3 (500円)",
+      "hit_pay": 31000,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 31000,
+      "profit": 21000,
+      "outcome": "plus",
+      "settled_at": "2026-12-10 19:56"
     }
   ]
 }
