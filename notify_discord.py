@@ -2,6 +2,7 @@ import gzip
 import json
 import os
 import re
+import time
 import unicodedata
 import warnings
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -22,8 +23,8 @@ STATE_PATH = "notified_state.json"
 BUDGET = int(os.environ.get("BUDGET", "1000"))
 MIN_PTS = int(os.environ.get("MIN_PTS", "3"))
 MAX_PTS = int(os.environ.get("MAX_PTS", "8"))
-MIN_DIFF_MIN = int(os.environ.get("MIN_DIFF_MIN", "3"))
-MAX_DIFF_MIN = int(os.environ.get("MAX_DIFF_MIN", "14"))
+MIN_DIFF_MIN = int(os.environ.get("MIN_DIFF_MIN", "2"))
+MAX_DIFF_MIN = int(os.environ.get("MAX_DIFF_MIN", "11"))
 WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 TEST_MODE = os.environ.get("TEST_MODE", "false").lower() == "true"
 
@@ -56,10 +57,18 @@ HEADERS = {
 }
 
 
-def _get_soup(url: str, timeout: int = 12):
-    r = http_requests.get(url, headers=HEADERS, impersonate="chrome", timeout=timeout)
-    r.raise_for_status()
-    return BeautifulSoup(r.content, "lxml")
+def _get_soup(url: str, timeout: int = 12, retries: int = 2):
+    last_err = None
+    for attempt in range(retries + 1):
+        try:
+            r = http_requests.get(url, headers=HEADERS, impersonate="chrome", timeout=timeout)
+            r.raise_for_status()
+            return BeautifulSoup(r.content, "lxml")
+        except Exception as e:
+            last_err = e
+            if attempt < retries:
+                time.sleep(1.5)
+    raise last_err
 
 
 def _to_float(s, default=np.nan):
@@ -656,24 +665,63 @@ def calc_equal_portfolio(picks_df: pd.DataFrame, budget: int):
 
 
 def select_v53_picks(top15: pd.DataFrame, info: dict):
+    """
+    返り値: (sp or None, matched_rule, skip_reason)
+    app.py と完全一致の判定＋検証用の見送り理由・惜しかった候補を返す
+    """
     valid15 = top15[top15["odds"].notna() & (top15["odds"] > 0)].copy()
-    if len(valid15) == 0 or info["top1_prob"] < 0.05:
-        return None, "none"
+    if len(valid15) == 0:
+        return None, "none", "オッズ未取得"
 
-    if info["top1_prob"] >= 0.16:
+    top1_prob = float(info["top1_prob"])
+    if top1_prob < 0.05:
+        return None, "none", f"超混戦(AI1位{top1_prob*100:.1f}%)"
+
+    reasons = []
+    near_cands = []
+
+    # ルール1: 本命戦
+    if top1_prob >= 0.16:
         cand_h = valid15[(valid15["rank"] <= 5) & (valid15["ev_ai"] >= 1.00) & (valid15["ev_ai"] <= 1.55)]
-        if len(cand_h) >= MIN_PTS and float(cand_h["prob_ai"].sum()) >= 0.10:
-            return calc_equal_portfolio(cand_h, BUDGET), "honmei"
+        hp_h = float(cand_h["prob_ai"].sum())
+        if len(cand_h) >= MIN_PTS and hp_h >= 0.10:
+            return calc_equal_portfolio(cand_h, BUDGET), "honmei", ""
+        if len(cand_h) == 0:
+            reasons.append("本命1-5位対象なし")
+        elif len(cand_h) < MIN_PTS:
+            reasons.append(f"本命{len(cand_h)}点({MIN_PTS}点未満)")
+            near_cands = [f"{r['combo']}(EV{int(round(r['ev_ai']*100))}%)" for _, r in cand_h.iterrows()]
+        else:
+            reasons.append(f"本命合算{hp_h*100:.1f}%不足")
+            near_cands = [f"{r['combo']}(EV{int(round(r['ev_ai']*100))}%)" for _, r in cand_h.iterrows()]
 
+    # ルール2: 1号艇頭
     cand_1 = valid15[
         valid15["combo"].str.startswith("1-")
         & (valid15["ev_ai"] >= 1.00)
         & (valid15["ev_ai"] <= 1.35)
     ].head(MAX_PTS)
-    if len(cand_1) >= MIN_PTS and float(cand_1["prob_ai"].sum()) >= 0.15:
-        return calc_equal_portfolio(cand_1, BUDGET), "head1"
+    hp_1 = float(cand_1["prob_ai"].sum())
+    if len(cand_1) >= MIN_PTS and hp_1 >= 0.15:
+        return calc_equal_portfolio(cand_1, BUDGET), "head1", ""
 
-    return None, "none"
+    if len(cand_1) == 0:
+        trap_1 = valid15[valid15["combo"].str.startswith("1-") & (valid15["ev_ai"] > 1.35)]
+        if len(trap_1) > 0:
+            reasons.append("1頭は135%超乖離のみ")
+        else:
+            reasons.append("1頭対象なし")
+    elif len(cand_1) < MIN_PTS:
+        reasons.append(f"{len(cand_1)}点のみ({MIN_PTS}点未満)")
+        near_cands = [f"{r['combo']}(EV{int(round(r['ev_ai']*100))}%)" for _, r in cand_1.iterrows()]
+    else:
+        reasons.append(f"合算{hp_1*100:.1f}%不足")
+        near_cands = [f"{r['combo']}(EV{int(round(r['ev_ai']*100))}%)" for _, r in cand_1.iterrows()]
+
+    reason_str = " / ".join(reasons) if reasons else "条件外"
+    if near_cands:
+        reason_str += f" | 候補: {', '.join(near_cands)}"
+    return None, "none", reason_str
 
 
 def send_discord_payload(payload: dict):
@@ -755,14 +803,25 @@ def save_state(hd: str, notified: set):
 
 
 def analyze_target(eng, hd: str, jcd: int, rno: int, dl_str: str, diff_min: int):
+    base = {
+        "key": f"{hd}_{jcd:02d}_{rno:02d}",
+        "jcd": jcd,
+        "rno": rno,
+        "dl_str": dl_str,
+        "diff_min": diff_min,
+    }
     try:
         rl = fetch_racelist(hd, jcd, rno)
+        base["dl_str"] = rl["deadline"] or dl_str
+
         bf = fetch_beforeinfo(hd, jcd, rno)
         if not bf["bf_ok"]:
-            return None
+            return {**base, "status": "unready", "reason": "展示情報未公開"}
+
         odds = fetch_odds3t(hd, jcd, rno)
         if len(odds) < 100:
-            return None
+            return {**base, "status": "unready", "reason": f"オッズ未取得({len(odds)}件)"}
+
         _, p120, info = predict_v50(eng, jcd, rno, rl, bf)
         rows = [
             {"combo": c, "prob_ai": float(p120[idx]), "odds": odds.get(c, np.nan)}
@@ -773,17 +832,21 @@ def analyze_target(eng, hd: str, jcd: int, rno: int, dl_str: str, diff_min: int)
         tbl = tbl.sort_values("prob_ai", ascending=False).reset_index(drop=True)
         tbl["rank"] = np.arange(1, len(tbl) + 1)
 
-        sp, rule = select_v53_picks(tbl.head(15), info)
+        sp, rule, skip_reason = select_v53_picks(tbl.head(15), info)
         if sp is None:
-            return None
+            return {**base, "status": "skip", "reason": skip_reason}
+
         return {
-            "key": f"{hd}_{jcd:02d}_{rno:02d}",
-            "jcd": jcd, "rno": rno, "dl_str": rl["deadline"] or dl_str,
-            "diff_min": diff_min, "rl": rl, "bf": bf, "info": info, "sp": sp, "rule": rule,
+            **base,
+            "status": "match",
+            "rl": rl,
+            "bf": bf,
+            "info": info,
+            "sp": sp,
+            "rule": rule,
         }
     except Exception as e:
-        print(f"[SKIP] jcd={jcd} {rno}R error: {e}")
-        return None
+        return {**base, "status": "error", "reason": str(e)}
 
 
 def main():
@@ -833,16 +896,23 @@ def main():
         return
 
     eng = load_v50_bundle()
-    sent_cnt = 0
+    results = []
     with ThreadPoolExecutor(max_workers=4) as ex:
         futs = [
             ex.submit(analyze_target, eng, hd, jcd, rno, hm, diff)
             for diff, jcd, rno, hm in targets
         ]
         for fut in as_completed(futs):
-            res = fut.result()
-            if res is None:
-                continue
+            results.append(fut.result())
+
+    # 締切が近い順に並べてログ出力＆通知
+    results.sort(key=lambda r: (r["diff_min"], r["jcd"], r["rno"]))
+    sent_cnt = 0
+    for res in results:
+        venue = JCD_NAMES.get(res["jcd"], str(res["jcd"]))
+        head = f"{venue} {res['rno']}R (締切{res['dl_str']} / 残り{res['diff_min']}分)"
+
+        if res["status"] == "match":
             payload = build_discord_embed(
                 hd, res["jcd"], res["rno"], res["diff_min"], res["dl_str"],
                 res["rl"], res["bf"], res["info"], res["sp"], res["rule"],
@@ -850,7 +920,15 @@ def main():
             send_discord_payload(payload)
             notified.add(res["key"])
             sent_cnt += 1
-            print(f"[SENT] {JCD_NAMES[res['jcd']]} {res['rno']}R ({res['rule']})")
+            sp = res["sp"]
+            rule_lbl = "本命1-5位" if res["rule"] == "honmei" else "1号艇頭"
+            print(f"[通知] {head}: {rule_lbl} {sp['n_pts']}点 / 合算{sp['hit_prob']*100:.1f}% / 実EV{sp['weighted_ev']*100:.1f}%")
+        elif res["status"] == "skip":
+            print(f"[見送り] {head}: {res['reason']}")
+        elif res["status"] == "unready":
+            print(f"[未公開] {head}: {res['reason']}")
+        else:
+            print(f"[エラー] {head}: {res['reason']}")
 
     if sent_cnt > 0:
         save_state(hd, notified)
