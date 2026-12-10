@@ -713,6 +713,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-10 15:51"
+    },
+    {
+      "key": "20261210_09_12",
+      "hd": "20261210",
+      "date": "2026-12-10",
+      "jcd": 9,
+      "venue": "津",
+      "rno": 12,
+      "deadline": "16:05",
+      "race_name": "記者選抜ＤＲ",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-10 15:56",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 4000,
+          "odds": 15.6,
+          "prob_ai": 0.0811,
+          "ev_ai": 1.265
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 2400,
+          "odds": 26.7,
+          "prob_ai": 0.0423,
+          "ev_ai": 1.128
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 2200,
+          "odds": 28.0,
+          "prob_ai": 0.0408,
+          "ev_ai": 1.143
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1400,
+          "odds": 45.1,
+          "prob_ai": 0.0273,
+          "ev_ai": 1.231
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
