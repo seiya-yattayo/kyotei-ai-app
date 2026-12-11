@@ -1802,6 +1802,238 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-11 15:16"
+    },
+    {
+      "key": "20261211_20_02",
+      "hd": "20261211",
+      "date": "2026-12-11",
+      "jcd": 20,
+      "venue": "若松",
+      "rno": 2,
+      "deadline": "15:42",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-11 15:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-6",
+          "bet": 2100,
+          "odds": 26.0,
+          "prob_ai": 0.0458,
+          "ev_ai": 1.192
+        },
+        {
+          "combo": "1-2-3",
+          "bet": 1700,
+          "odds": 32.4,
+          "prob_ai": 0.0398,
+          "ev_ai": 1.288
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 2100,
+          "odds": 27.2,
+          "prob_ai": 0.0382,
+          "ev_ai": 1.04
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 2000,
+          "odds": 28.1,
+          "prob_ai": 0.0362,
+          "ev_ai": 1.016
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1200,
+          "odds": 47.5,
+          "prob_ai": 0.0243,
+          "ev_ai": 1.155
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 900,
+          "odds": 61.4,
+          "prob_ai": 0.0198,
+          "ev_ai": 1.214
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261211_16_11",
+      "hd": "20261211",
+      "date": "2026-12-11",
+      "jcd": 16,
+      "venue": "児島",
+      "rno": 11,
+      "deadline": "15:43",
+      "race_name": "予選特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-11 15:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 4000,
+          "odds": 13.5,
+          "prob_ai": 0.0881,
+          "ev_ai": 1.19
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 3000,
+          "odds": 17.8,
+          "prob_ai": 0.0593,
+          "ev_ai": 1.056
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1100,
+          "odds": 49.9,
+          "prob_ai": 0.0251,
+          "ev_ai": 1.254
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 1200,
+          "odds": 43.9,
+          "prob_ai": 0.0242,
+          "ev_ai": 1.062
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 700,
+          "odds": 78.1,
+          "prob_ai": 0.0154,
+          "ev_ai": 1.201
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261211_05_12",
+      "hd": "20261211",
+      "date": "2026-12-11",
+      "jcd": 5,
+      "venue": "多摩川",
+      "rno": 12,
+      "deadline": "15:44",
+      "race_name": "準優勝戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-11 15:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-3",
+          "bet": 2400,
+          "odds": 22.7,
+          "prob_ai": 0.0514,
+          "ev_ai": 1.166
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 2200,
+          "odds": 24.8,
+          "prob_ai": 0.0465,
+          "ev_ai": 1.152
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1900,
+          "odds": 28.4,
+          "prob_ai": 0.0408,
+          "ev_ai": 1.159
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1500,
+          "odds": 36.4,
+          "prob_ai": 0.0317,
+          "ev_ai": 1.154
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 1300,
+          "odds": 40.5,
+          "prob_ai": 0.0248,
+          "ev_ai": 1.003
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 700,
+          "odds": 75.1,
+          "prob_ai": 0.0173,
+          "ev_ai": 1.298
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261211_19_02",
+      "hd": "20261211",
+      "date": "2026-12-11",
+      "jcd": 19,
+      "venue": "下関",
+      "rno": 2,
+      "deadline": "15:46",
+      "race_name": "予選",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-11 15:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 5400,
+          "odds": 7.3,
+          "prob_ai": 0.1874,
+          "ev_ai": 1.368
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 2800,
+          "odds": 14.0,
+          "prob_ai": 0.0858,
+          "ev_ai": 1.201
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1800,
+          "odds": 21.8,
+          "prob_ai": 0.0588,
+          "ev_ai": 1.282
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
