@@ -1757,6 +1757,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-11 14:26"
+    },
+    {
+      "key": "20261211_13_10",
+      "hd": "20261211",
+      "date": "2026-12-11",
+      "jcd": 13,
+      "venue": "尼崎",
+      "rno": 10,
+      "deadline": "15:06",
+      "race_name": "予選特賞",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-11 14:56",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-6-2",
+          "bet": 4000,
+          "odds": 14.0,
+          "prob_ai": 0.0856,
+          "ev_ai": 1.198
+        },
+        {
+          "combo": "4-6-1",
+          "bet": 3200,
+          "odds": 18.0,
+          "prob_ai": 0.0664,
+          "ev_ai": 1.196
+        },
+        {
+          "combo": "1-6-3",
+          "bet": 2800,
+          "odds": 20.0,
+          "prob_ai": 0.062,
+          "ev_ai": 1.24
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
