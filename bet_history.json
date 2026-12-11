@@ -1481,6 +1481,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261211_13_05",
+      "hd": "20261211",
+      "date": "2026-12-11",
+      "jcd": 13,
+      "venue": "尼崎",
+      "rno": 5,
+      "deadline": "12:24",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-11 12:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-5",
+          "bet": 6400,
+          "odds": 11.1,
+          "prob_ai": 0.1013,
+          "ev_ai": 1.124
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 2000,
+          "odds": 36.5,
+          "prob_ai": 0.0335,
+          "ev_ai": 1.221
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1600,
+          "odds": 47.0,
+          "prob_ai": 0.0224,
+          "ev_ai": 1.052
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
