@@ -2161,6 +2161,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261211_19_03",
+      "hd": "20261211",
+      "date": "2026-12-11",
+      "jcd": 19,
+      "venue": "下関",
+      "rno": 3,
+      "deadline": "16:11",
+      "race_name": "予選",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-11 16:01",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-4",
+          "bet": 6600,
+          "odds": 6.3,
+          "prob_ai": 0.1628,
+          "ev_ai": 1.025
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1800,
+          "odds": 24.0,
+          "prob_ai": 0.0613,
+          "ev_ai": 1.472
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 1600,
+          "odds": 26.8,
+          "prob_ai": 0.0522,
+          "ev_ai": 1.4
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
