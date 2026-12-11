@@ -2089,13 +2089,14 @@
           "ev_ai": 1.134
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-3-6 (1,170円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-11 16:06"
     },
     {
       "key": "20261211_11_12",
