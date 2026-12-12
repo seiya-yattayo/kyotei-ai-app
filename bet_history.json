@@ -3011,13 +3011,14 @@
           "ev_ai": 1.015
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "2-4-1 (14,420円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-12 14:36"
     },
     {
       "key": "20261212_17_10",
@@ -3111,6 +3112,64 @@
           "odds": 48.8,
           "prob_ai": 0.0219,
           "ev_ai": 1.067
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261212_16_09",
+      "hd": "20261212",
+      "date": "2026-12-12",
+      "jcd": 16,
+      "venue": "児島",
+      "rno": 9,
+      "deadline": "14:44",
+      "race_name": "これしか９じゃ",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-12 14:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-6",
+          "bet": 3500,
+          "odds": 11.5,
+          "prob_ai": 0.0918,
+          "ev_ai": 1.056
+        },
+        {
+          "combo": "1-6-3",
+          "bet": 2500,
+          "odds": 15.9,
+          "prob_ai": 0.0675,
+          "ev_ai": 1.073
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1500,
+          "odds": 26.5,
+          "prob_ai": 0.0419,
+          "ev_ai": 1.111
+        },
+        {
+          "combo": "1-6-4",
+          "bet": 1300,
+          "odds": 33.1,
+          "prob_ai": 0.0341,
+          "ev_ai": 1.129
+        },
+        {
+          "combo": "1-2-3",
+          "bet": 1200,
+          "odds": 35.6,
+          "prob_ai": 0.0304,
+          "ev_ai": 1.082
         }
       ],
       "status": "pending",
