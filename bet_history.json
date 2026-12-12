@@ -2765,6 +2765,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261212_17_06",
+      "hd": "20261212",
+      "date": "2026-12-12",
+      "jcd": 17,
+      "venue": "宮島",
+      "rno": 6,
+      "deadline": "12:42",
+      "race_name": "ランチタイム",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-12 12:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 7000,
+          "odds": 6.5,
+          "prob_ai": 0.1566,
+          "ev_ai": 1.018
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1500,
+          "odds": 31.4,
+          "prob_ai": 0.0374,
+          "ev_ai": 1.173
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 1500,
+          "odds": 31.0,
+          "prob_ai": 0.0363,
+          "ev_ai": 1.126
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
