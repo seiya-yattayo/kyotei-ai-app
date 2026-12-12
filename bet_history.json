@@ -2862,6 +2862,51 @@
           "ev_ai": 1.042
         }
       ],
+      "status": "settled",
+      "result_str": "1-3-2 (1,020円)",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-12 13:21"
+    },
+    {
+      "key": "20261212_02_07",
+      "hd": "20261212",
+      "date": "2026-12-12",
+      "jcd": 2,
+      "venue": "戸田",
+      "rno": 7,
+      "deadline": "13:27",
+      "race_name": "ウインウイン７",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-12 13:21",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 5800,
+          "odds": 6.7,
+          "prob_ai": 0.1862,
+          "ev_ai": 1.248
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 2600,
+          "odds": 14.7,
+          "prob_ai": 0.0704,
+          "ev_ai": 1.035
+        },
+        {
+          "combo": "2-1-6",
+          "bet": 1600,
+          "odds": 24.7,
+          "prob_ai": 0.0466,
+          "ev_ai": 1.15
+        }
+      ],
       "status": "pending",
       "result_str": "",
       "hit_pay": 0,
