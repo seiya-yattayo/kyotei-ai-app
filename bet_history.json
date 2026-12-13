@@ -5299,6 +5299,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261213_12_12",
+      "hd": "20261213",
+      "date": "2026-12-13",
+      "jcd": 12,
+      "venue": "住之江",
+      "rno": 12,
+      "deadline": "20:40",
+      "race_name": "予選特別Ａ戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-13 20:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 5400,
+          "odds": 11.7,
+          "prob_ai": 0.0872,
+          "ev_ai": 1.021
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1800,
+          "odds": 36.6,
+          "prob_ai": 0.0349,
+          "ev_ai": 1.277
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 1700,
+          "odds": 36.9,
+          "prob_ai": 0.0279,
+          "ev_ai": 1.031
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1100,
+          "odds": 61.4,
+          "prob_ai": 0.0219,
+          "ev_ai": 1.344
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
