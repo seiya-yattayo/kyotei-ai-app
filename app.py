@@ -1,5 +1,6 @@
 import gzip
 import json
+import math
 import os
 import re
 import unicodedata
@@ -1088,7 +1089,11 @@ def select_v53_picks(top15: pd.DataFrame, info: dict, cfg: dict):
     # ルール1: 💎本命戦（AI1位16%↑ × 1〜5位 × 単体EV100〜155% × 合算10%↑ × 最低点数）
     if rule_mode in ("auto", "honmei_only"):
         if top1_prob >= 0.16:
-            cand_h = valid15[(valid15["rank"] <= 5) & (valid15["ev_ai"] >= 1.00) & (valid15["ev_ai"] <= 1.55)]
+            cand_h = valid15[
+                (valid15["rank"] <= 5)
+                & (valid15["ev_ai"] >= 1.00 - 1e-9)
+                & (valid15["ev_ai"] <= 1.55 + 1e-9)
+            ]
             hp_h = float(cand_h["prob_ai"].sum())
             if len(cand_h) >= min_pts and hp_h >= 0.10:
                 sp = calc_equal_portfolio(cand_h, budget)
@@ -1106,8 +1111,8 @@ def select_v53_picks(top15: pd.DataFrame, info: dict, cfg: dict):
     if rule_mode in ("auto", "head1_only"):
         cand_1 = valid15[
             valid15["combo"].str.startswith("1-")
-            & (valid15["ev_ai"] >= 1.00)
-            & (valid15["ev_ai"] <= 1.35)
+            & (valid15["ev_ai"] >= 1.00 - 1e-9)
+            & (valid15["ev_ai"] <= 1.35 + 1e-9)
         ].head(max_pts)
         hp_1 = float(cand_1["prob_ai"].sum())
         if len(cand_1) >= min_pts and hp_1 >= 0.15:
@@ -1115,7 +1120,7 @@ def select_v53_picks(top15: pd.DataFrame, info: dict, cfg: dict):
             return sp, "head1", ""
 
         if len(cand_1) == 0:
-            trap_1 = valid15[valid15["combo"].str.startswith("1-") & (valid15["ev_ai"] > 1.35)]
+            trap_1 = valid15[valid15["combo"].str.startswith("1-") & (valid15["ev_ai"] > 1.35 + 1e-9)]
             if len(trap_1) > 0:
                 reasons.append("1頭は135%超乖離のみ")
             else:
@@ -1129,7 +1134,7 @@ def select_v53_picks(top15: pd.DataFrame, info: dict, cfg: dict):
 
 
 def describe_custom_selection(picks_df: pd.DataFrame, info: dict, cfg: dict) -> dict:
-    """個別分析で手動チェックした買い目の状態判定（シンプル版）"""
+    """個別分析で手動チェックした買い目の状態判定（シンプル版・厳密一致）"""
     valid = picks_df[picks_df["odds"].notna() & (picks_df["odds"] > 0)].copy()
     if len(valid) == 0:
         return {"status": "skip", "win_code": "none", "badge": "⛔ 買い目なし（売切のみ）", "detail": "", "warns": []}
@@ -1146,11 +1151,11 @@ def describe_custom_selection(picks_df: pd.DataFrame, info: dict, cfg: dict) -> 
 
     is_honmei_match = (
         top1_prob >= 0.16 and all_top5 and n_pts >= min_pts and hp >= 0.10
-        and (min_ev >= 99.99) and (max_ev <= 155.01)
+        and (min_ev >= 100.0 - 1e-7) and (max_ev <= 155.0 + 1e-7)
     )
     is_head1_match = (
         top1_prob >= 0.05 and all_head1 and all_top15 and n_pts >= min_pts and hp >= 0.15
-        and (min_ev >= 99.99) and (max_ev <= 135.01)
+        and (min_ev >= 100.0 - 1e-7) and (max_ev <= 135.0 + 1e-7)
     )
 
     warns = []
@@ -1158,12 +1163,12 @@ def describe_custom_selection(picks_df: pd.DataFrame, info: dict, cfg: dict) -> 
         warns.append(f"⛔ AI1位が {top1_prob*100:.1f}%（5%未満の超混戦）のため見送り推奨です。")
 
     cap = 155.0 if (top1_prob >= 0.16 and all_top5) else 135.0
-    trap_df = valid[valid["ev_ai"] * 100.0 > cap + 0.01]
+    trap_df = valid[valid["ev_ai"] * 100.0 > cap + 1e-7]
     if len(trap_df) > 0:
-        t_txt = ", ".join(f"{r['combo']}({int(round(r['ev_ai']*100))}%)" for _, r in trap_df.head(4).iterrows())
+        t_txt = ", ".join(f"{r['combo']}({r['ev_ai']*100:.1f}%)" for _, r in trap_df.head(4).iterrows())
         warns.append(f"⚠️ 地雷乖離（{int(cap)}%超え）が混入：{t_txt}。未知2,817R検証で逆選択になりやすい帯です。")
 
-    low_df = valid[valid["ev_ai"] < 1.0]
+    low_df = valid[valid["ev_ai"] < 1.0 - 1e-9]
     if len(low_df) > 0:
         warns.append(f"ℹ️ 期待値100%未満の目が {len(low_df)}点 含まれています。")
 
@@ -1194,7 +1199,7 @@ def describe_custom_selection(picks_df: pd.DataFrame, info: dict, cfg: dict) -> 
         gaps.append("2〜6号艇頭を含む")
     if hp < 0.15 and not (top1_prob >= 0.16 and all_top5 and hp >= 0.10):
         gaps.append(f"合算確率 {hp*100:.1f}%（15%未満）")
-    if min_ev < 100.0:
+    if min_ev < 100.0 - 1e-7:
         gaps.append("期待値100%未満を含む")
 
     return {
@@ -1530,25 +1535,58 @@ def format_tilt(val: float) -> str:
     return f"{val:.1f}"
 
 
-def format_ev_label(ev_ratio: float, cap_pct: int = 135) -> str:
+def calc_min_odds_100(prob_ai: float) -> str:
+    """期待値100%を切らない最低オッズ（0.1倍刻み切り上げ）"""
+    if pd.isna(prob_ai) or prob_ai <= 0:
+        return "-"
+    min_od = math.ceil((1.0 / float(prob_ai)) * 10.0 - 1e-9) / 10.0
+    return f"{min_od:.1f}倍"
+
+
+def format_ev_label(ev_ratio: float, cap_pct: int = 135, is_head1: bool = True) -> str:
+    """内部判定（案A：厳密100.0%〜上限%）と100%一致する表示。1号艇頭は🔥、それ以外は🔹。"""
     if pd.isna(ev_ratio):
         return "-"
-    pct = int(round(ev_ratio * 100.0))
-    if pct > cap_pct:
-        return f"⚠️乖離 {pct}%"
-    if pct >= 100:
-        return f"🔥 {pct}%"
-    return f"{pct}%"
+    pct_raw = float(ev_ratio) * 100.0
+    pct_int = int(round(pct_raw))
+    cap_ratio = cap_pct / 100.0
+
+    if ev_ratio > cap_ratio + 1e-9:
+        if pct_int <= cap_pct:
+            pct_s = f"{math.ceil(pct_raw * 10.0) / 10.0:.1f}%"
+        else:
+            pct_s = f"{pct_int}%"
+        return f"⚠️乖離 {pct_s}"
+
+    if ev_ratio >= 1.0 - 1e-9:
+        icon = "🔥" if is_head1 else "🔹"
+        return f"{icon} {pct_int}%"
+
+    if pct_int >= 100:
+        pct_s = f"{math.floor(pct_raw * 10.0) / 10.0:.1f}%"
+    else:
+        pct_s = f"{pct_int}%"
+    return pct_s
 
 
-def format_picks_df(picks: pd.DataFrame, cap_pct: int = 135) -> pd.DataFrame:
+def format_picks_df(picks: pd.DataFrame, cap_pct: int = 135, show_min_odds: bool = False) -> pd.DataFrame:
     disp = picks[["rank", "combo", "odds", "prob_ai", "ev_ai", "bet", "exp_return"]].copy()
+    if show_min_odds:
+        disp.insert(3, "min_odds", disp["prob_ai"].apply(calc_min_odds_100))
+
+    disp["ev_ai"] = disp.apply(
+        lambda r: format_ev_label(r["ev_ai"], cap_pct=cap_pct, is_head1=str(r["combo"]).startswith("1-")),
+        axis=1,
+    )
     disp["prob_ai"] = (disp["prob_ai"] * 100).round(1).astype(str) + "%"
-    disp["ev_ai"] = disp["ev_ai"].apply(lambda x: format_ev_label(x, cap_pct))
     disp["odds"] = disp["odds"].round(1).astype(str) + "倍"
     disp["bet"] = disp["bet"].map(lambda x: f"{x:,}円")
     disp["exp_return"] = disp["exp_return"].map(lambda x: f"{x:,}円")
-    disp.columns = ["AI順", "買い目", "実オッズ", "AI確率", "期待値", "賭け金", "的中払戻"]
+
+    if show_min_odds:
+        disp.columns = ["AI順", "買い目", "実オッズ", "最低オッズ", "AI確率", "期待値", "賭け金", "的中払戻"]
+    else:
+        disp.columns = ["AI順", "買い目", "実オッズ", "AI確率", "期待値", "賭け金", "的中払戻"]
     return disp
 
 
@@ -1577,13 +1615,14 @@ def render_confirmed_result_box(res: dict):
             if len(row_m) > 0:
                 ai_rank = int(row_m.iloc[0]["rank"])
                 ai_prob = float(row_m.iloc[0]["prob_ai"])
-                ev_confirmed = ai_prob * final_odds * 100.0
+                ev_ratio_conf = ai_prob * final_odds
+                ev_confirmed = ev_ratio_conf * 100.0
                 rank_str = f"{ai_rank}位 / 120"
                 prob_str = f"{ai_prob*100:.1f}%"
-                ev_str = f"{ev_confirmed:.0f}%"
-                if ev_confirmed > 135:
+                ev_str = f"{ev_confirmed:.1f}%"
+                if ev_ratio_conf > 1.35 + 1e-9:
                     ev_delta = "⚠️乖離帯(135%↑)"
-                elif ev_confirmed >= 100:
+                elif ev_ratio_conf >= 1.00 - 1e-9:
                     ev_delta = "🔥適正プラス帯"
                 else:
                     ev_delta = "100%未満"
@@ -2120,7 +2159,7 @@ with tab_single:
             top15_set = set(top15["combo"].tolist())
             sp_auto, auto_rule, auto_skip_reason = select_v53_picks(top15, inf, cfg_base)
 
-            st.markdown("#### ✂️ 買い目カスタム（タップでON/OFF・135%超えは⚠️乖離警告表示）")
+            st.markdown("#### ✂️ 買い目カスタム（1号艇頭は🔥 ／ 2〜6号艇頭は🔹 ／ 上限超えは⚠️乖離）")
             default_sel = set(sp_auto["picks"]["combo"].tolist()) if sp_auto else set()
             win_combos = (
                 {r["combo"] for r in res["result"]["results_3t"]}
@@ -2146,16 +2185,16 @@ with tab_single:
                     if mode == "head1":
                         st.session_state[k] = (
                             r_row["combo"].startswith("1-")
-                            and ok_ev and (1.00 <= ev_v <= 1.35)
+                            and ok_ev and (1.00 - 1e-9 <= ev_v <= 1.35 + 1e-9)
                         )
                     elif mode == "honmei5":
                         st.session_state[k] = (
                             int(r_row["rank"]) <= 5
-                            and ok_ev and (1.00 <= ev_v <= 1.55)
+                            and ok_ev and (1.00 - 1e-9 <= ev_v <= 1.55 + 1e-9)
                         )
                     elif mode == "safe_ev":
                         st.session_state[k] = (
-                            ok_ev and (1.00 <= ev_v <= 1.35)
+                            ok_ev and (1.00 - 1e-9 <= ev_v <= 1.35 + 1e-9)
                         )
                     elif mode == "clear":
                         st.session_state[k] = False
@@ -2183,10 +2222,11 @@ with tab_single:
 
             chosen_combos = []
             for _, row in top15.iterrows():
-                combo = row["combo"]
+                combo = str(row["combo"])
                 od_txt = f"{row['odds']:.1f}倍" if pd.notna(row["odds"]) else "売切"
                 pr_txt = f"{row['prob_ai']*100:.1f}%"
-                ev_txt = format_ev_label(row["ev_ai"], cap_pct=135)
+                cap_cb = 155 if (inf["top1_prob"] >= 0.16 and int(row["rank"]) <= 5) else 135
+                ev_txt = format_ev_label(row["ev_ai"], cap_pct=cap_cb, is_head1=combo.startswith("1-"))
                 hit_mark = " 🏁【確定的中】" if combo in win_combos else ""
                 cb_label = f"{int(row['rank']):2d}位  **{combo}** ｜ {od_txt} ｜ AI {pr_txt} ｜ 期待値 {ev_txt}{hit_mark}"
                 if st.checkbox(cb_label, key=f"cb_{race_uid}_{combo}"):
@@ -2198,10 +2238,10 @@ with tab_single:
                 st.caption("➕ 手動追加した買い目（AI16位以下）")
                 extra_rows = all_tbl[all_tbl["combo"].isin(extra_list)].sort_values("rank")
                 for _, row in extra_rows.iterrows():
-                    combo = row["combo"]
+                    combo = str(row["combo"])
                     od_txt = f"{row['odds']:.1f}倍" if pd.notna(row["odds"]) else "売切"
                     pr_txt = f"{row['prob_ai']*100:.2f}%"
-                    ev_txt = format_ev_label(row["ev_ai"], cap_pct=135)
+                    ev_txt = format_ev_label(row["ev_ai"], cap_pct=135, is_head1=combo.startswith("1-"))
                     hit_mark = " 🏁【確定的中】" if combo in win_combos else ""
                     cb_label = f"{int(row['rank']):3d}位  **{combo}** ｜ {od_txt} ｜ AI {pr_txt} ｜ 期待値 {ev_txt}{hit_mark}"
                     if st.checkbox(cb_label, key=f"cb_{race_uid}_{combo}"):
@@ -2226,8 +2266,10 @@ with tab_single:
                     prev_parts = []
                     for _, r_c in cand_df.head(8).iterrows():
                         od_s = f"{r_c['odds']:.1f}倍" if pd.notna(r_c["odds"]) else "売切"
-                        ev_s = f"{int(round(r_c['ev_ai']*100))}%" if pd.notna(r_c["ev_ai"]) else "-"
-                        prev_parts.append(f"**{r_c['combo']}**({int(r_c['rank'])}位・{od_s}・EV{ev_s})")
+                        ev_s = format_ev_label(
+                            r_c["ev_ai"], cap_pct=135, is_head1=str(r_c["combo"]).startswith("1-")
+                        )
+                        prev_parts.append(f"**{r_c['combo']}**({int(r_c['rank'])}位・{od_s}・EV {ev_s})")
                     more_txt = f" ほか{len(cand_df)-8}点" if len(cand_df) > 8 else ""
                     st.caption(f"追加候補（{len(cand_combos)}点）：" + " ／ ".join(prev_parts) + more_txt)
 
@@ -2296,7 +2338,11 @@ with tab_single:
                             )
 
                     cap_disp = 155 if plan["win_code"] == "honmei" else 135
-                    st.dataframe(format_picks_df(custom_sp["picks"], cap_pct=cap_disp), hide_index=True, use_container_width=True)
+                    st.dataframe(
+                        format_picks_df(custom_sp["picks"], cap_pct=cap_disp, show_min_odds=True),
+                        hide_index=True,
+                        use_container_width=True,
+                    )
 
 # ==============================================================================
 # タブ4：📈 累計戦績（Discord自動通知の累積記録・日別＆累計損益）
