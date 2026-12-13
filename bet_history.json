@@ -4838,13 +4838,14 @@
           "ev_ai": 1.151
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-4-2 (2,020円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-13 15:26"
     },
     {
       "key": "20261213_19_01",
@@ -4880,6 +4881,50 @@
           "odds": 50.2,
           "prob_ai": 0.0232,
           "ev_ai": 1.164
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261213_22_10",
+      "hd": "20261213",
+      "date": "2026-12-13",
+      "jcd": 22,
+      "venue": "福岡",
+      "rno": 10,
+      "deadline": "15:36",
+      "race_name": "予選特賞",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-13 15:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-4",
+          "bet": 5400,
+          "odds": 6.1,
+          "prob_ai": 0.1664,
+          "ev_ai": 1.015
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 3000,
+          "odds": 11.2,
+          "prob_ai": 0.0959,
+          "ev_ai": 1.074
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1600,
+          "odds": 20.8,
+          "prob_ai": 0.0502,
+          "ev_ai": 1.044
         }
       ],
       "status": "pending",
