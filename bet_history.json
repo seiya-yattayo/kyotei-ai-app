@@ -5612,6 +5612,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-14 12:06"
+    },
+    {
+      "key": "20261214_16_05",
+      "hd": "20261214",
+      "date": "2026-12-14",
+      "jcd": 16,
+      "venue": "児島",
+      "rno": 5,
+      "deadline": "12:46",
+      "race_name": "日替艇食戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-14 12:41",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-6-5",
+          "bet": 3300,
+          "odds": 20.3,
+          "prob_ai": 0.0508,
+          "ev_ai": 1.031
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 2900,
+          "odds": 23.7,
+          "prob_ai": 0.0474,
+          "ev_ai": 1.124
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 2300,
+          "odds": 29.8,
+          "prob_ai": 0.0448,
+          "ev_ai": 1.335
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1500,
+          "odds": 46.7,
+          "prob_ai": 0.0218,
+          "ev_ai": 1.017
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
