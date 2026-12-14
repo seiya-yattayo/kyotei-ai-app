@@ -2271,7 +2271,7 @@ with tab_single:
                     ok_ev = pd.notna(ev_v)
                     if mode == "safe_ev":
                         st.session_state[k] = (
-                            ok_ev and (1.00 - 1e-9 <= float(ev_v) <= 1.35 + 1e-9)
+                            ok_ev and (float(ev_v) >= 1.00 - 1e-9)
                         )
                     elif mode == "clear":
                         st.session_state[k] = False
@@ -2310,7 +2310,7 @@ with tab_single:
                 use_container_width=True,
             )
             b3.button(
-                "🔥 100-135%全頭",
+                "🔥 100%以上全頭",
                 key=f"btn_ev_{race_uid}",
                 on_click=_apply_preset,
                 args=("safe_ev",),
