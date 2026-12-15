@@ -6464,13 +6464,14 @@
           "ev_ai": 1.216
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "4-6-5 (2,760円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-15 10:46"
     },
     {
       "key": "20261215_22_01",
@@ -6527,6 +6528,50 @@
           "odds": 56.7,
           "prob_ai": 0.0205,
           "ev_ai": 1.164
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261215_23_06",
+      "hd": "20261215",
+      "date": "2026-12-15",
+      "jcd": 23,
+      "venue": "唐津",
+      "rno": 6,
+      "deadline": "10:57",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-15 10:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-2",
+          "bet": 4600,
+          "odds": 17.1,
+          "prob_ai": 0.0787,
+          "ev_ai": 1.346
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 3300,
+          "odds": 23.4,
+          "prob_ai": 0.0525,
+          "ev_ai": 1.229
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2100,
+          "odds": 37.7,
+          "prob_ai": 0.0275,
+          "ev_ai": 1.036
         }
       ],
       "status": "pending",
