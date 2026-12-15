@@ -6731,6 +6731,79 @@
           "ev_ai": 1.233
         }
       ],
+      "status": "settled",
+      "result_str": "1-3-2 (1,340円)",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-15 12:46"
+    },
+    {
+      "key": "20261215_11_06",
+      "hd": "20261215",
+      "date": "2026-12-15",
+      "jcd": 11,
+      "venue": "びわこ",
+      "rno": 6,
+      "deadline": "12:55",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-15 12:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-4",
+          "bet": 1600,
+          "odds": 33.3,
+          "prob_ai": 0.0401,
+          "ev_ai": 1.336
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 1800,
+          "odds": 28.7,
+          "prob_ai": 0.0368,
+          "ev_ai": 1.058
+        },
+        {
+          "combo": "1-6-4",
+          "bet": 1700,
+          "odds": 31.0,
+          "prob_ai": 0.0343,
+          "ev_ai": 1.063
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 1400,
+          "odds": 38.0,
+          "prob_ai": 0.0269,
+          "ev_ai": 1.024
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1400,
+          "odds": 38.8,
+          "prob_ai": 0.0265,
+          "ev_ai": 1.028
+        },
+        {
+          "combo": "1-6-3",
+          "bet": 1100,
+          "odds": 47.8,
+          "prob_ai": 0.0248,
+          "ev_ai": 1.185
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1000,
+          "odds": 55.1,
+          "prob_ai": 0.0232,
+          "ev_ai": 1.281
+        }
+      ],
       "status": "pending",
       "result_str": "",
       "hit_pay": 0,
