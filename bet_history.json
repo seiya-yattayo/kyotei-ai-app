@@ -7391,6 +7391,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-15 19:36"
+    },
+    {
+      "key": "20261215_15_11",
+      "hd": "20261215",
+      "date": "2026-12-15",
+      "jcd": 15,
+      "venue": "丸亀",
+      "rno": 11,
+      "deadline": "19:55",
+      "race_name": "予選選抜",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-15 19:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 6500,
+          "odds": 6.7,
+          "prob_ai": 0.1673,
+          "ev_ai": 1.121
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1600,
+          "odds": 28.3,
+          "prob_ai": 0.0447,
+          "ev_ai": 1.266
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1200,
+          "odds": 36.8,
+          "prob_ai": 0.0347,
+          "ev_ai": 1.277
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 700,
+          "odds": 65.0,
+          "prob_ai": 0.0175,
+          "ev_ai": 1.14
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
