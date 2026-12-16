@@ -9097,6 +9097,64 @@
       "profit": 25760,
       "outcome": "plus",
       "settled_at": "2026-12-16 20:41"
+    },
+    {
+      "key": "20261217_18_01",
+      "hd": "20261217",
+      "date": "2026-12-17",
+      "jcd": 18,
+      "venue": "徳山",
+      "rno": 1,
+      "deadline": "08:43",
+      "race_name": "朝トク一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-17 08:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-4",
+          "bet": 3700,
+          "odds": 17.4,
+          "prob_ai": 0.0589,
+          "ev_ai": 1.025
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 2200,
+          "odds": 29.6,
+          "prob_ai": 0.0437,
+          "ev_ai": 1.294
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1700,
+          "odds": 38.1,
+          "prob_ai": 0.0265,
+          "ev_ai": 1.011
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1400,
+          "odds": 49.2,
+          "prob_ai": 0.0232,
+          "ev_ai": 1.142
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 1000,
+          "odds": 64.9,
+          "prob_ai": 0.018,
+          "ev_ai": 1.167
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
