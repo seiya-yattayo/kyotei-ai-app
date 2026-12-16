@@ -7963,6 +7963,64 @@
       "profit": 15200,
       "outcome": "plus",
       "settled_at": "2026-12-16 12:51"
+    },
+    {
+      "key": "20261216_06_07",
+      "hd": "20261216",
+      "date": "2026-12-16",
+      "jcd": 6,
+      "venue": "浜名湖",
+      "rno": 7,
+      "deadline": "13:22",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-16 13:11",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 2800,
+          "odds": 24.4,
+          "prob_ai": 0.0446,
+          "ev_ai": 1.089
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 2700,
+          "odds": 25.0,
+          "prob_ai": 0.042,
+          "ev_ai": 1.05
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 1700,
+          "odds": 41.1,
+          "prob_ai": 0.03,
+          "ev_ai": 1.234
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 1700,
+          "odds": 39.4,
+          "prob_ai": 0.0266,
+          "ev_ai": 1.049
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1100,
+          "odds": 62.9,
+          "prob_ai": 0.0187,
+          "ev_ai": 1.176
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
