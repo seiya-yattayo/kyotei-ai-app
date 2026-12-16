@@ -7755,6 +7755,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-16 11:21"
+    },
+    {
+      "key": "20261216_11_03",
+      "hd": "20261216",
+      "date": "2026-12-16",
+      "jcd": 11,
+      "venue": "びわこ",
+      "rno": 3,
+      "deadline": "11:34",
+      "race_name": "一般",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-16 11:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 6000,
+          "odds": 7.0,
+          "prob_ai": 0.1764,
+          "ev_ai": 1.235
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1900,
+          "odds": 22.6,
+          "prob_ai": 0.0622,
+          "ev_ai": 1.405
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 2100,
+          "odds": 20.8,
+          "prob_ai": 0.0566,
+          "ev_ai": 1.177
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
