@@ -8896,6 +8896,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-16 18:26"
+    },
+    {
+      "key": "20261216_12_09",
+      "hd": "20261216",
+      "date": "2026-12-16",
+      "jcd": 12,
+      "venue": "住之江",
+      "rno": 9,
+      "deadline": "18:39",
+      "race_name": "住之江選抜",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-16 18:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 4200,
+          "odds": 15.6,
+          "prob_ai": 0.0754,
+          "ev_ai": 1.176
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 3000,
+          "odds": 21.6,
+          "prob_ai": 0.0512,
+          "ev_ai": 1.107
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1700,
+          "odds": 37.9,
+          "prob_ai": 0.0266,
+          "ev_ai": 1.006
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 1100,
+          "odds": 60.1,
+          "prob_ai": 0.0218,
+          "ev_ai": 1.312
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
