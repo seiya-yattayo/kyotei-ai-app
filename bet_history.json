@@ -9044,6 +9044,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261216_15_12",
+      "hd": "20261216",
+      "date": "2026-12-16",
+      "jcd": 15,
+      "venue": "丸亀",
+      "rno": 12,
+      "deadline": "20:35",
+      "race_name": "一般選抜",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-16 20:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 4500,
+          "odds": 8.7,
+          "prob_ai": 0.1483,
+          "ev_ai": 1.29
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 2400,
+          "odds": 16.8,
+          "prob_ai": 0.0672,
+          "ev_ai": 1.129
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 2000,
+          "odds": 20.2,
+          "prob_ai": 0.0535,
+          "ev_ai": 1.081
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1100,
+          "odds": 38.3,
+          "prob_ai": 0.0312,
+          "ev_ai": 1.196
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
