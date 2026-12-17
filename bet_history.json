@@ -9436,6 +9436,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261217_03_03",
+      "hd": "20261217",
+      "date": "2026-12-17",
+      "jcd": 3,
+      "venue": "江戸川",
+      "rno": 3,
+      "deadline": "11:59",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-17 11:51",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 4200,
+          "odds": 10.8,
+          "prob_ai": 0.1075,
+          "ev_ai": 1.161
+        },
+        {
+          "combo": "1-2-3",
+          "bet": 3100,
+          "odds": 14.5,
+          "prob_ai": 0.0774,
+          "ev_ai": 1.122
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 2000,
+          "odds": 22.8,
+          "prob_ai": 0.0475,
+          "ev_ai": 1.083
+        },
+        {
+          "combo": "1-6-4",
+          "bet": 700,
+          "odds": 65.9,
+          "prob_ai": 0.0185,
+          "ev_ai": 1.22
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
