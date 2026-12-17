@@ -10418,6 +10418,71 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-17 18:31"
+    },
+    {
+      "key": "20261217_07_10",
+      "hd": "20261217",
+      "date": "2026-12-17",
+      "jcd": 7,
+      "venue": "蒲郡",
+      "rno": 10,
+      "deadline": "19:11",
+      "race_name": "予選特賞",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-17 19:01",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 2800,
+          "odds": 17.4,
+          "prob_ai": 0.0673,
+          "ev_ai": 1.171
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1800,
+          "odds": 27.0,
+          "prob_ai": 0.0458,
+          "ev_ai": 1.236
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1800,
+          "odds": 27.9,
+          "prob_ai": 0.0367,
+          "ev_ai": 1.023
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1400,
+          "odds": 35.5,
+          "prob_ai": 0.0329,
+          "ev_ai": 1.169
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 1100,
+          "odds": 46.0,
+          "prob_ai": 0.025,
+          "ev_ai": 1.152
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 1100,
+          "odds": 47.9,
+          "prob_ai": 0.0246,
+          "ev_ai": 1.178
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
