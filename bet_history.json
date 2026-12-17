@@ -9534,6 +9534,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-17 12:41"
+    },
+    {
+      "key": "20261217_06_06",
+      "hd": "20261217",
+      "date": "2026-12-17",
+      "jcd": 6,
+      "venue": "浜名湖",
+      "rno": 6,
+      "deadline": "13:02",
+      "race_name": "ランチタイム戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-17 12:51",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 6500,
+          "odds": 6.0,
+          "prob_ai": 0.1756,
+          "ev_ai": 1.054
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 1700,
+          "odds": 23.0,
+          "prob_ai": 0.0451,
+          "ev_ai": 1.036
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1200,
+          "odds": 32.9,
+          "prob_ai": 0.0362,
+          "ev_ai": 1.192
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 600,
+          "odds": 77.5,
+          "prob_ai": 0.0163,
+          "ev_ai": 1.267
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
