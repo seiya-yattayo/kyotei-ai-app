@@ -11740,6 +11740,143 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261218_22_10",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 22,
+      "venue": "福岡",
+      "rno": 10,
+      "deadline": "15:23",
+      "race_name": "選抜戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 15:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-2",
+          "bet": 2400,
+          "odds": 17.6,
+          "prob_ai": 0.0623,
+          "ev_ai": 1.096
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2200,
+          "odds": 20.0,
+          "prob_ai": 0.052,
+          "ev_ai": 1.039
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1300,
+          "odds": 32.5,
+          "prob_ai": 0.0355,
+          "ev_ai": 1.153
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1200,
+          "odds": 35.2,
+          "prob_ai": 0.0338,
+          "ev_ai": 1.188
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 900,
+          "odds": 47.4,
+          "prob_ai": 0.0284,
+          "ev_ai": 1.345
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1000,
+          "odds": 43.3,
+          "prob_ai": 0.0262,
+          "ev_ai": 1.136
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 1000,
+          "odds": 46.7,
+          "prob_ai": 0.0235,
+          "ev_ai": 1.099
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261218_17_12",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 17,
+      "venue": "宮島",
+      "rno": 12,
+      "deadline": "15:25",
+      "race_name": "モンタ特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 15:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 3100,
+          "odds": 14.9,
+          "prob_ai": 0.0705,
+          "ev_ai": 1.051
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 2100,
+          "odds": 22.8,
+          "prob_ai": 0.0537,
+          "ev_ai": 1.224
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1700,
+          "odds": 27.5,
+          "prob_ai": 0.0373,
+          "ev_ai": 1.025
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1100,
+          "odds": 44.0,
+          "prob_ai": 0.029,
+          "ev_ai": 1.276
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1000,
+          "odds": 46.1,
+          "prob_ai": 0.0228,
+          "ev_ai": 1.052
+        },
+        {
+          "combo": "1-6-3",
+          "bet": 1000,
+          "odds": 45.7,
+          "prob_ai": 0.0219,
+          "ev_ai": 1.002
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
