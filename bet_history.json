@@ -12363,6 +12363,57 @@
       "profit": 31500,
       "outcome": "plus",
       "settled_at": "2026-12-18 17:16"
+    },
+    {
+      "key": "20261218_15_06",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 15,
+      "venue": "丸亀",
+      "rno": 6,
+      "deadline": "17:37",
+      "race_name": "かけうどん６",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 17:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-6",
+          "bet": 5000,
+          "odds": 12.6,
+          "prob_ai": 0.0905,
+          "ev_ai": 1.141
+        },
+        {
+          "combo": "1-6-3",
+          "bet": 2500,
+          "odds": 25.2,
+          "prob_ai": 0.0526,
+          "ev_ai": 1.326
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 1300,
+          "odds": 50.7,
+          "prob_ai": 0.0246,
+          "ev_ai": 1.249
+        },
+        {
+          "combo": "1-6-4",
+          "bet": 1200,
+          "odds": 53.3,
+          "prob_ai": 0.0228,
+          "ev_ai": 1.213
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
