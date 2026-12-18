@@ -11042,6 +11042,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-18 11:01"
+    },
+    {
+      "key": "20261218_05_03",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 5,
+      "venue": "多摩川",
+      "rno": 3,
+      "deadline": "11:19",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 11:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 5100,
+          "odds": 14.3,
+          "prob_ai": 0.0815,
+          "ev_ai": 1.166
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 2600,
+          "odds": 27.8,
+          "prob_ai": 0.0426,
+          "ev_ai": 1.184
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 2300,
+          "odds": 32.6,
+          "prob_ai": 0.0311,
+          "ev_ai": 1.015
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
