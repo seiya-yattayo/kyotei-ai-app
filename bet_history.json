@@ -11593,6 +11593,64 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-18 14:31"
+    },
+    {
+      "key": "20261218_16_09",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 16,
+      "venue": "児島",
+      "rno": 9,
+      "deadline": "14:45",
+      "race_name": "これしか９じゃ",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 14:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-2",
+          "bet": 2600,
+          "odds": 16.6,
+          "prob_ai": 0.0671,
+          "ev_ai": 1.114
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2000,
+          "odds": 21.9,
+          "prob_ai": 0.0609,
+          "ev_ai": 1.334
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 2400,
+          "odds": 18.5,
+          "prob_ai": 0.0571,
+          "ev_ai": 1.056
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1700,
+          "odds": 25.1,
+          "prob_ai": 0.0413,
+          "ev_ai": 1.038
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1300,
+          "odds": 33.4,
+          "prob_ai": 0.0351,
+          "ev_ai": 1.171
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
