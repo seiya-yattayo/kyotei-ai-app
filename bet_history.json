@@ -11734,13 +11734,14 @@
           "ev_ai": 1.049
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "2-1-4 (10,440円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-18 15:31"
     },
     {
       "key": "20261218_22_10",
@@ -11806,13 +11807,14 @@
           "ev_ai": 1.099
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "2-1-3 (5,720円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-18 15:31"
     },
     {
       "key": "20261218_17_12",
@@ -11869,6 +11871,51 @@
           "odds": 45.7,
           "prob_ai": 0.0219,
           "ev_ai": 1.002
+        }
+      ],
+      "status": "settled",
+      "result_str": "1-3-2 (520円)",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-18 15:31"
+    },
+    {
+      "key": "20261218_13_11",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 13,
+      "venue": "尼崎",
+      "rno": 11,
+      "deadline": "15:37",
+      "race_name": "予選特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 15:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 4700,
+          "odds": 14.2,
+          "prob_ai": 0.0858,
+          "ev_ai": 1.218
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 3100,
+          "odds": 22.0,
+          "prob_ai": 0.0476,
+          "ev_ai": 1.047
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2200,
+          "odds": 30.6,
+          "prob_ai": 0.0373,
+          "ev_ai": 1.142
         }
       ],
       "status": "pending",
