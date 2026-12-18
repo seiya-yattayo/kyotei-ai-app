@@ -11918,13 +11918,14 @@
           "ev_ai": 1.142
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-2-4 (650円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-18 15:46"
     },
     {
       "key": "20261218_16_11",
@@ -12039,6 +12040,108 @@
           "odds": 37.0,
           "prob_ai": 0.0303,
           "ev_ai": 1.122
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261218_05_12",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 5,
+      "venue": "多摩川",
+      "rno": 12,
+      "deadline": "15:48",
+      "race_name": "小平市選抜戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 15:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 3200,
+          "odds": 14.9,
+          "prob_ai": 0.0715,
+          "ev_ai": 1.065
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 2400,
+          "odds": 20.4,
+          "prob_ai": 0.0565,
+          "ev_ai": 1.154
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 2000,
+          "odds": 24.0,
+          "prob_ai": 0.0488,
+          "ev_ai": 1.172
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1600,
+          "odds": 29.9,
+          "prob_ai": 0.0442,
+          "ev_ai": 1.32
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 800,
+          "odds": 60.4,
+          "prob_ai": 0.0176,
+          "ev_ai": 1.065
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261218_22_11",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 22,
+      "venue": "福岡",
+      "rno": 11,
+      "deadline": "15:53",
+      "race_name": "選抜戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 15:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 6700,
+          "odds": 12.3,
+          "prob_ai": 0.1071,
+          "ev_ai": 1.317
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 1700,
+          "odds": 47.7,
+          "prob_ai": 0.0238,
+          "ev_ai": 1.137
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 1600,
+          "odds": 52.6,
+          "prob_ai": 0.02,
+          "ev_ai": 1.052
         }
       ],
       "status": "pending",
