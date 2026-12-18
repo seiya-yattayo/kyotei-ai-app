@@ -10626,6 +10626,64 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-18 08:51"
+    },
+    {
+      "key": "20261218_10_02",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 10,
+      "venue": "三国",
+      "rno": 2,
+      "deadline": "09:17",
+      "race_name": "みくにあさガチ",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 09:11",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 3400,
+          "odds": 21.6,
+          "prob_ai": 0.061,
+          "ev_ai": 1.318
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 2100,
+          "odds": 34.9,
+          "prob_ai": 0.0346,
+          "ev_ai": 1.206
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 2500,
+          "odds": 30.2,
+          "prob_ai": 0.0337,
+          "ev_ai": 1.016
+        },
+        {
+          "combo": "1-6-4",
+          "bet": 1100,
+          "odds": 67.9,
+          "prob_ai": 0.017,
+          "ev_ai": 1.157
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 900,
+          "odds": 84.6,
+          "prob_ai": 0.0145,
+          "ev_ai": 1.225
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
