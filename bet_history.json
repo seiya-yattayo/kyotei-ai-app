@@ -12199,13 +12199,14 @@
           "ev_ai": 1.183
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "4-5-1 (22,110円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-18 16:21"
     },
     {
       "key": "20261218_24_04",
@@ -12248,6 +12249,57 @@
           "odds": 23.1,
           "prob_ai": 0.0524,
           "ev_ai": 1.21
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261218_22_12",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 22,
+      "venue": "福岡",
+      "rno": 12,
+      "deadline": "16:30",
+      "race_name": "優勝戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 16:21",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-2",
+          "bet": 4300,
+          "odds": 11.8,
+          "prob_ai": 0.0891,
+          "ev_ai": 1.051
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 2600,
+          "odds": 19.5,
+          "prob_ai": 0.0616,
+          "ev_ai": 1.202
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1800,
+          "odds": 28.3,
+          "prob_ai": 0.042,
+          "ev_ai": 1.189
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1300,
+          "odds": 39.6,
+          "prob_ai": 0.0324,
+          "ev_ai": 1.282
         }
       ],
       "status": "pending",
