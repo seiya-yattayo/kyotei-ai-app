@@ -11984,13 +11984,14 @@
           "ev_ai": 1.078
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-3-6 (2,010円)",
+      "hit_pay": 38190,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 38190,
+      "profit": 28190,
+      "outcome": "plus",
+      "settled_at": "2026-12-18 15:56"
     },
     {
       "key": "20261218_15_02",
@@ -12042,13 +12043,14 @@
           "ev_ai": 1.122
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-4-2 (2,410円)",
+      "hit_pay": 38560,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 38560,
+      "profit": 28560,
+      "outcome": "plus",
+      "settled_at": "2026-12-18 15:56"
     },
     {
       "key": "20261218_05_12",
@@ -12100,13 +12102,14 @@
           "ev_ai": 1.065
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-4-6 (2,350円)",
+      "hit_pay": 56400,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 56400,
+      "profit": 46400,
+      "outcome": "plus",
+      "settled_at": "2026-12-18 15:56"
     },
     {
       "key": "20261218_22_11",
