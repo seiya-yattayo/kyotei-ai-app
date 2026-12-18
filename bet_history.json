@@ -10677,6 +10677,95 @@
           "ev_ai": 1.225
         }
       ],
+      "status": "settled",
+      "result_str": "1-2-4 (310円)",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-18 09:26"
+    },
+    {
+      "key": "20261218_14_03",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 14,
+      "venue": "鳴門",
+      "rno": 3,
+      "deadline": "09:31",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 09:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-2",
+          "bet": 4600,
+          "odds": 10.7,
+          "prob_ai": 0.0991,
+          "ev_ai": 1.06
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 4100,
+          "odds": 12.2,
+          "prob_ai": 0.0935,
+          "ev_ai": 1.141
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1300,
+          "odds": 40.5,
+          "prob_ai": 0.0319,
+          "ev_ai": 1.29
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261218_21_03",
+      "hd": "20261218",
+      "date": "2026-12-18",
+      "jcd": 21,
+      "venue": "芦屋",
+      "rno": 3,
+      "deadline": "09:35",
+      "race_name": "サンライズＸ戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-18 09:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-6",
+          "bet": 4600,
+          "odds": 16.7,
+          "prob_ai": 0.0756,
+          "ev_ai": 1.263
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 3200,
+          "odds": 23.9,
+          "prob_ai": 0.0443,
+          "ev_ai": 1.059
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 2200,
+          "odds": 35.1,
+          "prob_ai": 0.0368,
+          "ev_ai": 1.293
+        }
+      ],
       "status": "pending",
       "result_str": "",
       "hit_pay": 0,
