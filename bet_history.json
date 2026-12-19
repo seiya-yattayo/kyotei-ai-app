@@ -13186,6 +13186,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261219_05_07",
+      "hd": "20261219",
+      "date": "2026-12-19",
+      "jcd": 5,
+      "venue": "多摩川",
+      "rno": 7,
+      "deadline": "13:18",
+      "race_name": "一般",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-19 13:11",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-4",
+          "bet": 5800,
+          "odds": 5.5,
+          "prob_ai": 0.2093,
+          "ev_ai": 1.151
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 2600,
+          "odds": 12.7,
+          "prob_ai": 0.1179,
+          "ev_ai": 1.498
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1600,
+          "odds": 20.3,
+          "prob_ai": 0.0551,
+          "ev_ai": 1.118
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
