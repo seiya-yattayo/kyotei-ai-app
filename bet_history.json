@@ -13901,6 +13901,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261219_17_12",
+      "hd": "20261219",
+      "date": "2026-12-19",
+      "jcd": 17,
+      "venue": "宮島",
+      "rno": 12,
+      "deadline": "15:23",
+      "race_name": "準優勝戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-19 15:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 5800,
+          "odds": 9.2,
+          "prob_ai": 0.128,
+          "ev_ai": 1.178
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 2300,
+          "odds": 23.0,
+          "prob_ai": 0.0483,
+          "ev_ai": 1.11
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1900,
+          "odds": 28.1,
+          "prob_ai": 0.0456,
+          "ev_ai": 1.281
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
