@@ -12726,6 +12726,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261219_21_03",
+      "hd": "20261219",
+      "date": "2026-12-19",
+      "jcd": 21,
+      "venue": "芦屋",
+      "rno": 3,
+      "deadline": "09:35",
+      "race_name": "サンライズＸ戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-19 09:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-6",
+          "bet": 4400,
+          "odds": 13.9,
+          "prob_ai": 0.0793,
+          "ev_ai": 1.102
+        },
+        {
+          "combo": "1-6-3",
+          "bet": 2200,
+          "odds": 29.0,
+          "prob_ai": 0.0421,
+          "ev_ai": 1.22
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 2100,
+          "odds": 29.1,
+          "prob_ai": 0.0354,
+          "ev_ai": 1.031
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 1300,
+          "odds": 48.4,
+          "prob_ai": 0.0219,
+          "ev_ai": 1.061
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
