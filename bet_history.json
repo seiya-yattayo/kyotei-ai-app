@@ -13277,13 +13277,14 @@
           "ev_ai": 1.128
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-3-2 (1,050円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-19 13:36"
     },
     {
       "key": "20261219_02_07",
@@ -13328,13 +13329,14 @@
           "ev_ai": 1.2
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-4-5 (1,750円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-19 13:36"
     },
     {
       "key": "20261219_09_07",
@@ -13472,6 +13474,57 @@
           "odds": 49.1,
           "prob_ai": 0.0255,
           "ev_ai": 1.252
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261219_05_08",
+      "hd": "20261219",
+      "date": "2026-12-19",
+      "jcd": 5,
+      "venue": "多摩川",
+      "rno": 8,
+      "deadline": "13:45",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-19 13:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-4",
+          "bet": 3700,
+          "odds": 11.2,
+          "prob_ai": 0.0949,
+          "ev_ai": 1.063
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 2700,
+          "odds": 15.0,
+          "prob_ai": 0.0728,
+          "ev_ai": 1.092
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 2500,
+          "odds": 16.7,
+          "prob_ai": 0.067,
+          "ev_ai": 1.118
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1100,
+          "odds": 40.2,
+          "prob_ai": 0.0308,
+          "ev_ai": 1.238
         }
       ],
       "status": "pending",
