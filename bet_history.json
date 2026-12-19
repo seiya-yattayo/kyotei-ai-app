@@ -13091,6 +13091,101 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-19 12:51"
+    },
+    {
+      "key": "20261219_21_10",
+      "hd": "20261219",
+      "date": "2026-12-19",
+      "jcd": 21,
+      "venue": "芦屋",
+      "rno": 10,
+      "deadline": "13:10",
+      "race_name": "予選特賞",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-19 13:01",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-6",
+          "bet": 4300,
+          "odds": 13.2,
+          "prob_ai": 0.0777,
+          "ev_ai": 1.025
+        },
+        {
+          "combo": "1-6-5",
+          "bet": 3500,
+          "odds": 16.1,
+          "prob_ai": 0.0671,
+          "ev_ai": 1.08
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 1100,
+          "odds": 53.6,
+          "prob_ai": 0.0243,
+          "ev_ai": 1.304
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1100,
+          "odds": 55.1,
+          "prob_ai": 0.0227,
+          "ev_ai": 1.248
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261219_13_07",
+      "hd": "20261219",
+      "date": "2026-12-19",
+      "jcd": 13,
+      "venue": "尼崎",
+      "rno": 7,
+      "deadline": "13:11",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-19 13:01",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-4",
+          "bet": 6300,
+          "odds": 5.8,
+          "prob_ai": 0.1893,
+          "ev_ai": 1.098
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2700,
+          "odds": 13.5,
+          "prob_ai": 0.0907,
+          "ev_ai": 1.225
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 1000,
+          "odds": 37.1,
+          "prob_ai": 0.0338,
+          "ev_ai": 1.253
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
