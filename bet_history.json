@@ -16671,6 +16671,51 @@
           "ev_ai": 1.28
         }
       ],
+      "status": "settled",
+      "result_str": "1-2-3 (920円)",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-20 20:36"
+    },
+    {
+      "key": "20261220_24_12",
+      "hd": "20261220",
+      "date": "2026-12-20",
+      "jcd": 24,
+      "venue": "大村",
+      "rno": 12,
+      "deadline": "20:40",
+      "race_name": "ＧＰ優勝戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-20 20:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 7600,
+          "odds": 6.1,
+          "prob_ai": 0.179,
+          "ev_ai": 1.092
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1500,
+          "odds": 30.5,
+          "prob_ai": 0.0381,
+          "ev_ai": 1.161
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 900,
+          "odds": 52.6,
+          "prob_ai": 0.0194,
+          "ev_ai": 1.02
+        }
+      ],
       "status": "pending",
       "result_str": "",
       "hit_pay": 0,
