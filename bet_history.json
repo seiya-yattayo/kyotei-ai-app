@@ -15593,6 +15593,51 @@
           "ev_ai": 1.484
         }
       ],
+      "status": "settled",
+      "result_str": "1-2-5 (3,020円)",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-20 13:36"
+    },
+    {
+      "key": "20261220_05_08",
+      "hd": "20261220",
+      "date": "2026-12-20",
+      "jcd": 5,
+      "venue": "多摩川",
+      "rno": 8,
+      "deadline": "13:43",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-20 13:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 6900,
+          "odds": 10.2,
+          "prob_ai": 0.1163,
+          "ev_ai": 1.187
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1700,
+          "odds": 41.8,
+          "prob_ai": 0.0286,
+          "ev_ai": 1.197
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 1400,
+          "odds": 52.4,
+          "prob_ai": 0.0218,
+          "ev_ai": 1.141
+        }
+      ],
       "status": "pending",
       "result_str": "",
       "hit_pay": 0,
