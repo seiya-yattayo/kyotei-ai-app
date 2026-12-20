@@ -16634,6 +16634,50 @@
       "profit": 35600,
       "outcome": "plus",
       "settled_at": "2026-12-20 20:01"
+    },
+    {
+      "key": "20261220_07_12",
+      "hd": "20261220",
+      "date": "2026-12-20",
+      "jcd": 7,
+      "venue": "蒲郡",
+      "rno": 12,
+      "deadline": "20:30",
+      "race_name": "一般記者特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-20 20:21",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-5",
+          "bet": 4400,
+          "odds": 18.0,
+          "prob_ai": 0.0746,
+          "ev_ai": 1.343
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 3800,
+          "odds": 21.1,
+          "prob_ai": 0.0587,
+          "ev_ai": 1.239
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 1800,
+          "odds": 43.6,
+          "prob_ai": 0.0294,
+          "ev_ai": 1.28
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
