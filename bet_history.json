@@ -15555,6 +15555,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261220_17_08",
+      "hd": "20261220",
+      "date": "2026-12-20",
+      "jcd": 17,
+      "venue": "宮島",
+      "rno": 8,
+      "deadline": "13:26",
+      "race_name": "一般戦",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-20 13:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 4200,
+          "odds": 6.8,
+          "prob_ai": 0.1691,
+          "ev_ai": 1.15
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 3400,
+          "odds": 8.5,
+          "prob_ai": 0.125,
+          "ev_ai": 1.063
+        },
+        {
+          "combo": "1-2-3",
+          "bet": 2400,
+          "odds": 12.4,
+          "prob_ai": 0.1197,
+          "ev_ai": 1.484
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
