@@ -16171,6 +16171,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261220_19_02",
+      "hd": "20261220",
+      "date": "2026-12-20",
+      "jcd": 19,
+      "venue": "下関",
+      "rno": 2,
+      "deadline": "15:46",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-20 15:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-5",
+          "bet": 4400,
+          "odds": 13.2,
+          "prob_ai": 0.0976,
+          "ev_ai": 1.288
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 2800,
+          "odds": 20.9,
+          "prob_ai": 0.0604,
+          "ev_ai": 1.263
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1500,
+          "odds": 40.1,
+          "prob_ai": 0.0301,
+          "ev_ai": 1.207
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 1300,
+          "odds": 45.9,
+          "prob_ai": 0.0267,
+          "ev_ai": 1.225
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
