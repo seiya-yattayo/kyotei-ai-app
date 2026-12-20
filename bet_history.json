@@ -15749,6 +15749,101 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261220_11_09",
+      "hd": "20261220",
+      "date": "2026-12-20",
+      "jcd": 11,
+      "venue": "びわこ",
+      "rno": 9,
+      "deadline": "14:18",
+      "race_name": "予選特賞",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-20 14:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-5",
+          "bet": 3100,
+          "odds": 19.0,
+          "prob_ai": 0.073,
+          "ev_ai": 1.388
+        },
+        {
+          "combo": "2-1-3",
+          "bet": 3400,
+          "odds": 17.1,
+          "prob_ai": 0.0677,
+          "ev_ai": 1.157
+        },
+        {
+          "combo": "3-1-2",
+          "bet": 3500,
+          "odds": 16.8,
+          "prob_ai": 0.0647,
+          "ev_ai": 1.088
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261220_17_10",
+      "hd": "20261220",
+      "date": "2026-12-20",
+      "jcd": 17,
+      "venue": "宮島",
+      "rno": 10,
+      "deadline": "14:23",
+      "race_name": "選抜戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-20 14:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 3800,
+          "odds": 17.8,
+          "prob_ai": 0.0711,
+          "ev_ai": 1.266
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 2700,
+          "odds": 25.2,
+          "prob_ai": 0.0407,
+          "ev_ai": 1.026
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1800,
+          "odds": 38.5,
+          "prob_ai": 0.0269,
+          "ev_ai": 1.035
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 1700,
+          "odds": 40.8,
+          "prob_ai": 0.0255,
+          "ev_ai": 1.039
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
