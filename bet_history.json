@@ -16492,6 +16492,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-20 16:26"
+    },
+    {
+      "key": "20261220_24_08",
+      "hd": "20261220",
+      "date": "2026-12-20",
+      "jcd": 24,
+      "venue": "大村",
+      "rno": 8,
+      "deadline": "18:16",
+      "race_name": "特別選抜戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-20 18:06",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 4100,
+          "odds": 12.4,
+          "prob_ai": 0.0875,
+          "ev_ai": 1.085
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 4000,
+          "odds": 12.7,
+          "prob_ai": 0.0841,
+          "ev_ai": 1.068
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1900,
+          "odds": 26.4,
+          "prob_ai": 0.0458,
+          "ev_ai": 1.21
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
