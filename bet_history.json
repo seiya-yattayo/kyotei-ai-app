@@ -17014,6 +17014,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261221_21_10",
+      "hd": "20261221",
+      "date": "2026-12-21",
+      "jcd": 21,
+      "venue": "芦屋",
+      "rno": 10,
+      "deadline": "13:17",
+      "race_name": "予選特賞",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-21 13:06",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 6500,
+          "odds": 8.1,
+          "prob_ai": 0.1506,
+          "ev_ai": 1.22
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1900,
+          "odds": 27.7,
+          "prob_ai": 0.0484,
+          "ev_ai": 1.342
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 900,
+          "odds": 60.0,
+          "prob_ai": 0.0185,
+          "ev_ai": 1.112
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 700,
+          "odds": 81.6,
+          "prob_ai": 0.0148,
+          "ev_ai": 1.204
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
