@@ -17778,6 +17778,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-21 19:46"
+    },
+    {
+      "key": "20261221_01_11",
+      "hd": "20261221",
+      "date": "2026-12-21",
+      "jcd": 1,
+      "venue": "桐生",
+      "rno": 11,
+      "deadline": "20:10",
+      "race_name": "予選特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-21 20:01",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-6",
+          "bet": 4200,
+          "odds": 14.5,
+          "prob_ai": 0.0928,
+          "ev_ai": 1.346
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 3600,
+          "odds": 17.4,
+          "prob_ai": 0.0592,
+          "ev_ai": 1.03
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 2200,
+          "odds": 28.7,
+          "prob_ai": 0.0435,
+          "ev_ai": 1.249
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
