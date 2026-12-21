@@ -16970,6 +16970,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-21 12:41"
+    },
+    {
+      "key": "20261221_13_06",
+      "hd": "20261221",
+      "date": "2026-12-21",
+      "jcd": 13,
+      "venue": "尼崎",
+      "rno": 6,
+      "deadline": "13:07",
+      "race_name": "昼どきピンクル",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-21 12:56",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-6",
+          "bet": 4200,
+          "odds": 17.6,
+          "prob_ai": 0.0649,
+          "ev_ai": 1.142
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 3500,
+          "odds": 21.3,
+          "prob_ai": 0.0525,
+          "ev_ai": 1.118
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 2300,
+          "odds": 32.3,
+          "prob_ai": 0.0328,
+          "ev_ai": 1.059
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
