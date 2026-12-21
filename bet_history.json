@@ -17674,6 +17674,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-21 19:01"
+    },
+    {
+      "key": "20261221_20_05",
+      "hd": "20261221",
+      "date": "2026-12-21",
+      "jcd": 20,
+      "venue": "若松",
+      "rno": 5,
+      "deadline": "19:30",
+      "race_name": "進入固定戦隊",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-21 19:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 2300,
+          "odds": 30.5,
+          "prob_ai": 0.0437,
+          "ev_ai": 1.334
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 2800,
+          "odds": 25.8,
+          "prob_ai": 0.0414,
+          "ev_ai": 1.068
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 2600,
+          "odds": 27.6,
+          "prob_ai": 0.0383,
+          "ev_ai": 1.056
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 2300,
+          "odds": 31.4,
+          "prob_ai": 0.0327,
+          "ev_ai": 1.028
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
