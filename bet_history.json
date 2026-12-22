@@ -18581,13 +18581,14 @@
           "ev_ai": 1.408
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-2-4 (2,880円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-22 14:21"
     },
     {
       "key": "20261222_16_08",
@@ -18623,6 +18624,71 @@
           "odds": 25.1,
           "prob_ai": 0.0436,
           "ev_ai": 1.094
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261222_21_12",
+      "hd": "20261222",
+      "date": "2026-12-22",
+      "jcd": 21,
+      "venue": "芦屋",
+      "rno": 12,
+      "deadline": "14:28",
+      "race_name": "準優勝戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-22 14:21",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-4",
+          "bet": 2800,
+          "odds": 15.1,
+          "prob_ai": 0.0733,
+          "ev_ai": 1.107
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2300,
+          "odds": 18.0,
+          "prob_ai": 0.0628,
+          "ev_ai": 1.13
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1800,
+          "odds": 23.5,
+          "prob_ai": 0.0447,
+          "ev_ai": 1.05
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1200,
+          "odds": 36.5,
+          "prob_ai": 0.0352,
+          "ev_ai": 1.285
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 1200,
+          "odds": 34.9,
+          "prob_ai": 0.0304,
+          "ev_ai": 1.06
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 700,
+          "odds": 63.5,
+          "prob_ai": 0.0161,
+          "ev_ai": 1.02
         }
       ],
       "status": "pending",
