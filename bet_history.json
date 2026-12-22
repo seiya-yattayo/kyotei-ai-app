@@ -18796,13 +18796,14 @@
           "ev_ai": 1.316
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-3-5 (830円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-22 15:26"
     },
     {
       "key": "20261222_19_01",
@@ -18910,6 +18911,57 @@
           "odds": 49.4,
           "prob_ai": 0.0206,
           "ev_ai": 1.017
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261222_09_11",
+      "hd": "20261222",
+      "date": "2026-12-22",
+      "jcd": 9,
+      "venue": "津",
+      "rno": 11,
+      "deadline": "15:35",
+      "race_name": "予選特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-22 15:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 3500,
+          "odds": 20.5,
+          "prob_ai": 0.0513,
+          "ev_ai": 1.052
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 3000,
+          "odds": 23.7,
+          "prob_ai": 0.0426,
+          "ev_ai": 1.009
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 1900,
+          "odds": 36.9,
+          "prob_ai": 0.0318,
+          "ev_ai": 1.175
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 1600,
+          "odds": 45.7,
+          "prob_ai": 0.0289,
+          "ev_ai": 1.32
         }
       ],
       "status": "pending",
