@@ -19383,6 +19383,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-22 22:31"
+    },
+    {
+      "key": "20261223_21_01",
+      "hd": "20261223",
+      "date": "2026-12-23",
+      "jcd": 21,
+      "venue": "芦屋",
+      "rno": 1,
+      "deadline": "08:51",
+      "race_name": "サンライズＶ戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-23 08:41",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 5200,
+          "odds": 9.4,
+          "prob_ai": 0.1125,
+          "ev_ai": 1.058
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 1600,
+          "odds": 30.4,
+          "prob_ai": 0.0387,
+          "ev_ai": 1.175
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1600,
+          "odds": 31.7,
+          "prob_ai": 0.0382,
+          "ev_ai": 1.211
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1600,
+          "odds": 31.9,
+          "prob_ai": 0.0379,
+          "ev_ai": 1.21
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
