@@ -18045,6 +18045,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-22 11:11"
+    },
+    {
+      "key": "20261222_23_06",
+      "hd": "20261222",
+      "date": "2026-12-22",
+      "jcd": 23,
+      "venue": "唐津",
+      "rno": 6,
+      "deadline": "11:23",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-22 11:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 4900,
+          "odds": 12.5,
+          "prob_ai": 0.0851,
+          "ev_ai": 1.063
+        },
+        {
+          "combo": "1-6-4",
+          "bet": 3100,
+          "odds": 19.6,
+          "prob_ai": 0.0544,
+          "ev_ai": 1.067
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2000,
+          "odds": 30.7,
+          "prob_ai": 0.0364,
+          "ev_ai": 1.119
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
