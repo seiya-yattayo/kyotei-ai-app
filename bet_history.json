@@ -19791,13 +19791,14 @@
           "ev_ai": 1.19
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "2-3-6 (36,290円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-23 12:46"
     },
     {
       "key": "20261223_08_06",
@@ -19840,6 +19841,57 @@
           "odds": 39.4,
           "prob_ai": 0.0257,
           "ev_ai": 1.013
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261223_16_05",
+      "hd": "20261223",
+      "date": "2026-12-23",
+      "jcd": 16,
+      "venue": "児島",
+      "rno": 5,
+      "deadline": "12:54",
+      "race_name": "日替艇食戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-23 12:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-4",
+          "bet": 5400,
+          "odds": 11.5,
+          "prob_ai": 0.0906,
+          "ev_ai": 1.042
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 2200,
+          "odds": 27.9,
+          "prob_ai": 0.0393,
+          "ev_ai": 1.097
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 1400,
+          "odds": 45.1,
+          "prob_ai": 0.0242,
+          "ev_ai": 1.093
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1000,
+          "odds": 64.4,
+          "prob_ai": 0.0199,
+          "ev_ai": 1.284
         }
       ],
       "status": "pending",
