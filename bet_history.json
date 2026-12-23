@@ -20630,6 +20630,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261223_15_12",
+      "hd": "20261223",
+      "date": "2026-12-23",
+      "jcd": 15,
+      "venue": "丸亀",
+      "rno": 12,
+      "deadline": "20:38",
+      "race_name": "ドリーム",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-23 20:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 4000,
+          "odds": 15.5,
+          "prob_ai": 0.068,
+          "ev_ai": 1.054
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 3300,
+          "odds": 18.4,
+          "prob_ai": 0.0679,
+          "ev_ai": 1.249
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 2700,
+          "odds": 22.5,
+          "prob_ai": 0.0445,
+          "ev_ai": 1.001
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
