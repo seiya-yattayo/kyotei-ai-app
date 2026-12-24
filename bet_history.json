@@ -21315,6 +21315,64 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261224_09_11",
+      "hd": "20261224",
+      "date": "2026-12-24",
+      "jcd": 9,
+      "venue": "津",
+      "rno": 11,
+      "deadline": "15:34",
+      "race_name": "準優勝戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-24 15:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 4500,
+          "odds": 6.9,
+          "prob_ai": 0.1774,
+          "ev_ai": 1.224
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 1800,
+          "odds": 17.7,
+          "prob_ai": 0.0572,
+          "ev_ai": 1.013
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1400,
+          "odds": 23.3,
+          "prob_ai": 0.0481,
+          "ev_ai": 1.12
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 1200,
+          "odds": 25.4,
+          "prob_ai": 0.045,
+          "ev_ai": 1.143
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1100,
+          "odds": 30.4,
+          "prob_ai": 0.0334,
+          "ev_ai": 1.015
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
