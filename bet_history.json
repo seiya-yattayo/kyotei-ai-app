@@ -21615,6 +21615,57 @@
       "profit": 19610,
       "outcome": "plus",
       "settled_at": "2026-12-24 18:16"
+    },
+    {
+      "key": "20261224_15_08",
+      "hd": "20261224",
+      "date": "2026-12-24",
+      "jcd": 15,
+      "venue": "丸亀",
+      "rno": 8,
+      "deadline": "18:28",
+      "race_name": "釜揚げ８",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-24 18:21",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-4",
+          "bet": 5800,
+          "odds": 10.4,
+          "prob_ai": 0.0964,
+          "ev_ai": 1.002
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2700,
+          "odds": 21.9,
+          "prob_ai": 0.0575,
+          "ev_ai": 1.26
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 800,
+          "odds": 84.4,
+          "prob_ai": 0.0147,
+          "ev_ai": 1.244
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 700,
+          "odds": 88.5,
+          "prob_ai": 0.0145,
+          "ev_ai": 1.281
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
