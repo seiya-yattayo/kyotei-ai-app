@@ -20936,6 +20936,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-24 11:36"
+    },
+    {
+      "key": "20261224_09_05",
+      "hd": "20261224",
+      "date": "2026-12-24",
+      "jcd": 9,
+      "venue": "津",
+      "rno": 5,
+      "deadline": "12:28",
+      "race_name": "５ールドレース",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-24 12:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 6000,
+          "odds": 4.3,
+          "prob_ai": 0.2336,
+          "ev_ai": 1.004
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 2700,
+          "odds": 9.6,
+          "prob_ai": 0.1385,
+          "ev_ai": 1.33
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1300,
+          "odds": 20.5,
+          "prob_ai": 0.0551,
+          "ev_ai": 1.13
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
