@@ -22068,13 +22068,14 @@
           "ev_ai": 1.381
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-2-6 (900円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-25 10:21"
     },
     {
       "key": "20261225_11_01",
@@ -22131,6 +22132,57 @@
           "odds": 60.4,
           "prob_ai": 0.0199,
           "ev_ai": 1.204
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261225_18_05",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 18,
+      "venue": "徳山",
+      "rno": 5,
+      "deadline": "10:28",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-25 10:21",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-5",
+          "bet": 4600,
+          "odds": 15.5,
+          "prob_ai": 0.0795,
+          "ev_ai": 1.232
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 2000,
+          "odds": 37.4,
+          "prob_ai": 0.0348,
+          "ev_ai": 1.303
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 2100,
+          "odds": 35.5,
+          "prob_ai": 0.0323,
+          "ev_ai": 1.146
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1300,
+          "odds": 55.1,
+          "prob_ai": 0.0195,
+          "ev_ai": 1.077
         }
       ],
       "status": "pending",
