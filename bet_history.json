@@ -22505,13 +22505,14 @@
           "ev_ai": 1.192
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "5-6-1 (153,760円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-25 11:51"
     },
     {
       "key": "20261225_06_04",
