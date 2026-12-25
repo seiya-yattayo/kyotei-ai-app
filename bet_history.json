@@ -23515,6 +23515,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-25 16:16"
+    },
+    {
+      "key": "20261225_19_09",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 19,
+      "venue": "下関",
+      "rno": 9,
+      "deadline": "19:02",
+      "race_name": "シーモ特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-25 18:56",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-5",
+          "bet": 5700,
+          "odds": 10.2,
+          "prob_ai": 0.111,
+          "ev_ai": 1.132
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2800,
+          "odds": 20.4,
+          "prob_ai": 0.0636,
+          "ev_ai": 1.297
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1500,
+          "odds": 39.8,
+          "prob_ai": 0.0253,
+          "ev_ai": 1.007
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
