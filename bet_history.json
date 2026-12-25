@@ -22460,6 +22460,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261225_11_04",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 11,
+      "venue": "びわこ",
+      "rno": 4,
+      "deadline": "11:42",
+      "race_name": "一般",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-25 11:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-6",
+          "bet": 4700,
+          "odds": 7.0,
+          "prob_ai": 0.1904,
+          "ev_ai": 1.333
+        },
+        {
+          "combo": "4-1-6",
+          "bet": 2000,
+          "odds": 16.1,
+          "prob_ai": 0.0699,
+          "ev_ai": 1.125
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 2000,
+          "odds": 16.9,
+          "prob_ai": 0.0698,
+          "ev_ai": 1.179
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1300,
+          "odds": 26.4,
+          "prob_ai": 0.0452,
+          "ev_ai": 1.192
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
