@@ -22511,6 +22511,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261225_06_04",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 6,
+      "venue": "浜名湖",
+      "rno": 4,
+      "deadline": "11:49",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-25 11:41",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 7300,
+          "odds": 6.0,
+          "prob_ai": 0.1679,
+          "ev_ai": 1.008
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1800,
+          "odds": 25.2,
+          "prob_ai": 0.0482,
+          "ev_ai": 1.215
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 900,
+          "odds": 52.7,
+          "prob_ai": 0.0196,
+          "ev_ai": 1.035
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
