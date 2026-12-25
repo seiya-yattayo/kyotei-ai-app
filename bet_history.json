@@ -23560,6 +23560,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-25 19:11"
+    },
+    {
+      "key": "20261226_18_02",
+      "hd": "20261226",
+      "date": "2026-12-26",
+      "jcd": 18,
+      "venue": "徳山",
+      "rno": 2,
+      "deadline": "09:01",
+      "race_name": "狙いトク特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-26 08:51",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 3500,
+          "odds": 15.0,
+          "prob_ai": 0.0858,
+          "ev_ai": 1.287
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 3100,
+          "odds": 17.3,
+          "prob_ai": 0.0705,
+          "ev_ai": 1.219
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 2500,
+          "odds": 21.6,
+          "prob_ai": 0.057,
+          "ev_ai": 1.231
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 900,
+          "odds": 59.3,
+          "prob_ai": 0.0203,
+          "ev_ai": 1.201
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
