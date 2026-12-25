@@ -22796,13 +22796,14 @@
           "ev_ai": 1.006
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-2-3 (790円)",
+      "hit_pay": 47400,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 47400,
+      "profit": 37400,
+      "outcome": "plus",
+      "settled_at": "2026-12-25 13:01"
     },
     {
       "key": "20261225_09_06",
