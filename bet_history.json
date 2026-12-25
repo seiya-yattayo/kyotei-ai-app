@@ -22192,6 +22192,64 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261225_09_01",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 9,
+      "venue": "津",
+      "rno": 1,
+      "deadline": "10:31",
+      "race_name": "ツッキーレース",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-25 10:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 4100,
+          "odds": 11.3,
+          "prob_ai": 0.0927,
+          "ev_ai": 1.048
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 2900,
+          "odds": 16.1,
+          "prob_ai": 0.0655,
+          "ev_ai": 1.055
+        },
+        {
+          "combo": "1-6-4",
+          "bet": 1400,
+          "odds": 32.9,
+          "prob_ai": 0.0363,
+          "ev_ai": 1.194
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1100,
+          "odds": 42.9,
+          "prob_ai": 0.0243,
+          "ev_ai": 1.041
+        },
+        {
+          "combo": "1-6-5",
+          "bet": 500,
+          "odds": 101.8,
+          "prob_ai": 0.0131,
+          "ev_ai": 1.335
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
