@@ -22699,13 +22699,14 @@
           "ev_ai": 1.086
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-3-4 (550円)",
+      "hit_pay": 31350,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 31350,
+      "profit": 21350,
+      "outcome": "plus",
+      "settled_at": "2026-12-25 12:46"
     },
     {
       "key": "20261225_06_06",
@@ -22748,6 +22749,108 @@
           "odds": 39.2,
           "prob_ai": 0.0303,
           "ev_ai": 1.19
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261225_13_06",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 13,
+      "venue": "尼崎",
+      "rno": 6,
+      "deadline": "12:53",
+      "race_name": "昼どきピンクル",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-25 12:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 6000,
+          "odds": 11.4,
+          "prob_ai": 0.0896,
+          "ev_ai": 1.021
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 3000,
+          "odds": 22.6,
+          "prob_ai": 0.0468,
+          "ev_ai": 1.058
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1000,
+          "odds": 73.0,
+          "prob_ai": 0.0138,
+          "ev_ai": 1.006
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261225_09_06",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 9,
+      "venue": "津",
+      "rno": 6,
+      "deadline": "12:55",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-25 12:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-3",
+          "bet": 3500,
+          "odds": 15.6,
+          "prob_ai": 0.074,
+          "ev_ai": 1.154
+        },
+        {
+          "combo": "1-2-3",
+          "bet": 2500,
+          "odds": 22.2,
+          "prob_ai": 0.0481,
+          "ev_ai": 1.069
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 1900,
+          "odds": 28.7,
+          "prob_ai": 0.0367,
+          "ev_ai": 1.054
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1100,
+          "odds": 52.1,
+          "prob_ai": 0.0236,
+          "ev_ai": 1.23
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1000,
+          "odds": 53.7,
+          "prob_ai": 0.0187,
+          "ev_ai": 1.003
         }
       ],
       "status": "pending",
