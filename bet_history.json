@@ -22860,6 +22860,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261225_08_06",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 8,
+      "venue": "常滑",
+      "rno": 6,
+      "deadline": "12:58",
+      "race_name": "昼トコ小判Ｒ",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-25 12:51",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-3",
+          "bet": 3900,
+          "odds": 9.9,
+          "prob_ai": 0.1052,
+          "ev_ai": 1.042
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 3400,
+          "odds": 11.1,
+          "prob_ai": 0.0938,
+          "ev_ai": 1.041
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1500,
+          "odds": 26.0,
+          "prob_ai": 0.0396,
+          "ev_ai": 1.028
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 1200,
+          "odds": 33.0,
+          "prob_ai": 0.0335,
+          "ev_ai": 1.106
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
