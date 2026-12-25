@@ -22609,6 +22609,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261225_17_06",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 17,
+      "venue": "宮島",
+      "rno": 6,
+      "deadline": "12:35",
+      "race_name": "ランチ特賞",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-25 12:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 3900,
+          "odds": 8.3,
+          "prob_ai": 0.121,
+          "ev_ai": 1.004
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 2900,
+          "odds": 11.1,
+          "prob_ai": 0.1131,
+          "ev_ai": 1.255
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 3200,
+          "odds": 10.2,
+          "prob_ai": 0.1014,
+          "ev_ai": 1.035
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
