@@ -21965,6 +21965,71 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-25 09:41"
+    },
+    {
+      "key": "20261225_18_04",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 18,
+      "venue": "徳山",
+      "rno": 4,
+      "deadline": "10:01",
+      "race_name": "ガチトク予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-25 09:51",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 4400,
+          "odds": 9.0,
+          "prob_ai": 0.1202,
+          "ev_ai": 1.082
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1800,
+          "odds": 22.7,
+          "prob_ai": 0.0457,
+          "ev_ai": 1.038
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1400,
+          "odds": 29.5,
+          "prob_ai": 0.0382,
+          "ev_ai": 1.127
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 1000,
+          "odds": 43.0,
+          "prob_ai": 0.0277,
+          "ev_ai": 1.193
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 700,
+          "odds": 57.9,
+          "prob_ai": 0.0227,
+          "ev_ai": 1.315
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 700,
+          "odds": 57.1,
+          "prob_ai": 0.0221,
+          "ev_ai": 1.262
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
