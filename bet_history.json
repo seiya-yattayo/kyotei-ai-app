@@ -23026,6 +23026,50 @@
       "profit": 36460,
       "outcome": "plus",
       "settled_at": "2026-12-25 13:21"
+    },
+    {
+      "key": "20261225_17_08",
+      "hd": "20261225",
+      "date": "2026-12-25",
+      "jcd": 17,
+      "venue": "宮島",
+      "rno": 8,
+      "deadline": "13:31",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-25 13:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-6-2",
+          "bet": 5200,
+          "odds": 14.3,
+          "prob_ai": 0.0842,
+          "ev_ai": 1.204
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 2800,
+          "odds": 27.2,
+          "prob_ai": 0.0441,
+          "ev_ai": 1.201
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 2000,
+          "odds": 37.5,
+          "prob_ai": 0.0286,
+          "ev_ai": 1.071
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
