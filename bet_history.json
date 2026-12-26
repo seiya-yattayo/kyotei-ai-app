@@ -24379,6 +24379,85 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-26 15:21"
+    },
+    {
+      "key": "20261226_05_12",
+      "hd": "20261226",
+      "date": "2026-12-26",
+      "jcd": 5,
+      "venue": "多摩川",
+      "rno": 12,
+      "deadline": "15:45",
+      "race_name": "ドリーム戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-26 15:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 1800,
+          "odds": 18.5,
+          "prob_ai": 0.0683,
+          "ev_ai": 1.264
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 1700,
+          "odds": 20.1,
+          "prob_ai": 0.0543,
+          "ev_ai": 1.092
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 1100,
+          "odds": 31.7,
+          "prob_ai": 0.0419,
+          "ev_ai": 1.328
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1400,
+          "odds": 24.5,
+          "prob_ai": 0.0416,
+          "ev_ai": 1.018
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1000,
+          "odds": 32.6,
+          "prob_ai": 0.0398,
+          "ev_ai": 1.299
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 1200,
+          "odds": 26.9,
+          "prob_ai": 0.0396,
+          "ev_ai": 1.064
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 900,
+          "odds": 39.1,
+          "prob_ai": 0.0317,
+          "ev_ai": 1.24
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 900,
+          "odds": 37.6,
+          "prob_ai": 0.0285,
+          "ev_ai": 1.071
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
