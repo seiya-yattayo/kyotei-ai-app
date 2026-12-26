@@ -23657,6 +23657,71 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-26 09:36"
+    },
+    {
+      "key": "20261226_22_01",
+      "hd": "20261226",
+      "date": "2026-12-26",
+      "jcd": 22,
+      "venue": "福岡",
+      "rno": 1,
+      "deadline": "10:47",
+      "race_name": "カタメン１予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-26 10:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-5",
+          "bet": 5000,
+          "odds": 7.7,
+          "prob_ai": 0.1312,
+          "ev_ai": 1.01
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2400,
+          "odds": 16.2,
+          "prob_ai": 0.0631,
+          "ev_ai": 1.022
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 800,
+          "odds": 50.9,
+          "prob_ai": 0.0225,
+          "ev_ai": 1.146
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 700,
+          "odds": 54.6,
+          "prob_ai": 0.0215,
+          "ev_ai": 1.172
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 600,
+          "odds": 64.0,
+          "prob_ai": 0.0188,
+          "ev_ai": 1.205
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 500,
+          "odds": 82.8,
+          "prob_ai": 0.015,
+          "ev_ai": 1.238
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
