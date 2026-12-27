@@ -25972,6 +25972,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261227_04_12",
+      "hd": "20261227",
+      "date": "2026-12-27",
+      "jcd": 4,
+      "venue": "平和島",
+      "rno": 12,
+      "deadline": "16:06",
+      "race_name": "記者選抜",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-27 15:56",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 4700,
+          "odds": 10.6,
+          "prob_ai": 0.1159,
+          "ev_ai": 1.229
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 2500,
+          "odds": 20.1,
+          "prob_ai": 0.054,
+          "ev_ai": 1.085
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 2100,
+          "odds": 24.4,
+          "prob_ai": 0.05,
+          "ev_ai": 1.219
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 700,
+          "odds": 77.4,
+          "prob_ai": 0.0166,
+          "ev_ai": 1.284
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
