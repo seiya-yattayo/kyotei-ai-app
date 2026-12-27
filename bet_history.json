@@ -25869,6 +25869,51 @@
           "ev_ai": 1.096
         }
       ],
+      "status": "settled",
+      "result_str": "3-2-4 (5,830円)",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-27 15:51"
+    },
+    {
+      "key": "20261227_22_11",
+      "hd": "20261227",
+      "date": "2026-12-27",
+      "jcd": 22,
+      "venue": "福岡",
+      "rno": 11,
+      "deadline": "15:53",
+      "race_name": "予選特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-27 15:51",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-2",
+          "bet": 5200,
+          "odds": 13.5,
+          "prob_ai": 0.0962,
+          "ev_ai": 1.298
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 3200,
+          "odds": 21.6,
+          "prob_ai": 0.0595,
+          "ev_ai": 1.285
+        },
+        {
+          "combo": "1-6-5",
+          "bet": 1600,
+          "odds": 45.7,
+          "prob_ai": 0.0255,
+          "ev_ai": 1.166
+        }
+      ],
       "status": "pending",
       "result_str": "",
       "hit_pay": 0,
