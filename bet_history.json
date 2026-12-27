@@ -26417,13 +26417,14 @@
           "ev_ai": 1.236
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-5-4 (5,590円)",
+      "hit_pay": 50310,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 50310,
+      "profit": 40310,
+      "outcome": "plus",
+      "settled_at": "2026-12-27 20:06"
     },
     {
       "key": "20261227_15_11",
@@ -26473,6 +26474,57 @@
           "odds": 60.4,
           "prob_ai": 0.0194,
           "ev_ai": 1.171
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261227_20_11",
+      "hd": "20261227",
+      "date": "2026-12-27",
+      "jcd": 20,
+      "venue": "若松",
+      "rno": 11,
+      "deadline": "20:17",
+      "race_name": "予選特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-27 20:06",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-6",
+          "bet": 3900,
+          "odds": 17.5,
+          "prob_ai": 0.0625,
+          "ev_ai": 1.094
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 2600,
+          "odds": 27.2,
+          "prob_ai": 0.0387,
+          "ev_ai": 1.052
+        },
+        {
+          "combo": "1-6-5",
+          "bet": 1900,
+          "odds": 35.8,
+          "prob_ai": 0.028,
+          "ev_ai": 1.004
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1600,
+          "odds": 43.6,
+          "prob_ai": 0.0272,
+          "ev_ai": 1.187
         }
       ],
       "status": "pending",
