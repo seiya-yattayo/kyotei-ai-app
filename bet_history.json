@@ -24794,13 +24794,14 @@
           "ev_ai": 1.024
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-2-5 (1,270円)",
+      "hit_pay": 43180,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 43180,
+      "profit": 33180,
+      "outcome": "plus",
+      "settled_at": "2026-12-27 10:26"
     },
     {
       "key": "20261227_05_01",
@@ -24836,6 +24837,50 @@
           "odds": 22.5,
           "prob_ai": 0.0479,
           "ev_ai": 1.078
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261227_10_05",
+      "hd": "20261227",
+      "date": "2026-12-27",
+      "jcd": 10,
+      "venue": "三国",
+      "rno": 5,
+      "deadline": "10:33",
+      "race_name": "予選",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-27 10:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "4-1-2",
+          "bet": 4800,
+          "odds": 10.9,
+          "prob_ai": 0.0983,
+          "ev_ai": 1.072
+        },
+        {
+          "combo": "4-2-1",
+          "bet": 2700,
+          "odds": 19.3,
+          "prob_ai": 0.057,
+          "ev_ai": 1.1
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 2500,
+          "odds": 21.4,
+          "prob_ai": 0.0528,
+          "ev_ai": 1.13
         }
       ],
       "status": "pending",
