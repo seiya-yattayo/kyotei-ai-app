@@ -26536,6 +26536,57 @@
       "profit": 42650,
       "outcome": "plus",
       "settled_at": "2026-12-27 20:26"
+    },
+    {
+      "key": "20261228_10_01",
+      "hd": "20261228",
+      "date": "2026-12-28",
+      "jcd": 10,
+      "venue": "三国",
+      "rno": 1,
+      "deadline": "08:51",
+      "race_name": "みくにあさイチ",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-28 08:41",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-4",
+          "bet": 5900,
+          "odds": 6.8,
+          "prob_ai": 0.1573,
+          "ev_ai": 1.07
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2400,
+          "odds": 16.9,
+          "prob_ai": 0.0644,
+          "ev_ai": 1.088
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1000,
+          "odds": 41.9,
+          "prob_ai": 0.0267,
+          "ev_ai": 1.117
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 700,
+          "odds": 56.0,
+          "prob_ai": 0.0237,
+          "ev_ai": 1.324
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
