@@ -26136,6 +26136,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261227_01_06",
+      "hd": "20261227",
+      "date": "2026-12-27",
+      "jcd": 1,
+      "venue": "桐生",
+      "rno": 6,
+      "deadline": "17:37",
+      "race_name": "ドラドキ目玉",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-27 17:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-2",
+          "bet": 4700,
+          "odds": 12.0,
+          "prob_ai": 0.0924,
+          "ev_ai": 1.109
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 3200,
+          "odds": 17.4,
+          "prob_ai": 0.0702,
+          "ev_ai": 1.222
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 2100,
+          "odds": 26.4,
+          "prob_ai": 0.0437,
+          "ev_ai": 1.154
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
