@@ -24711,6 +24711,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261227_10_03",
+      "hd": "20261227",
+      "date": "2026-12-27",
+      "jcd": 10,
+      "venue": "三国",
+      "rno": 3,
+      "deadline": "09:39",
+      "race_name": "みくにあさズバ",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-27 09:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 7000,
+          "odds": 4.3,
+          "prob_ai": 0.2785,
+          "ev_ai": 1.198
+        },
+        {
+          "combo": "2-1-3",
+          "bet": 1600,
+          "odds": 19.5,
+          "prob_ai": 0.0645,
+          "ev_ai": 1.257
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1400,
+          "odds": 22.2,
+          "prob_ai": 0.0554,
+          "ev_ai": 1.229
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
