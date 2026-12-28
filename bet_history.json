@@ -27488,6 +27488,51 @@
           "ev_ai": 1.091
         }
       ],
+      "status": "settled",
+      "result_str": "1-2-3 (760円)",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-28 15:16"
+    },
+    {
+      "key": "20261228_02_11",
+      "hd": "20261228",
+      "date": "2026-12-28",
+      "jcd": 2,
+      "venue": "戸田",
+      "rno": 11,
+      "deadline": "15:23",
+      "race_name": "戸田特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-28 15:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 4800,
+          "odds": 14.7,
+          "prob_ai": 0.077,
+          "ev_ai": 1.132
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 3700,
+          "odds": 18.9,
+          "prob_ai": 0.0677,
+          "ev_ai": 1.28
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1500,
+          "odds": 48.3,
+          "prob_ai": 0.0232,
+          "ev_ai": 1.121
+        }
+      ],
       "status": "pending",
       "result_str": "",
       "hit_pay": 0,
