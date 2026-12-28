@@ -27715,6 +27715,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261228_02_12",
+      "hd": "20261228",
+      "date": "2026-12-28",
+      "jcd": 2,
+      "venue": "戸田",
+      "rno": 12,
+      "deadline": "15:55",
+      "race_name": "記者選抜戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-28 15:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 4700,
+          "odds": 10.9,
+          "prob_ai": 0.1079,
+          "ev_ai": 1.176
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 3700,
+          "odds": 13.9,
+          "prob_ai": 0.0824,
+          "ev_ai": 1.146
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1600,
+          "odds": 32.9,
+          "prob_ai": 0.0344,
+          "ev_ai": 1.131
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
