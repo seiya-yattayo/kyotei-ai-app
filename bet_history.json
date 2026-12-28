@@ -27190,13 +27190,14 @@
           "ev_ai": 1.147
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "3-4-2 (580円) [返還:1,5]",
       "hit_pay": 0,
-      "refund_amt": 0,
-      "total_pay": 0,
+      "refund_amt": 10000,
+      "total_pay": 10000,
       "profit": 0,
-      "outcome": ""
+      "outcome": "refund",
+      "settled_at": "2026-12-28 14:16"
     },
     {
       "key": "20261228_16_08",
@@ -27234,13 +27235,14 @@
           "ev_ai": 1.076
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "2-1-6 (7,980円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-28 14:16"
     },
     {
       "key": "20261228_05_09",
@@ -27283,6 +27285,50 @@
           "odds": 43.0,
           "prob_ai": 0.0284,
           "ev_ai": 1.223
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261228_18_12",
+      "hd": "20261228",
+      "date": "2026-12-28",
+      "jcd": 18,
+      "venue": "徳山",
+      "rno": 12,
+      "deadline": "14:18",
+      "race_name": "優勝戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-28 14:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 7400,
+          "odds": 7.3,
+          "prob_ai": 0.1433,
+          "ev_ai": 1.046
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1700,
+          "odds": 32.9,
+          "prob_ai": 0.0373,
+          "ev_ai": 1.228
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 900,
+          "odds": 60.5,
+          "prob_ai": 0.0201,
+          "ev_ai": 1.216
         }
       ],
       "status": "pending",
