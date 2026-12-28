@@ -27953,6 +27953,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261228_01_05",
+      "hd": "20261228",
+      "date": "2026-12-28",
+      "jcd": 1,
+      "venue": "桐生",
+      "rno": 5,
+      "deadline": "17:08",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-28 17:01",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-3",
+          "bet": 3100,
+          "odds": 24.7,
+          "prob_ai": 0.0544,
+          "ev_ai": 1.344
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 3300,
+          "odds": 23.5,
+          "prob_ai": 0.0502,
+          "ev_ai": 1.179
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 3600,
+          "odds": 21.8,
+          "prob_ai": 0.0464,
+          "ev_ai": 1.012
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
