@@ -26751,6 +26751,50 @@
       "profit": 43200,
       "outcome": "plus",
       "settled_at": "2026-12-28 10:21"
+    },
+    {
+      "key": "20261228_17_02",
+      "hd": "20261228",
+      "date": "2026-12-28",
+      "jcd": 17,
+      "venue": "宮島",
+      "rno": 2,
+      "deadline": "10:36",
+      "race_name": "一般戦",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2026-12-28 10:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 5100,
+          "odds": 12.0,
+          "prob_ai": 0.1001,
+          "ev_ai": 1.201
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 2900,
+          "odds": 20.7,
+          "prob_ai": 0.0581,
+          "ev_ai": 1.204
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2000,
+          "odds": 30.0,
+          "prob_ai": 0.0461,
+          "ev_ai": 1.383
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
