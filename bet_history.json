@@ -26692,6 +26692,64 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-28 10:01"
+    },
+    {
+      "key": "20261228_17_01",
+      "hd": "20261228",
+      "date": "2026-12-28",
+      "jcd": 17,
+      "venue": "宮島",
+      "rno": 1,
+      "deadline": "10:12",
+      "race_name": "ファーストＢ",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-28 10:06",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 5000,
+          "odds": 12.9,
+          "prob_ai": 0.0803,
+          "ev_ai": 1.036
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 1600,
+          "odds": 41.9,
+          "prob_ai": 0.0291,
+          "ev_ai": 1.221
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1400,
+          "odds": 47.0,
+          "prob_ai": 0.0268,
+          "ev_ai": 1.262
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 1000,
+          "odds": 63.1,
+          "prob_ai": 0.0185,
+          "ev_ai": 1.167
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1000,
+          "odds": 68.4,
+          "prob_ai": 0.0166,
+          "ev_ai": 1.136
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
