@@ -27585,13 +27585,14 @@
           "ev_ai": 1.044
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-6-3 (850円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-28 15:51"
     },
     {
       "key": "20261228_05_12",
@@ -27750,6 +27751,85 @@
           "odds": 32.9,
           "prob_ai": 0.0344,
           "ev_ai": 1.131
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261228_12_09",
+      "hd": "20261228",
+      "date": "2026-12-28",
+      "jcd": 12,
+      "venue": "住之江",
+      "rno": 9,
+      "deadline": "16:00",
+      "race_name": "シリーズ戦予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-28 15:51",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 2800,
+          "odds": 9.3,
+          "prob_ai": 0.1125,
+          "ev_ai": 1.046
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 2200,
+          "odds": 11.7,
+          "prob_ai": 0.0894,
+          "ev_ai": 1.045
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 1300,
+          "odds": 21.0,
+          "prob_ai": 0.0519,
+          "ev_ai": 1.09
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1100,
+          "odds": 24.4,
+          "prob_ai": 0.0436,
+          "ev_ai": 1.063
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 700,
+          "odds": 36.6,
+          "prob_ai": 0.0348,
+          "ev_ai": 1.272
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 800,
+          "odds": 32.1,
+          "prob_ai": 0.0331,
+          "ev_ai": 1.064
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 600,
+          "odds": 49.0,
+          "prob_ai": 0.024,
+          "ev_ai": 1.174
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 500,
+          "odds": 59.5,
+          "prob_ai": 0.0191,
+          "ev_ai": 1.137
         }
       ],
       "status": "pending",
