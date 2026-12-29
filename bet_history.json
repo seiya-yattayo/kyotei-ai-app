@@ -29315,13 +29315,14 @@
           "ev_ai": 1.264
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "2-1-6 (10,760円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-29 15:06"
     },
     {
       "key": "20261229_05_11",
@@ -29364,6 +29365,50 @@
           "odds": 51.5,
           "prob_ai": 0.0231,
           "ev_ai": 1.19
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261229_24_01",
+      "hd": "20261229",
+      "date": "2026-12-29",
+      "jcd": 24,
+      "venue": "大村",
+      "rno": 1,
+      "deadline": "15:17",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-29 15:06",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-4",
+          "bet": 5800,
+          "odds": 7.1,
+          "prob_ai": 0.148,
+          "ev_ai": 1.051
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 2700,
+          "odds": 15.5,
+          "prob_ai": 0.0708,
+          "ev_ai": 1.098
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 1500,
+          "odds": 28.8,
+          "prob_ai": 0.0382,
+          "ev_ai": 1.101
         }
       ],
       "status": "pending",
