@@ -28556,6 +28556,64 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261229_22_02",
+      "hd": "20261229",
+      "date": "2026-12-29",
+      "jcd": 22,
+      "venue": "福岡",
+      "rno": 2,
+      "deadline": "11:15",
+      "race_name": "一般戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-29 11:06",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 3900,
+          "odds": 10.5,
+          "prob_ai": 0.0986,
+          "ev_ai": 1.036
+        },
+        {
+          "combo": "1-2-3",
+          "bet": 2300,
+          "odds": 17.8,
+          "prob_ai": 0.0622,
+          "ev_ai": 1.107
+        },
+        {
+          "combo": "1-6-3",
+          "bet": 1800,
+          "odds": 22.7,
+          "prob_ai": 0.0548,
+          "ev_ai": 1.245
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1400,
+          "odds": 29.2,
+          "prob_ai": 0.0378,
+          "ev_ai": 1.102
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 600,
+          "odds": 69.1,
+          "prob_ai": 0.0165,
+          "ev_ai": 1.143
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
