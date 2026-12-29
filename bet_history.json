@@ -30051,6 +30051,50 @@
       "profit": 21020,
       "outcome": "plus",
       "settled_at": "2026-12-29 19:06"
+    },
+    {
+      "key": "20261229_19_11",
+      "hd": "20261229",
+      "date": "2026-12-29",
+      "jcd": 19,
+      "venue": "下関",
+      "rno": 11,
+      "deadline": "20:02",
+      "race_name": "予選特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-29 19:51",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-3",
+          "bet": 7400,
+          "odds": 7.8,
+          "prob_ai": 0.1304,
+          "ev_ai": 1.017
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 1200,
+          "odds": 50.0,
+          "prob_ai": 0.0249,
+          "ev_ai": 1.245
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 1400,
+          "odds": 43.6,
+          "prob_ai": 0.0232,
+          "ev_ai": 1.01
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
