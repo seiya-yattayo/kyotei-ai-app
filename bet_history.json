@@ -28355,13 +28355,14 @@
           "ev_ai": 1.079
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-3-4 (900円)",
+      "hit_pay": 35100,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 35100,
+      "profit": 25100,
+      "outcome": "plus",
+      "settled_at": "2026-12-29 09:56"
     }
   ]
 }
