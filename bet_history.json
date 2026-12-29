@@ -29529,6 +29529,115 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261229_22_11",
+      "hd": "20261229",
+      "date": "2026-12-29",
+      "jcd": 22,
+      "venue": "福岡",
+      "rno": 11,
+      "deadline": "15:53",
+      "race_name": "準優勝戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-29 15:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 5300,
+          "odds": 10.1,
+          "prob_ai": 0.1065,
+          "ev_ai": 1.076
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 2900,
+          "odds": 18.6,
+          "prob_ai": 0.0607,
+          "ev_ai": 1.129
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 1000,
+          "odds": 55.5,
+          "prob_ai": 0.0238,
+          "ev_ai": 1.322
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 800,
+          "odds": 74.7,
+          "prob_ai": 0.0165,
+          "ev_ai": 1.235
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261229_02_12",
+      "hd": "20261229",
+      "date": "2026-12-29",
+      "jcd": 2,
+      "venue": "戸田",
+      "rno": 12,
+      "deadline": "15:55",
+      "race_name": "記者選抜戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-29 15:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 3600,
+          "odds": 17.7,
+          "prob_ai": 0.0602,
+          "ev_ai": 1.066
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2800,
+          "odds": 23.4,
+          "prob_ai": 0.0551,
+          "ev_ai": 1.289
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1300,
+          "odds": 50.1,
+          "prob_ai": 0.0249,
+          "ev_ai": 1.246
+        },
+        {
+          "combo": "1-6-5",
+          "bet": 1200,
+          "odds": 57.3,
+          "prob_ai": 0.0228,
+          "ev_ai": 1.308
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 1100,
+          "odds": 59.8,
+          "prob_ai": 0.0218,
+          "ev_ai": 1.304
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
