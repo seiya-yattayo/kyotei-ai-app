@@ -28750,13 +28750,14 @@
           "ev_ai": 1.136
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "2-4-3 (1,590円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-29 12:01"
     },
     {
       "key": "20261229_09_04",
@@ -28806,6 +28807,50 @@
           "odds": 41.8,
           "prob_ai": 0.0247,
           "ev_ai": 1.031
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261229_06_04",
+      "hd": "20261229",
+      "date": "2026-12-29",
+      "jcd": 6,
+      "venue": "浜名湖",
+      "rno": 4,
+      "deadline": "12:04",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-29 12:01",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 4400,
+          "odds": 16.1,
+          "prob_ai": 0.0707,
+          "ev_ai": 1.139
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 3000,
+          "odds": 24.1,
+          "prob_ai": 0.0421,
+          "ev_ai": 1.015
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 2600,
+          "odds": 27.1,
+          "prob_ai": 0.0379,
+          "ev_ai": 1.026
         }
       ],
       "status": "pending",
