@@ -31444,13 +31444,14 @@
           "ev_ai": 1.142
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "2-3-5 (4,730円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-30 14:46"
     },
     {
       "key": "20261230_16_09",
