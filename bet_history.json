@@ -31770,6 +31770,64 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261230_03_12",
+      "hd": "20261230",
+      "date": "2026-12-30",
+      "jcd": 3,
+      "venue": "江戸川",
+      "rno": 12,
+      "deadline": "16:00",
+      "race_name": "優勝戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-30 15:51",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-5",
+          "bet": 2400,
+          "odds": 30.0,
+          "prob_ai": 0.041,
+          "ev_ai": 1.23
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 2400,
+          "odds": 30.3,
+          "prob_ai": 0.0356,
+          "ev_ai": 1.078
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1900,
+          "odds": 38.4,
+          "prob_ai": 0.0315,
+          "ev_ai": 1.209
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 2000,
+          "odds": 35.5,
+          "prob_ai": 0.0292,
+          "ev_ai": 1.036
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1300,
+          "odds": 55.1,
+          "prob_ai": 0.0205,
+          "ev_ai": 1.13
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
