@@ -30141,6 +30141,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-29 20:51"
+    },
+    {
+      "key": "20261230_23_02",
+      "hd": "20261230",
+      "date": "2026-12-30",
+      "jcd": 23,
+      "venue": "唐津",
+      "rno": 2,
+      "deadline": "09:09",
+      "race_name": "モー２ング戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-30 09:01",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 7200,
+          "odds": 6.3,
+          "prob_ai": 0.1642,
+          "ev_ai": 1.034
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 2100,
+          "odds": 22.0,
+          "prob_ai": 0.0484,
+          "ev_ai": 1.064
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 700,
+          "odds": 64.8,
+          "prob_ai": 0.0164,
+          "ev_ai": 1.065
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
