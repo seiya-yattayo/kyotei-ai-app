@@ -31763,13 +31763,14 @@
           "ev_ai": 1.135
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-2-4 (1,830円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-30 16:01"
     },
     {
       "key": "20261230_03_12",
@@ -31870,6 +31871,57 @@
           "odds": 44.4,
           "prob_ai": 0.0242,
           "ev_ai": 1.073
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261230_19_03",
+      "hd": "20261230",
+      "date": "2026-12-30",
+      "jcd": 19,
+      "venue": "下関",
+      "rno": 3,
+      "deadline": "16:06",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-30 16:01",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 5200,
+          "odds": 12.1,
+          "prob_ai": 0.0881,
+          "ev_ai": 1.066
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 1700,
+          "odds": 37.4,
+          "prob_ai": 0.0352,
+          "ev_ai": 1.318
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1700,
+          "odds": 37.8,
+          "prob_ai": 0.0334,
+          "ev_ai": 1.261
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1400,
+          "odds": 44.8,
+          "prob_ai": 0.027,
+          "ev_ai": 1.208
         }
       ],
       "status": "pending",
