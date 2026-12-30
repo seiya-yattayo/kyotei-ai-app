@@ -30556,6 +30556,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261230_09_05",
+      "hd": "20261230",
+      "date": "2026-12-30",
+      "jcd": 9,
+      "venue": "津",
+      "rno": 5,
+      "deadline": "12:23",
+      "race_name": "５ールドレース",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-30 12:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 5500,
+          "odds": 10.8,
+          "prob_ai": 0.1104,
+          "ev_ai": 1.192
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 3500,
+          "odds": 16.9,
+          "prob_ai": 0.0682,
+          "ev_ai": 1.152
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 1000,
+          "odds": 62.5,
+          "prob_ai": 0.0176,
+          "ev_ai": 1.102
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
