@@ -32128,6 +32128,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-30 18:01"
+    },
+    {
+      "key": "20261230_01_08",
+      "hd": "20261230",
+      "date": "2026-12-30",
+      "jcd": 1,
+      "venue": "桐生",
+      "rno": 8,
+      "deadline": "18:39",
+      "race_name": "ドラドキ５",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-30 18:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-3",
+          "bet": 3900,
+          "odds": 11.0,
+          "prob_ai": 0.0917,
+          "ev_ai": 1.008
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 3100,
+          "odds": 13.6,
+          "prob_ai": 0.0867,
+          "ev_ai": 1.178
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 2000,
+          "odds": 21.3,
+          "prob_ai": 0.0527,
+          "ev_ai": 1.123
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 1000,
+          "odds": 41.8,
+          "prob_ai": 0.0312,
+          "ev_ai": 1.304
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
