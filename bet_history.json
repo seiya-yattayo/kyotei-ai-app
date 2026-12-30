@@ -30230,6 +30230,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261230_23_03",
+      "hd": "20261230",
+      "date": "2026-12-30",
+      "jcd": 23,
+      "venue": "唐津",
+      "rno": 3,
+      "deadline": "09:35",
+      "race_name": "３ライズ戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-30 09:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-3",
+          "bet": 4200,
+          "odds": 12.9,
+          "prob_ai": 0.0829,
+          "ev_ai": 1.069
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 2900,
+          "odds": 18.6,
+          "prob_ai": 0.0591,
+          "ev_ai": 1.1
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 1900,
+          "odds": 28.8,
+          "prob_ai": 0.0455,
+          "ev_ai": 1.311
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1000,
+          "odds": 55.8,
+          "prob_ai": 0.0199,
+          "ev_ai": 1.113
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
