@@ -32082,6 +32082,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261230_20_06",
+      "hd": "20261230",
+      "date": "2026-12-30",
+      "jcd": 20,
+      "venue": "若松",
+      "rno": 6,
+      "deadline": "17:51",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-30 17:41",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-4",
+          "bet": 4900,
+          "odds": 11.4,
+          "prob_ai": 0.0947,
+          "ev_ai": 1.08
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 3200,
+          "odds": 17.5,
+          "prob_ai": 0.072,
+          "ev_ai": 1.259
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 1900,
+          "odds": 28.9,
+          "prob_ai": 0.0451,
+          "ev_ai": 1.302
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
