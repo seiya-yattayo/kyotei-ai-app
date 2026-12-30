@@ -32231,13 +32231,14 @@
           "ev_ai": 1.538
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-3-5 (1,310円)",
+      "hit_pay": 20960,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 20960,
+      "profit": 10960,
+      "outcome": "plus",
+      "settled_at": "2026-12-30 19:11"
     },
     {
       "key": "20261230_20_09",
