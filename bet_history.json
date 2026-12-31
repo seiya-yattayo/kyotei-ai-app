@@ -33751,6 +33751,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261231_16_11",
+      "hd": "20261231",
+      "date": "2026-12-31",
+      "jcd": 16,
+      "venue": "児島",
+      "rno": 11,
+      "deadline": "15:50",
+      "race_name": "鷲羽選抜",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-31 15:41",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 5700,
+          "odds": 4.7,
+          "prob_ai": 0.2326,
+          "ev_ai": 1.093
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 3400,
+          "odds": 8.1,
+          "prob_ai": 0.1247,
+          "ev_ai": 1.01
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 500,
+          "odds": 56.9,
+          "prob_ai": 0.0181,
+          "ev_ai": 1.029
+        },
+        {
+          "combo": "1-4-3",
+          "bet": 400,
+          "odds": 73.7,
+          "prob_ai": 0.0158,
+          "ev_ai": 1.167
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
