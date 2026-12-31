@@ -32943,6 +32943,78 @@
       "profit": 20240,
       "outcome": "plus",
       "settled_at": "2026-12-31 10:51"
+    },
+    {
+      "key": "20261231_16_02",
+      "hd": "20261231",
+      "date": "2026-12-31",
+      "jcd": 16,
+      "venue": "児島",
+      "rno": 2,
+      "deadline": "11:16",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-31 11:06",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-4-6",
+          "bet": 2400,
+          "odds": 18.7,
+          "prob_ai": 0.0649,
+          "ev_ai": 1.213
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1900,
+          "odds": 24.5,
+          "prob_ai": 0.0486,
+          "ev_ai": 1.19
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1700,
+          "odds": 27.0,
+          "prob_ai": 0.0478,
+          "ev_ai": 1.291
+        },
+        {
+          "combo": "1-6-4",
+          "bet": 1200,
+          "odds": 37.7,
+          "prob_ai": 0.0315,
+          "ev_ai": 1.188
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1200,
+          "odds": 39.7,
+          "prob_ai": 0.029,
+          "ev_ai": 1.153
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 800,
+          "odds": 60.1,
+          "prob_ai": 0.0196,
+          "ev_ai": 1.179
+        },
+        {
+          "combo": "1-6-3",
+          "bet": 800,
+          "odds": 57.1,
+          "prob_ai": 0.0177,
+          "ev_ai": 1.012
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
