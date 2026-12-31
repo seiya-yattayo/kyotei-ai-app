@@ -32844,6 +32844,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20261231_21_05",
+      "hd": "20261231",
+      "date": "2026-12-31",
+      "jcd": 21,
+      "venue": "芦屋",
+      "rno": 5,
+      "deadline": "10:40",
+      "race_name": "サンライズＺ戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-31 10:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-6",
+          "bet": 5300,
+          "odds": 9.5,
+          "prob_ai": 0.1171,
+          "ev_ai": 1.113
+        },
+        {
+          "combo": "1-6-3",
+          "bet": 3300,
+          "odds": 15.1,
+          "prob_ai": 0.0683,
+          "ev_ai": 1.031
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 1400,
+          "odds": 37.0,
+          "prob_ai": 0.0301,
+          "ev_ai": 1.115
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
