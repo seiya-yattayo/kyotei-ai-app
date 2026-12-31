@@ -33605,6 +33605,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-31 15:21"
+    },
+    {
+      "key": "20261231_06_11",
+      "hd": "20261231",
+      "date": "2026-12-31",
+      "jcd": 6,
+      "venue": "浜名湖",
+      "rno": 11,
+      "deadline": "15:37",
+      "race_name": "静岡放送特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-31 15:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 4800,
+          "odds": 15.7,
+          "prob_ai": 0.0786,
+          "ev_ai": 1.234
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 2700,
+          "odds": 27.8,
+          "prob_ai": 0.0482,
+          "ev_ai": 1.34
+        },
+        {
+          "combo": "1-2-3",
+          "bet": 2500,
+          "odds": 30.3,
+          "prob_ai": 0.0402,
+          "ev_ai": 1.217
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
