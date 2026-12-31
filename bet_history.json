@@ -32662,6 +32662,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-31 09:41"
+    },
+    {
+      "key": "20261231_08_01",
+      "hd": "20261231",
+      "date": "2026-12-31",
+      "jcd": 8,
+      "venue": "常滑",
+      "rno": 1,
+      "deadline": "10:17",
+      "race_name": "朝トコ小判Ｒ",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-31 10:06",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-5-2",
+          "bet": 3100,
+          "odds": 13.5,
+          "prob_ai": 0.0791,
+          "ev_ai": 1.068
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 2900,
+          "odds": 14.4,
+          "prob_ai": 0.0752,
+          "ev_ai": 1.083
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 2100,
+          "odds": 20.0,
+          "prob_ai": 0.0633,
+          "ev_ai": 1.266
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1900,
+          "odds": 22.8,
+          "prob_ai": 0.05,
+          "ev_ai": 1.14
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
