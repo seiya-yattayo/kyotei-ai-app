@@ -34021,6 +34021,78 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2026-12-31 16:31"
+    },
+    {
+      "key": "20261231_24_01",
+      "hd": "20261231",
+      "date": "2026-12-31",
+      "jcd": 24,
+      "venue": "大村",
+      "rno": 1,
+      "deadline": "17:41",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-31 17:31",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-5",
+          "bet": 2500,
+          "odds": 14.0,
+          "prob_ai": 0.0776,
+          "ev_ai": 1.087
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 2100,
+          "odds": 16.7,
+          "prob_ai": 0.0618,
+          "ev_ai": 1.032
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1600,
+          "odds": 22.0,
+          "prob_ai": 0.0532,
+          "ev_ai": 1.171
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 1500,
+          "odds": 24.1,
+          "prob_ai": 0.0463,
+          "ev_ai": 1.116
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1000,
+          "odds": 35.0,
+          "prob_ai": 0.0321,
+          "ev_ai": 1.124
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 700,
+          "odds": 48.8,
+          "prob_ai": 0.0226,
+          "ev_ai": 1.104
+        },
+        {
+          "combo": "1-5-4",
+          "bet": 600,
+          "odds": 56.4,
+          "prob_ai": 0.0188,
+          "ev_ai": 1.063
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
