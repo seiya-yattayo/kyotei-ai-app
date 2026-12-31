@@ -34131,13 +34131,14 @@
           "ev_ai": 1.053
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-4-6 (670円)",
+      "hit_pay": 46900,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 46900,
+      "profit": 36900,
+      "outcome": "plus",
+      "settled_at": "2026-12-31 17:56"
     }
   ]
 }
