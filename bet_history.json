@@ -32706,13 +32706,14 @@
           "ev_ai": 1.14
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-3-2 (1,500円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-31 10:26"
     },
     {
       "key": "20261231_06_01",
@@ -32776,6 +32777,64 @@
           "odds": 32.6,
           "prob_ai": 0.0324,
           "ev_ai": 1.055
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261231_09_01",
+      "hd": "20261231",
+      "date": "2026-12-31",
+      "jcd": 9,
+      "venue": "津",
+      "rno": 1,
+      "deadline": "10:34",
+      "race_name": "ツッキーレース",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-31 10:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 3100,
+          "odds": 15.0,
+          "prob_ai": 0.0762,
+          "ev_ai": 1.143
+        },
+        {
+          "combo": "1-3-4",
+          "bet": 2700,
+          "odds": 17.4,
+          "prob_ai": 0.069,
+          "ev_ai": 1.2
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 1700,
+          "odds": 27.2,
+          "prob_ai": 0.0456,
+          "ev_ai": 1.241
+        },
+        {
+          "combo": "1-6-3",
+          "bet": 1600,
+          "odds": 28.3,
+          "prob_ai": 0.0442,
+          "ev_ai": 1.252
+        },
+        {
+          "combo": "1-6-5",
+          "bet": 900,
+          "odds": 50.4,
+          "prob_ai": 0.0263,
+          "ev_ai": 1.327
         }
       ],
       "status": "pending",
