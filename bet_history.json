@@ -33902,13 +33902,14 @@
           "ev_ai": 1.349
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-3-6 (1,450円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2026-12-31 16:16"
     },
     {
       "key": "20261231_01_03",
@@ -33951,6 +33952,64 @@
           "odds": 36.1,
           "prob_ai": 0.0293,
           "ev_ai": 1.058
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20261231_16_12",
+      "hd": "20261231",
+      "date": "2026-12-31",
+      "jcd": 16,
+      "venue": "児島",
+      "rno": 12,
+      "deadline": "16:22",
+      "race_name": "くらしき選抜",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2026-12-31 16:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-6",
+          "bet": 3200,
+          "odds": 23.0,
+          "prob_ai": 0.0584,
+          "ev_ai": 1.343
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 2200,
+          "odds": 34.6,
+          "prob_ai": 0.0366,
+          "ev_ai": 1.267
+        },
+        {
+          "combo": "1-4-5",
+          "bet": 1800,
+          "odds": 42.8,
+          "prob_ai": 0.0239,
+          "ev_ai": 1.023
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1400,
+          "odds": 55.1,
+          "prob_ai": 0.0208,
+          "ev_ai": 1.144
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1400,
+          "odds": 55.7,
+          "prob_ai": 0.0187,
+          "ev_ai": 1.044
         }
       ],
       "status": "pending",
