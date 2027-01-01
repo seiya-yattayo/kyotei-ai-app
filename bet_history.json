@@ -34930,6 +34930,64 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2027-01-01 13:26"
+    },
+    {
+      "key": "20270101_21_11",
+      "hd": "20270101",
+      "date": "2027-01-01",
+      "jcd": 21,
+      "venue": "芦屋",
+      "rno": 11,
+      "deadline": "13:41",
+      "race_name": "予選特選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2027-01-01 13:36",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 2700,
+          "odds": 25.1,
+          "prob_ai": 0.0508,
+          "ev_ai": 1.275
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 2600,
+          "odds": 25.7,
+          "prob_ai": 0.04,
+          "ev_ai": 1.028
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 1900,
+          "odds": 36.7,
+          "prob_ai": 0.0368,
+          "ev_ai": 1.35
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1700,
+          "odds": 40.8,
+          "prob_ai": 0.0278,
+          "ev_ai": 1.134
+        },
+        {
+          "combo": "1-6-2",
+          "bet": 1100,
+          "odds": 65.5,
+          "prob_ai": 0.0167,
+          "ev_ai": 1.091
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
