@@ -34514,6 +34514,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2027-01-01 08:56"
+    },
+    {
+      "key": "20270101_10_02",
+      "hd": "20270101",
+      "date": "2027-01-01",
+      "jcd": 10,
+      "venue": "三国",
+      "rno": 2,
+      "deadline": "09:16",
+      "race_name": "みくにあさガチ",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2027-01-01 09:06",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 4800,
+          "odds": 8.6,
+          "prob_ai": 0.1215,
+          "ev_ai": 1.045
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 4000,
+          "odds": 10.3,
+          "prob_ai": 0.1003,
+          "ev_ai": 1.033
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1200,
+          "odds": 34.5,
+          "prob_ai": 0.0372,
+          "ev_ai": 1.284
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
