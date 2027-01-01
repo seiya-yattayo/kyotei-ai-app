@@ -35309,6 +35309,57 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20270101_07_04",
+      "hd": "20270101",
+      "date": "2027-01-01",
+      "jcd": 7,
+      "venue": "蒲郡",
+      "rno": 4,
+      "deadline": "16:32",
+      "race_name": "予選",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2027-01-01 16:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 4400,
+          "odds": 16.5,
+          "prob_ai": 0.0733,
+          "ev_ai": 1.209
+        },
+        {
+          "combo": "1-3-5",
+          "bet": 2600,
+          "odds": 27.5,
+          "prob_ai": 0.0457,
+          "ev_ai": 1.256
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1900,
+          "odds": 39.5,
+          "prob_ai": 0.0293,
+          "ev_ai": 1.156
+        },
+        {
+          "combo": "1-3-6",
+          "bet": 1100,
+          "odds": 69.1,
+          "prob_ai": 0.0178,
+          "ev_ai": 1.229
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
