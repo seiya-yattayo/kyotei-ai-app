@@ -35668,6 +35668,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2027-01-01 19:56"
+    },
+    {
+      "key": "20270102_21_01",
+      "hd": "20270102",
+      "date": "2027-01-02",
+      "jcd": 21,
+      "venue": "芦屋",
+      "rno": 1,
+      "deadline": "08:45",
+      "race_name": "サンライズＶ戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2027-01-02 08:41",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 5200,
+          "odds": 12.5,
+          "prob_ai": 0.1073,
+          "ev_ai": 1.341
+        },
+        {
+          "combo": "1-4-6",
+          "bet": 3600,
+          "odds": 17.9,
+          "prob_ai": 0.0736,
+          "ev_ai": 1.317
+        },
+        {
+          "combo": "1-2-5",
+          "bet": 1200,
+          "odds": 54.5,
+          "prob_ai": 0.0205,
+          "ev_ai": 1.116
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
