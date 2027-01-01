@@ -34781,6 +34781,50 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2027-01-01 10:36"
+    },
+    {
+      "key": "20270101_06_05",
+      "hd": "20270101",
+      "date": "2027-01-01",
+      "jcd": 6,
+      "venue": "浜名湖",
+      "rno": 5,
+      "deadline": "12:21",
+      "race_name": "予選",
+      "rule": "honmei",
+      "rule_label": "💎本命1-5位",
+      "notified_at": "2027-01-01 12:11",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-3",
+          "bet": 5800,
+          "odds": 5.9,
+          "prob_ai": 0.1961,
+          "ev_ai": 1.157
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 2900,
+          "odds": 12.1,
+          "prob_ai": 0.0867,
+          "ev_ai": 1.05
+        },
+        {
+          "combo": "2-1-3",
+          "bet": 1300,
+          "odds": 26.1,
+          "prob_ai": 0.0503,
+          "ev_ai": 1.313
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
