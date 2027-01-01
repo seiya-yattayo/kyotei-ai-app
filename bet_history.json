@@ -34878,6 +34878,57 @@
       "profit": -10000,
       "outcome": "miss",
       "settled_at": "2027-01-01 12:31"
+    },
+    {
+      "key": "20270101_16_06",
+      "hd": "20270101",
+      "date": "2027-01-01",
+      "jcd": 16,
+      "venue": "児島",
+      "rno": 6,
+      "deadline": "13:19",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2027-01-01 13:16",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-6",
+          "bet": 5000,
+          "odds": 11.4,
+          "prob_ai": 0.1172,
+          "ev_ai": 1.336
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 2200,
+          "odds": 26.1,
+          "prob_ai": 0.0458,
+          "ev_ai": 1.196
+        },
+        {
+          "combo": "1-5-6",
+          "bet": 1500,
+          "odds": 38.5,
+          "prob_ai": 0.0286,
+          "ev_ai": 1.102
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 1300,
+          "odds": 45.4,
+          "prob_ai": 0.0237,
+          "ev_ai": 1.075
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
