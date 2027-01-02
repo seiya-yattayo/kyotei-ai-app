@@ -35757,13 +35757,14 @@
           "ev_ai": 1.124
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-3-6 (2,050円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2027-01-02 09:46"
     },
     {
       "key": "20270102_10_03",
@@ -35813,6 +35814,50 @@
           "odds": 82.7,
           "prob_ai": 0.0145,
           "ev_ai": 1.202
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
+    },
+    {
+      "key": "20270102_23_03",
+      "hd": "20270102",
+      "date": "2027-01-02",
+      "jcd": 23,
+      "venue": "唐津",
+      "rno": 3,
+      "deadline": "09:49",
+      "race_name": "３ライズ戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2027-01-02 09:46",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 4600,
+          "odds": 14.8,
+          "prob_ai": 0.0795,
+          "ev_ai": 1.177
+        },
+        {
+          "combo": "1-5-2",
+          "bet": 2600,
+          "odds": 25.7,
+          "prob_ai": 0.0468,
+          "ev_ai": 1.203
+        },
+        {
+          "combo": "1-5-3",
+          "bet": 2800,
+          "odds": 23.9,
+          "prob_ai": 0.0447,
+          "ev_ai": 1.067
         }
       ],
       "status": "pending",
