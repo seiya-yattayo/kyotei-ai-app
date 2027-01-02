@@ -35965,13 +35965,14 @@
           "ev_ai": 1.101
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "2-1-5 (6,930円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2027-01-02 10:36"
     },
     {
       "key": "20270102_03_01",
@@ -36030,13 +36031,14 @@
           "ev_ai": 1.157
         }
       ],
-      "status": "pending",
-      "result_str": "",
+      "status": "settled",
+      "result_str": "1-2-4 (910円)",
       "hit_pay": 0,
       "refund_amt": 0,
       "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "profit": -10000,
+      "outcome": "miss",
+      "settled_at": "2027-01-02 10:36"
     }
   ]
 }
