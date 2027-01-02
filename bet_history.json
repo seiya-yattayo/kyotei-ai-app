@@ -36818,6 +36818,50 @@
       "total_pay": 0,
       "profit": 0,
       "outcome": ""
+    },
+    {
+      "key": "20270102_19_12",
+      "hd": "20270102",
+      "date": "2027-01-02",
+      "jcd": 19,
+      "venue": "下関",
+      "rno": 12,
+      "deadline": "20:36",
+      "race_name": "一般",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2027-01-02 20:26",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-3-2",
+          "bet": 4800,
+          "odds": 12.0,
+          "prob_ai": 0.084,
+          "ev_ai": 1.008
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 3300,
+          "odds": 17.3,
+          "prob_ai": 0.0708,
+          "ev_ai": 1.225
+        },
+        {
+          "combo": "1-4-2",
+          "bet": 1900,
+          "odds": 30.6,
+          "prob_ai": 0.0328,
+          "ev_ai": 1.005
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
