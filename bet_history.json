@@ -36855,13 +36855,14 @@
           "ev_ai": 1.005
         }
       ],
-      "status": "pending",
-      "result_str": "",
-      "hit_pay": 0,
+      "status": "settled",
+      "result_str": "1-2-4 (1,410円)",
+      "hit_pay": 46530,
       "refund_amt": 0,
-      "total_pay": 0,
-      "profit": 0,
-      "outcome": ""
+      "total_pay": 46530,
+      "profit": 36530,
+      "outcome": "plus",
+      "settled_at": "2027-01-02 20:46"
     },
     {
       "key": "20270102_15_12",
