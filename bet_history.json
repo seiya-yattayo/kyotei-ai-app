@@ -36181,6 +36181,57 @@
       "profit": 38050,
       "outcome": "plus",
       "settled_at": "2027-01-02 12:36"
+    },
+    {
+      "key": "20270102_06_06",
+      "hd": "20270102",
+      "date": "2027-01-02",
+      "jcd": 6,
+      "venue": "浜名湖",
+      "rno": 6,
+      "deadline": "12:52",
+      "race_name": "ランチタイム戦",
+      "rule": "head1",
+      "rule_label": "🏆1号艇頭",
+      "notified_at": "2027-01-02 12:41",
+      "invest": 10000,
+      "picks": [
+        {
+          "combo": "1-2-5",
+          "bet": 4200,
+          "odds": 9.4,
+          "prob_ai": 0.1212,
+          "ev_ai": 1.14
+        },
+        {
+          "combo": "1-2-4",
+          "bet": 3000,
+          "odds": 13.4,
+          "prob_ai": 0.089,
+          "ev_ai": 1.193
+        },
+        {
+          "combo": "1-2-6",
+          "bet": 1600,
+          "odds": 25.9,
+          "prob_ai": 0.0486,
+          "ev_ai": 1.259
+        },
+        {
+          "combo": "1-3-2",
+          "bet": 1200,
+          "odds": 33.8,
+          "prob_ai": 0.0331,
+          "ev_ai": 1.119
+        }
+      ],
+      "status": "pending",
+      "result_str": "",
+      "hit_pay": 0,
+      "refund_amt": 0,
+      "total_pay": 0,
+      "profit": 0,
+      "outcome": ""
     }
   ]
 }
